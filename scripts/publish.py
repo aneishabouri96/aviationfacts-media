@@ -216,6 +216,20 @@ def record(done):
     print("WARNING: could not push published.json")
 
 
+def refresh(done):
+    """Merge the latest published.json from origin/main into done. Two runs can overlap (a long
+    waiting run plus the next cron run); without this, both post the same entry (happened 28.11)."""
+    if os.environ.get("GITHUB_ACTIONS"):
+        subprocess.run(["git", "fetch", "-q", "origin", "main"], check=False, capture_output=True)
+        r = subprocess.run(["git", "show", "origin/main:published.json"], capture_output=True, text=True)
+        if r.returncode == 0:
+            try:
+                for k, v in json.loads(r.stdout).items():
+                    done.setdefault(k, v)
+            except ValueError:
+                pass
+
+
 def run_due(sched, done):
     """Publish everything that is due. GitHub's cron often runs only about once an hour, so when
     an entry is due within LOOKAHEAD minutes the run waits for it instead of leaving it to a
@@ -241,6 +255,10 @@ def run_due(sched, done):
             if ml is not None and now - at > ml:
                 print("SKIPPED (too late to make sense)", e["id"], "was due", e["publish_at"])
                 skipped.add(e["id"])
+                continue
+            refresh(done)
+            if e["id"] in done:
+                print("already published by another run, skipping", e["id"])
                 continue
             try:
                 mid = publish(e)
