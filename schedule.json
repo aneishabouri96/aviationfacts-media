@@ -198,5 +198,16 @@
       "posts/stories/2026-11-28-news-norse.jpg"
     ],
     "note": "approved by Arian 28.11"
+  },
+  {
+    "id": "2026-11-28-md11-news-reel",
+    "publish_at": "2026-11-28T17:45:00Z",
+    "type": "reel",
+    "media": [
+      "posts/2026-11-28-md11-news-reel/reel.mp4"
+    ],
+    "cover": "posts/2026-11-28-md11-news-reel/cover.jpg",
+    "caption": "It landed. Then the runway ran out. ✈️\n\nOn Wednesday night (25 Nov), FedEx Flight 910, an MD-11 freighter from Memphis, overran runway 26R at Miami International in rain, with a tailwind reported. It stopped in the grass. Both pilots were unhurt. The NTSB and FAA are investigating.\n\nIt's the second cargo-jet overrun at Miami in under three months, after an Amazon 767 in September.\n\nWhat do you think investigators will focus on? 👇\n\nPhotos: Aeroprints.com (CC BY-SA 3.0), Ken Fielding (CC BY-SA 3.0), BWard 1997 (CC BY-SA 4.0), BriYYZ (CC BY-SA 2.0), symbolic images of FedEx MD-11Fs, not the incident aircraft\nSources: AvWeb, CBS Miami, FreightWaves, Flying, NBC Miami\n\n#fedex #md11 #miami #aviationnews #avgeek",
+    "note": "approved by Arian 28.11 18:43 Berlin: post immediately (news)"
   }
 ]
