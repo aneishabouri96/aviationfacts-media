@@ -326,7 +326,7 @@ clouds.location = (0, 0, 0); clouds.keyframe_insert("location", frame=1)
 clouds.location = (-55, 0, 0); clouds.keyframe_insert("location", frame=120)
 for fc in (clouds.animation_data.action.fcurves if hasattr(clouds.animation_data.action, "fcurves") else []):
     for kp in fc.keyframe_points: kp.interpolation = "LINEAR"
-cloud_volume("cloudhaze", -40, 22, 900, 1.6, 0.06, 0.25, 4.2)
+cloud_volume("cloudhaze", -40, 22, 900, 1.6, 0.06 if ENGINE == "CYCLES" else 0.012, 0.25, 4.2)
 
 # solid cloud floor far below (fills the gaps, catches light)
 bpy.ops.mesh.primitive_plane_add(size=3000, location=(0, 0, -56))
@@ -446,21 +446,34 @@ else:
             except Exception:
                 pass
 
-# soft glow in the compositor
+# soft glow in the compositor (Blender 4.x node_tree / 5.x compositing_node_group)
+def build_comp():
+    if hasattr(sc, "compositing_node_group"):
+        ng = bpy.data.node_groups.new("comp", "CompositorNodeTree")
+        sc.compositing_node_group = ng
+        ng.interface.new_socket("Image", in_out="OUTPUT", socket_type="NodeSocketColor")
+        out = ng.nodes.new("NodeGroupOutput"); out_in = out.inputs[0]
+    else:
+        sc.use_nodes = True
+        ng = sc.node_tree
+        for n in list(ng.nodes):
+            ng.nodes.remove(n)
+        out = ng.nodes.new("CompositorNodeComposite"); out_in = out.inputs["Image"]
+    rl = ng.nodes.new("CompositorNodeRLayers")
+    gl = ng.nodes.new("CompositorNodeGlare")
+    for attr, val in (("glare_type", "FOG_GLOW"), ("quality", "HIGH"), ("threshold", 0.8), ("size", 8), ("mix", -0.55)):
+        try: setattr(gl, attr, val)
+        except Exception: pass
+    for key, val in (("Type", "Fog Glow"), ("Threshold", 0.8), ("Strength", 0.45), ("Size", 0.6), ("Quality", "High")):
+        if key in gl.inputs:
+            try: gl.inputs[key].default_value = val
+            except Exception as ex: print("glare input", key, ex)
+    ng.links.new(rl.outputs["Image"], gl.inputs["Image"] if "Image" in gl.inputs else gl.inputs[0])
+    gout = gl.outputs["Image"] if "Image" in gl.outputs else gl.outputs[0]
+    ng.links.new(gout, out_in)
+    print("compositor ok")
 try:
-    sc.use_nodes = True
-    ct = sc.node_tree
-    for n in list(ct.nodes):
-        ct.nodes.remove(n)
-    rl = ct.nodes.new("CompositorNodeRLayers")
-    cp = ct.nodes.new("CompositorNodeComposite")
-    gl = ct.nodes.new("CompositorNodeGlare")
-    try:
-        gl.glare_type = "FOG_GLOW"; gl.quality = "HIGH"; gl.threshold = 0.85; gl.size = 8; gl.mix = -0.6
-    except Exception:
-        pass
-    ct.links.new(rl.outputs["Image"], gl.inputs[0])
-    ct.links.new(gl.outputs[0], cp.inputs["Image"])
+    build_comp()
 except Exception as ex:
     print("compositor skipped:", ex)
 
