@@ -24,6 +24,8 @@ canvas{display:block;position:absolute;inset:0}
 <div id="lab1" class="lab"><div class="lt">CABIN AIR</div><div class="ls">PRESSURIZED · LIKE 8,000 FT</div></div>
 <div id="lab2" class="lab"><div class="lt">OUTSIDE · 35,000 FT</div><div class="ls">TOO THIN TO BREATHE · −65°F</div></div>
 <div id="lab4" class="lab" style="top:230px"><div class="ls">TIME BEFORE YOUR BRAIN SHUTS DOWN</div><div class="lt big">15–30 SEC</div></div><div id="lab5" class="lab" style="top:230px"><div class="ls">EMERGENCY DESCENT</div><div class="lt big" id="alt">35,000 FT</div></div>
+<div id="lab6" class="lab" style="top:230px"><div class="ls" id="l6s">HOW A PLANE WINDOW WORKS</div><div class="lt big" id="l6t">3 PANES</div></div>
+<div id="cta" class="lab" style="top:1560px"><div class="lt" style="font-size:72px">Window or aisle seat now? 👇</div></div>
 <div id="lab3" class="lab"><div class="lt big" id="lbs">0 LB</div><div class="ls">ON ONE WINDOW</div></div>
 <div id="lbl">3D ANIMATION</div>
 <script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
@@ -450,6 +452,67 @@ window.renderP2=function(t){
   $('lab4').style.opacity=(sm((t-2.1)/.25)*(1-sm((t-7.9)/.3))).toFixed(3);}
  else{$('lab4').style.opacity=0;render5(t-P2CUT);$('flash').style.opacity=0;$('lab5').style.opacity=sm((t-P2CUT-.2)/.3).toFixed(3);}
  const el=$('subs');let html='';for(const g of WORDS2){if(t>=g[0].s-.05&&t<g[g.length-1].e+.12){html=g.map(x=>`<span class="${t>=x.s&&t<x.e+.12?'on':''}">${x.w.replace(/[.,?]$/,'')}</span>`).join(' ');}}el.innerHTML=html;
+};
+// ================= PART 3: exploded window =================
+const s4=new THREE.Scene();const cam4=new THREE.PerspectiveCamera(40,W/H,.01,2000);
+const sky4=new THREE.Mesh(sky.geometry,sky.material);s4.add(sky4);
+s4.add(new THREE.HemisphereLight(0xffffff,0x556070,1.2));const d4=new THREE.DirectionalLight(0xfff2dd,1.4);d4.position.set(2,3,4);s4.add(d4);
+const PS=2.6;// scale: window 0.27x0.38 -> ~0.7x1.0
+function paneMesh(col,op,thick){const sh=rrect(WW*PS,WH*PS,WR*PS,0,0);const g=new THREE.ExtrudeGeometry(sh,{depth:thick,bevelEnabled:false,curveSegments:24});g.translate(0,0,-thick/2);
+ const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:col,transparent:true,opacity:op,roughness:.1,metalness:.1,depthWrite:false,side:THREE.DoubleSide}));
+ const e=new THREE.LineSegments(new THREE.EdgesGeometry(g,30),new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.9}));m.add(e);m.userData.edge=e;return m;}
+const pIn=paneMesh(0xdfeef8,.18,.012),pMid=paneMesh(0xbfe0f5,.28,.03),pOut=paneMesh(0xa9d4f0,.34,.05);
+const PZ=[[.05,.9],[0,0],[-.06,-.9]];// [assembled, exploded] z for inner,middle,outer (cabin side = +z)
+for(const m of [pIn,pMid,pOut])s4.add(m);
+const wallG=new THREE.ShapeGeometry((()=>{const sh=new THREE.Shape();sh.moveTo(-3,-3);sh.lineTo(3,-3);sh.lineTo(3,3);sh.lineTo(-3,3);sh.lineTo(-3,-3);sh.holes.push(rrectPath(WW*PS+.06,WH*PS+.06,WR*PS+.03,0,0));return sh;})(),24);
+const wall4=new THREE.Mesh(wallG,new THREE.MeshStandardMaterial({color:0xece7dc,roughness:.7,transparent:true,opacity:1,side:THREE.DoubleSide}));wall4.position.z=.08;s4.add(wall4);
+const HOLE4=V(0,-.125*PS,0);
+const hole4=new THREE.Mesh(new THREE.CircleGeometry(.012,24),new THREE.MeshBasicMaterial({color:0x111111,side:THREE.DoubleSide}));hole4.position.copy(HOLE4);hole4.position.z=.017;pMid.add(hole4);hole4.position.set(0,HOLE4.y,.016);
+const hole4b=hole4.clone();hole4b.position.z=-.016;pMid.add(hole4b);
+const hglow=new THREE.Mesh(new THREE.RingGeometry(.022,.05,32),new THREE.MeshBasicMaterial({color:0xFFCC00,transparent:true,opacity:0,side:THREE.DoubleSide,toneMapped:false}));hglow.position.set(0,HOLE4.y,.018);pMid.add(hglow);
+const crack4=new THREE.Mesh(new THREE.PlaneGeometry(WW*PS,WH*PS),new THREE.MeshBasicMaterial({map:crackTex,transparent:true,opacity:0,depthWrite:false,toneMapped:false,color:0xff6060}));crack4.position.z=-.03;pOut.add(crack4);
+// air particles through the hole
+const NA4=90;const a4g=new THREE.BufferGeometry();const a4p=new Float32Array(NA4*3);a4g.setAttribute('position',new THREE.BufferAttribute(a4p,3));
+const air4=new THREE.Points(a4g,new THREE.PointsMaterial({color:0xffffff,size:.02,transparent:true,opacity:0,depthWrite:false}));s4.add(air4);const a4s=[];for(let i=0;i<NA4;i++)a4s.push([rnd(),(rnd()-.5)*.5,(rnd()-.5)*.8]);
+// arrows on outer pane
+const arr4=[];for(const [ax,ay] of [[-.17,.24],[.17,.24],[-.17,-.24],[.17,-.24]]){const g=arrow(.3);g.rotation.x=-Math.PI/2;s4.add(g);arr4.push({g,x:ax,y:ay});}
+const X1=document.createElement('div');
+function render4(t){
+ const ex=sm((t-1.6)/1.4)*(1-sm((t-16.2)/1.4));
+ const pz=k=>PZ[k][0]+(PZ[k][1]-PZ[k][0])*ex;
+ pIn.position.z=pz(0);pMid.position.z=pz(1);pOut.position.z=pz(2);
+ wall4.material.opacity=1-sm((t-1.3)/.6)+sm((t-16.6)/.8);wall4.visible=wall4.material.opacity>.01;
+ // outer pane bow under load
+ const load=sm((t-7.4)/.6)*(1-sm((t-15.9)/.4));pOut.scale.set(1,1,1+load*.6);
+ // hole glow
+ const hg=t>3.6&&t<5.6?(.5+.5*Math.sin((t-3.6)*9-Math.PI/2)):(t>16.6?sm((t-16.6)/.5)*(.6+.4*Math.sin(t*8)):0);hglow.material.opacity=hg;
+ // middle highlight (backup)
+ const bk=sm((t-10.1)/.3)*(1-sm((t-12.5)/.3));pMid.material.color.setHex(0xbfe0f5).lerp(new THREE.Color(0x7fd67f),bk*.8);pMid.material.opacity=.28+.25*bk;
+ // fail: outer cracks red
+ const fl=sm((t-12.8)/.25)*(1-sm((t-15.9)/.4));if(fl>0&&lastProg<1)drawCrack(1);crack4.material.opacity=fl;pOut.material.color.setHex(0xa9d4f0).lerp(new THREE.Color(0xff5050),fl*.5);
+ const mfl=sm((t-14.3)/.25)*(1-sm((t-15.9)/.4));pMid.material.color.lerp(new THREE.Color(0xff5050),mfl*.5);
+ // air
+ const aa=sm((t-5.7)/.3)*(1-sm((t-9.6)/.4));air4.material.opacity=aa*.9;
+ for(let i=0;i<NA4;i++){const [ph0,sy,sz]=a4s[i];const ph=(ph0+t*.6)%1;let x,y,z;const hz=pMid.position.z;
+  if(ph<.5){const k=ph/.5;x=sy*.6*(1-k);y=HOLE4.y+sz*.5*(1-k);z=hz+.6*(1-k)+.02;}else{const k=(ph-.5)/.5;x=sy*.5*k;y=HOLE4.y+sz*.6*k;z=hz-.02-(hz-pOut.position.z-.05)*k;}
+  a4p[i*3]=x;a4p[i*3+1]=y;a4p[i*3+2]=z;}a4g.attributes.position.needsUpdate=true;
+ // arrows between middle and outer pushing outward (-z)
+ const ga=sm((t-7.4)/.5)*(1-sm((t-15.9)/.4));for(const a of arr4){a.g.visible=ga>.01;const pulse=1+.08*Math.sin(t*6+a.x*9);a.g.scale.setScalar(ga*pulse);a.g.position.set(a.x,a.y,pMid.position.z-.06);}
+ // camera
+ const K=[[0,V(0,0,2.6),V(0,0,0)],[1.6,V(0,0,2.4),V(0,0,0)],[3.2,V(2.6,.5,1.6),V(0,0,-.1)],[5.4,V(.9,-.2,1.0),V(0,HOLE4.y,0)],[7.3,V(2.4,.4,.6),V(0,0,-.5)],[10.0,V(2.7,.5,1.0),V(0,0,-.3)],[12.6,V(2.7,.6,1.3),V(0,0,-.2)],[16.2,V(2.6,.5,1.6),V(0,0,-.1)],[17.4,V(0,0,1.4),V(0,HOLE4.y*.4,0)],[19.6,V(0,HOLE4.y,.34),V(0,HOLE4.y,0)]];
+ let i=0;while(i<K.length-2&&t>K[i+1][0])i++;const [ta,pa,la]=K[i],[tb,pb2,lb]=K[i+1];const u=sm((t-ta)/(tb-ta));
+ const p=new THREE.Vector3().lerpVectors(pa,pb2,u),look=new THREE.Vector3().lerpVectors(la,lb,u);p.x+=nz(t,7,1)*.01;p.y+=nz(t,9,2)*.01;
+ cam4.position.copy(p);cam4.lookAt(look);sky4.position.copy(p);skyU.fogAmt.value=0;r.toneMappingExposure=1.0;r.render(s4,cam4);
+ // titles
+ const T=[[1.5,3.4,'HOW A PLANE WINDOW WORKS','3 PANES'],[3.6,7.1,'THE TINY HOLE','IS IN THE MIDDLE PANE'],[7.3,9.9,'OUTER PANE','CARRIES THE LOAD'],[10.1,12.5,'MIDDLE PANE','= BACKUP'],[12.8,16.0,'TO BLOW OUT','BOTH MUST FAIL']];
+ let cur=null;for(const x of T)if(t>=x[0]&&t<x[1])cur=x;$('lab6').style.opacity=cur?Math.min(sm((t-cur[0])/.2),1-sm((t-cur[1]+.2)/.2)).toFixed(3):0;if(cur){$('l6s').textContent=cur[2];$('l6t').textContent=cur[3];}
+}
+const SEG3=[[0.15,1.28,'Here is the secret.'],[1.64,3.33,'Every window has three panes.'],[3.68,5.46,'That tiny hole is in the middle one.'],[5.83,7.18,'It lets cabin air through,'],[7.38,9.69,'so only the outer pane carries the load.'],[10.18,11.52,'The middle one just waits,'],[11.69,12.36,'as a backup.'],[12.85,14.22,'So for a window to blow out,'],[14.39,15.78,'two panes have to fail.'],[16.23,19.41,'That tiny hole is why your window almost never breaks.']];
+const WORDS3=[];for(const [a,b,txt] of SEG3){const ws=txt.split(' ');const L=ws.reduce((s,w)=>s+w.length+2,0);let acc=a;const grp=[];for(const w of ws){const d=(w.length+2)/L*(b-a);grp.push({w,s:acc,e:acc+d});acc+=d;}for(let i=0;i<grp.length;i+=3)WORDS3.push(grp.slice(i,i+3));}
+window.renderP3=function(t){
+ for(const id of ['hook','lab1','lab2','lab3','lab4','lab5'])$(id).style.opacity=0;$('flash').style.opacity=0;
+ render4(t);$('cta').style.opacity=sm((t-17.7)/.3).toFixed(3);
+ const el=$('subs');let html='';for(const g of WORDS3){if(t>=g[0].s-.05&&t<g[g.length-1].e+.12){html=g.map(x=>`<span class="${t>=x.s&&t<x.e+.12?'on':''}">${x.w.replace(/[.,?]$/,'')}</span>`).join(' ');}}el.innerHTML=html;
 };
 window.renderAt=function(t){
  if(t<OUT){render1(t);$('hook').style.opacity=1;for(const id of ['lab1','lab2','lab3'])$(id).style.opacity=0;if(t>YANK)$('flash').style.opacity=(sm((t-OUT+.12)/.12)*.9).toFixed(3);}
