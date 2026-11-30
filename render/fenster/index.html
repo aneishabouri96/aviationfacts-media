@@ -23,6 +23,7 @@ canvas{display:block;position:absolute;inset:0}
 <div id="subs"></div>
 <div id="lab1" class="lab"><div class="lt">CABIN AIR</div><div class="ls">PRESSURIZED · LIKE 8,000 FT</div></div>
 <div id="lab2" class="lab"><div class="lt">OUTSIDE · 35,000 FT</div><div class="ls">TOO THIN TO BREATHE · −65°F</div></div>
+<div id="lab4" class="lab" style="top:230px"><div class="ls">TIME BEFORE YOUR BRAIN SHUTS DOWN</div><div class="lt big">15–30 SEC</div></div><div id="lab5" class="lab" style="top:230px"><div class="ls">EMERGENCY DESCENT</div><div class="lt big" id="alt">35,000 FT</div></div>
 <div id="lab3" class="lab"><div class="lt big" id="lbs">0 LB</div><div class="ls">ON ONE WINDOW</div></div>
 <div id="lbl">3D ANIMATION</div>
 <script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
@@ -258,8 +259,8 @@ function render1(t){
  for(const q of puffs){const te2=t-BURST;if(te2<0){q.m.material.opacity=0;continue;}const ph=(te2*2.8+q.d)%1;const k=ph*ph;q.m.position.lerpVectors(q.p0,HOLE.clone().add(V(0,0,.06)),k);q.m.material.opacity=Math.sin(ph*Math.PI)*.38*sm(te2/.05);const sc=q.s*(1-.75*k);q.m.scale.set(sc*1.5,sc,1);}
  // fog
  const te=t-BURST;const fa=burst?sm((te-.05)/.7):0;
- fog.density=(burst?(sm(te/.18)*.30*Math.exp(-te*1.2)+fa*.14):0);skyU.fogAmt.value=fa*.35;
- for(const f of fogs){const o=burst?(sm((te-f.delay*.25)/.22)*(.07+.12*Math.exp(-te*1.2))):0;f.m.material.opacity=o;const drift=HOLE.clone().sub(f.p0).multiplyScalar(burst?Math.min(.35,te*.12):0);f.m.position.copy(f.p0).add(drift);f.m.position.y+=Math.sin(t*1.3+f.ph)*.02;const g=1+(burst?te*.25:0);f.m.scale.set(f.s*g,f.s*g,1);}
+ fog.density=(burst?(sm(te/.18)*.30*Math.exp(-te*1.2)+fa*.14):0)*(window.fogK||1);skyU.fogAmt.value=fa*.35;
+ for(const f of fogs){const o=burst?(sm((te-f.delay*.25)/.22)*(.07+.12*Math.exp(-te*1.2))):0;f.m.material.opacity=o*(window.fogK||1);const drift=HOLE.clone().sub(f.p0).multiplyScalar(burst?Math.min(.35,te*.12):0);f.m.position.copy(f.p0).add(drift);f.m.position.y+=Math.sin(t*1.3+f.ph)*.02;const g=1+(burst?te*.25:0);f.m.scale.set(f.s*g,f.s*g,1);}
  // light: window light flares at burst, cabin cools
  winL.intensity=burst?1.3+3*Math.exp(-te*6):1.3;
  r.toneMappingExposure=.85+(burst?.3*Math.exp(-te*9):0);
@@ -274,7 +275,7 @@ function render1(t){
   const mid=top.clone().add(pos).multiplyScalar(.5);m.tube.position.copy(mid);m.tube.scale.set(1,top.distanceTo(pos),1);m.tube.lookAt(pos);m.tube.rotateX(Math.PI/2);}
  // text
  
- camAt(t);
+ (window.camOverride||camAt)(t);
  sky.position.copy(cam.position);
  r.render(scene,cam);
 };
@@ -425,6 +426,31 @@ function render3(t3){
  $('flash').style.opacity=(.9*Math.exp(-t3*10)).toFixed(3);
 }
 window.planeView=function(az,el,d){plane.position.set(0,0,0);const p=V(Math.cos(el)*Math.cos(az)*d,Math.sin(el)*d,Math.cos(el)*Math.sin(az)*d);cam3.position.copy(p);cam3.lookAt(-2,0,0);cam3.fov=45;cam3.updateProjectionMatrix();sky3.position.copy(p);streaks.visible=false;for(const q of plumes)q.m.material.opacity=0;skyU.fogAmt.value=0;r.render(s3,cam3);cam3.fov=80;cam3.updateProjectionMatrix();streaks.visible=true;};
+// ================= PART 2: masks + emergency descent =================
+const P2CUT=8.4;
+function camP2(t){const t4=t-(MASKT+2.5);const u=sm(t4/8.4);
+ const p=new THREE.Vector3().lerpVectors(V(.78,1.27,-.15),V(.46,1.29,.24),u);const look=new THREE.Vector3().lerpVectors(V(.02,1.40,.80),V(.06,1.30,.79),u);
+ cam.fov=66-10*u;const a=.006+.004*Math.sin(t4*1.3);p.x+=nz(t,23,1)*a;p.y+=nz(t,29,2)*a;
+ cam.updateProjectionMatrix();cam.position.copy(p);cam.lookAt(look);cam.rotation.z+=nz(t,11,4)*a*1.5;}
+function render5(t5){
+ const pitch=.30*sm(t5/1.3);plane.rotation.set(.12*Math.sin(t5*.7),0,-pitch);
+ for(const q of plumes)q.m.material.opacity=0;
+ const p=V(4-4*sm(t5/5),-2,82);p.x+=nz(t5,7,1)*.15;p.y+=nz(t5,9,2)*.15;
+ cam3.position.copy(p);cam3.lookAt(V(-2,0,0));cam3.fov=48;cam3.updateProjectionMatrix();sky3.position.copy(p);
+ const dir=V(Math.cos(pitch),-Math.sin(pitch),0);
+ for(let i=0;i<NS;i++){const b=sb[i];const k=((b[3]*40+t5*55)%40)-20;const x=p.x+b[0]-dir.x*k,y=p.y+b[1]*.4-dir.y*k,z=p.z+b[2];sp.set([x,y,z,x-dir.x*2.2,y-dir.y*2.2,z],i*6);}streakG.attributes.position.needsUpdate=true;streaks.material.opacity=.35*sm(t5/.8);
+ skyU.fogAmt.value=0;r.toneMappingExposure=1.0;r.render(s3,cam3);cam3.fov=80;cam3.updateProjectionMatrix();
+ const alt=35000-25000*sm((t5-.3)/4.6);$('alt').textContent=(Math.round(alt/100)*100).toLocaleString('en-US')+' FT';
+}
+const SEG2=[[0.15,.89,'The masks.'],[1.26,1.91,'At this height,'],[2.13,4.16,'you have maybe 15 to 30 seconds'],[4.41,6.51,'before your brain starts shutting down.'],[6.89,8.25,'So mask on first.'],[8.68,9.91,'Then the pilots dive,'],[10.17,11.68,'down to 10,000 feet,'],[11.97,13.23,'where you can breathe again.']];
+const WORDS2=[];for(const [a,b,txt] of SEG2){const ws=txt.split(' ');const L=ws.reduce((s,w)=>s+w.length+2,0);let acc=a;const grp=[];for(const w of ws){const d=(w.length+2)/L*(b-a);grp.push({w,s:acc,e:acc+d});acc+=d;}for(let i=0;i<grp.length;i+=3)WORDS2.push(grp.slice(i,i+3));}
+window.renderP2=function(t){
+ $('hook').style.opacity=0;for(const id of ['lab1','lab2','lab3'])$(id).style.opacity=0;
+ if(t<P2CUT){window.camOverride=camP2;window.fogK=.3;render1(MASKT+2.5+t);window.camOverride=null;window.fogK=1;$('flash').style.opacity=0;$('lab5').style.opacity=0;
+  $('lab4').style.opacity=(sm((t-2.1)/.25)*(1-sm((t-7.9)/.3))).toFixed(3);}
+ else{$('lab4').style.opacity=0;render5(t-P2CUT);$('flash').style.opacity=0;$('lab5').style.opacity=sm((t-P2CUT-.2)/.3).toFixed(3);}
+ const el=$('subs');let html='';for(const g of WORDS2){if(t>=g[0].s-.05&&t<g[g.length-1].e+.12){html=g.map(x=>`<span class="${t>=x.s&&t<x.e+.12?'on':''}">${x.w.replace(/[.,?]$/,'')}</span>`).join(' ');}}el.innerHTML=html;
+};
 window.renderAt=function(t){
  if(t<OUT){render1(t);$('hook').style.opacity=1;for(const id of ['lab1','lab2','lab3'])$(id).style.opacity=0;if(t>YANK)$('flash').style.opacity=(sm((t-OUT+.12)/.12)*.9).toFixed(3);}
  else if(t<CUT2){$('hook').style.opacity=0;for(const id of ['lab1','lab2','lab3'])$(id).style.opacity=0;render3(t-OUT);}
