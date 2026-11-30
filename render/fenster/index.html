@@ -507,11 +507,11 @@ function render4(t){
  const T=[[1.5,3.4,'HOW A PLANE WINDOW WORKS','3 PANES'],[3.6,7.1,'THE TINY HOLE','IS IN THE MIDDLE PANE'],[7.3,9.9,'OUTER PANE','CARRIES THE LOAD'],[10.1,12.5,'MIDDLE PANE','= BACKUP'],[12.8,16.0,'TO BLOW OUT','BOTH MUST FAIL']];
  let cur=null;for(const x of T)if(t>=x[0]&&t<x[1])cur=x;$('lab6').style.opacity=cur?Math.min(sm((t-cur[0])/.2),1-sm((t-cur[1]+.2)/.2)).toFixed(3):0;if(cur){$('l6s').textContent=cur[2];$('l6t').textContent=cur[3];}
 }
-const SEG3=[[0.15,1.28,'Here is the secret.'],[1.64,3.33,'Every window has three panes.'],[3.68,5.46,'That tiny hole is in the middle one.'],[5.83,7.18,'It lets cabin air through,'],[7.38,9.69,'so only the outer pane carries the load.'],[10.18,11.52,'The middle one just waits,'],[11.69,12.36,'as a backup.'],[12.85,14.22,'So for a window to blow out,'],[14.39,15.78,'two panes have to fail.'],[16.23,19.41,'That tiny hole is why your window almost never breaks.']];
-const WORDS3=[];for(const [a,b,txt] of SEG3){const ws=txt.split(' ');const L=ws.reduce((s,w)=>s+w.length+2,0);let acc=a;const grp=[];for(const w of ws){const d=(w.length+2)/L*(b-a);grp.push({w,s:acc,e:acc+d});acc+=d;}for(let i=0;i<grp.length;i+=3)WORDS3.push(grp.slice(i,i+3));}
+const SEG3=[[0.15,1.28,'Here is the secret.'],[1.64,3.33,'Every window has three panes.'],[3.68,5.46,'That tiny hole is in the middle one.'],[5.83,7.18,'It lets cabin air through,'],[7.38,9.69,'so only the outer pane carries the load.'],[10.18,11.52,'The middle one just waits,'],[11.69,12.36,'as a backup.'],[12.85,14.22,'So for a window to blow out,'],[14.39,15.78,'two panes have to fail.'],[16.28,19.95,"That tiny hole is why your window practically can't break on its own."]];
+const WORDS3=[];for(const [a,b,txt] of SEG3){const ws=txt.split(' ');const L=ws.reduce((s,w)=>s+w.length+2,0);let acc=a;const grp=[];for(const w of ws){const d=(w.length+2)/L*(b-a);grp.push({w,s:acc,e:acc+d});acc+=d;}for(let i=0;i<grp.length;i+=3){const n=grp.length-i===4?4:3;WORDS3.push(grp.slice(i,i+n));if(n===4)break;}}
 window.renderP3=function(t){
  for(const id of ['hook','lab1','lab2','lab3','lab4','lab5'])$(id).style.opacity=0;$('flash').style.opacity=0;
- render4(t);$('cta').style.opacity=sm((t-17.7)/.3).toFixed(3);
+ render4(t);$('cta').style.opacity=sm((t-18.3)/.3).toFixed(3);
  const el=$('subs');let html='';for(const g of WORDS3){if(t>=g[0].s-.05&&t<g[g.length-1].e+.12){html=g.map(x=>`<span class="${t>=x.s&&t<x.e+.12?'on':''}">${x.w.replace(/[.,?]$/,'')}</span>`).join(' ');}}el.innerHTML=html;
 };
 window.renderAt=function(t){
