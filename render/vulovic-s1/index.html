@@ -1,6 +1,6 @@
 <!doctype html>
 <html><head><meta charset="utf-8">
-<!-- Vulović long video · S1 cold open: cabin POV -> explosion -> pulled out. renderAt(t), t = 0 .. 9.0 s. 1920x1080. -->
+<!-- Vulović long video · S1 cold open: cabin POV -> explosion -> pulled out. renderAt(t), t = 0 .. 10.5 s. 1920x1080. -->
 <style>
 @font-face{font-family:Barlow;src:url(fonts/BarlowCondensed-800.woff);font-weight:800}
 @font-face{font-family:Barlow;src:url(fonts/BarlowCondensed-500.woff);font-weight:500}
@@ -51,7 +51,7 @@ function ctex(w,h,draw,rx=1,ry=rx){const c=document.createElement('canvas');c.wi
 function grain(base,amp){return (g,w,h)=>{g.fillStyle=base;g.fillRect(0,0,w,h);const d=g.getImageData(0,0,w,h);for(let i=0;i<d.data.length;i+=4){const n=(rnd()-.5)*amp;d.data[i]+=n;d.data[i+1]+=n;d.data[i+2]+=n;}g.putImageData(d,0,0);}}
 
 // ---------------- timeline
-const T_BLAST=6.2, T_OUT=7.7, T_END=9.0;
+const T_BLAST=7.0, T_OUT=8.7, T_END=10.5;
 
 // ---------------- sky outside: low winter sun (16:00, January), cloud deck far below
 const SUN=V(-0.88,0.24,0.42).normalize(); // sun low on the LEFT, slightly behind -> light patches on seat backs and aisle
@@ -249,8 +249,8 @@ window.renderAt=function(t){
  $('fogov').style.opacity=tb>0?(.22*sm(tb/.15)*(1-sm((tb-.5)/.5))):0;
  if(ot>0)$('fogov').style.opacity=Math.max(+$('fogov').style.opacity,sm((ot-.55)/.75));
  const alt=tb>0?BASE_ALT-tb*tb*35:BASE_ALT+nz(t,.6,0)*8;
- $('alt').textContent=fmt(Math.round(alt/10)*10);$('tm').textContent=t<4?'16:00':'16:01';
- $('big').innerHTML=t<3.4?'<span class=y>33,330</span> FT':(tb>.45&&t<T_END?'NO <span class=y>PARACHUTE</span>':'');
+ $('alt').textContent=fmt(Math.round(alt/10)*10);$('tm').textContent=t<4.5?'16:00':'16:01';
+ $('big').innerHTML=t<3.4?'<span class=y>33,330</span> FT':(t>5.55&&t<T_END?'NO <span class=y>PARACHUTE</span>':'');
  $('big').style.opacity=t<3.4?cl(1-sm((t-3.0)/.4)):1;
  r.render(scene,cam);
 };
