@@ -297,15 +297,16 @@ const tubeO=new THREE.Mesh(new THREE.CylinderGeometry(R1,R1,LEN,96,1,true),paint
 const tubeI=new THREE.Mesh(new THREE.CylinderGeometry(R0,R0,LEN,96,1,true),innerM);tubeI.rotation.x=Math.PI/2;tubeI.position.z=-LEN/2;s2.add(tubeI);
 const ringM=new THREE.MeshStandardMaterial({color:0xbfc4c9,roughness:.5,metalness:.3,side:THREE.DoubleSide});
 const ring=new THREE.Mesh(new THREE.RingGeometry(R0,R1,128),ringM);s2.add(ring);
-const edgeM=new THREE.MeshBasicMaterial({color:0xFFCC00,side:THREE.DoubleSide});
+const edgeM=new THREE.MeshBasicMaterial({color:0xFFCC00,side:THREE.DoubleSide,transparent:true,opacity:1});
 for(const rr of [R0,R1]){const e=new THREE.Mesh(new THREE.RingGeometry(rr-.012,rr+.012,128),edgeM);e.position.z=.003;s2.add(e);}
 // window gaps on the cut face (both sides) + windows along tube
 const winGapM=new THREE.MeshBasicMaterial({color:0x9fd0ff,side:THREE.DoubleSide,toneMapped:false});
 const WA=Math.asin(.30/1.875);const outWinM=new THREE.MeshStandardMaterial({color:0x141c28,roughness:.12,metalness:.6,side:THREE.DoubleSide});const outWinG=new THREE.CircleGeometry(.5,24);outWinG.scale(.22,.34,1);
-for(const sgn of [1,-1]){{const o=new THREE.Mesh(outWinG,outWinM);o.position.set(sgn*Math.sqrt(R1*R1-.09)+sgn*.006,.30,-.10);o.lookAt(o.position.x*3,.30*2.2,o.position.z);s2.add(o);const fr=new THREE.Mesh(new THREE.RingGeometry(.5,.62,32),new THREE.MeshStandardMaterial({color:0xd9dde2,roughness:.4,side:THREE.DoubleSide}));fr.geometry.scale(.22,.34,1);fr.position.copy(o.position).add(V(sgn*.002,0,0));fr.quaternion.copy(o.quaternion);s2.add(fr);}
- const g=new THREE.Mesh(new THREE.PlaneGeometry(.16,.40),winGapM);g.position.set(sgn*1.875*Math.cos(WA),.30,.004);g.rotation.z=sgn*WA;g.scale.set(1,1,1);s2.add(g);
+const cutWinM=new THREE.MeshBasicMaterial({color:0x141c28,side:THREE.DoubleSide,toneMapped:false});
+for(const sgn of [1,-1]){{const o=new THREE.Mesh(outWinG,cutWinM);o.position.set(sgn*Math.sqrt(R1*R1-.09)+sgn*.006,.30,-.10);o.lookAt(o.position.x*3,.30*2.2,o.position.z);s2.add(o);}
+ const g=new THREE.Mesh(new THREE.PlaneGeometry(.16,.40),ringM);g.visible=false;g.position.set(sgn*1.875*Math.cos(WA),.30,.004);g.rotation.z=sgn*WA;g.scale.set(1,1,1);s2.add(g);
  const gg=new THREE.Mesh(new THREE.PlaneGeometry(.24,.40),winGapM);gg.rotation.y=Math.PI/2;
- for(let k=0;k<12;k++){const w=gg.clone();w.position.set(sgn*(R0-.005),.30,-.5-k*.71);s2.add(w);const o=new THREE.Mesh(outWinG,outWinM);o.rotation.y=Math.PI/2;o.position.set(sgn*Math.sqrt(R1*R1-.09)+sgn*.004,.30,-.5-k*.71);o.rotation.z=0;o.lookAt(o.position.x*3,.30*2.2,o.position.z);s2.add(o);}}
+ for(let k=0;k<12;k++){const w=gg.clone();w.position.set(sgn*(R0-.005),.30,-.81-k*.71);s2.add(w);const o=new THREE.Mesh(outWinG,outWinM);o.rotation.y=Math.PI/2;o.position.set(sgn*Math.sqrt(R1*R1-.09)+sgn*.004,.30,-.81-k*.71);o.rotation.z=0;o.lookAt(o.position.x*3,.30*2.2,o.position.z);s2.add(o);}}
 // floor, seats, bins
 const cap=new THREE.Mesh(new THREE.CircleGeometry(R0,64),new THREE.MeshStandardMaterial({color:0xd9d3c6,roughness:.8}));cap.position.z=-LEN+.01;s2.add(cap);
 for(let k=0;k<4;k++){const pl=new THREE.PointLight(0xffe2b8,1.2,5,1.4);pl.position.set(0,1.3,-.8-k*2.2);s2.add(pl);}
@@ -333,11 +334,11 @@ const arrows=[];for(let k=0;k<14;k++){const a=k/14*Math.PI*2+.11;if(Math.sin(a)<
 const bigArrow=arrow(1.0);s2.add(bigArrow);bigArrow.position.set(1.02*Math.cos(WA),1.02*Math.sin(WA),.15);bigArrow.rotation.z=-Math.PI/2+WA;bigArrow.visible=false;
 function render2(t2){
  const gl=sm((t2-3.45)/.6);glow.material.opacity=gl*(.55+.08*Math.sin(t2*5));for(const l of inL)l.intensity=.5+1.4*gl;
- const bl=t2>8.4&&t2<9.9?(.5+.5*Math.sin((t2-8.4)*14-Math.PI/2)):0;blink.visible=false;winGapM.color.setHex(0x9fd0ff).lerp(new THREE.Color(0xFFCC00),bl);
+ const bl=t2>8.4&&t2<9.9?(.5+.5*Math.sin((t2-8.4)*14-Math.PI/2)):0;blink.visible=false;winGapM.color.setHex(0x9fd0ff).lerp(new THREE.Color(0xFFCC00),bl);cutWinM.color.setHex(0x141c28).lerp(new THREE.Color(0xFFCC00),bl);outWinM.emissive.setHex(0x000000).lerp(new THREE.Color(0xFFCC00),bl);
  // camera
  const P0=V(0,.25,6.4),P1=V(0,.35,7.6),P2=V(2.55,.45,1.25);
  let p=new THREE.Vector3().lerpVectors(P0,P1,sm(t2/5.4));const L0=V(0,.15,-1),L2=V(1.86,.30,0);let look=L0.clone();
- const z=sm((t2-5.6)/1.6);p.lerp(P2,z);look.lerp(L2,z);
+ const z=sm((t2-5.6)/1.6);p.lerp(P2,z);look.lerp(L2,z);edgeM.opacity=1-sm((t2-5.8)/1.0);
  p.x+=nz(t2,7,1)*.01;p.y+=nz(t2,9,2)*.01;
  cam2.position.copy(p);cam2.lookAt(look);sky2.position.copy(p);
  // arrows grow during 'outside' sentence
@@ -482,7 +483,7 @@ const X1=document.createElement('div');
 function render4(t){
  const ex=sm((t-1.4)/1.4)*(1-sm((t-27.9)/1.4));
  const pz=k=>PZ[k][0]+(PZ[k][1]-PZ[k][0])*ex;
- pIn.position.z=pz(0);pMid.position.z=pz(1);pOut.position.z=pz(2);
+ pIn.position.z=pz(0);pMid.position.z=pz(1);pOut.position.z=pz(2);{const fy=cl((t-22.6)/1.8)*(1-sm((t-27.3)/.5));const fe=fy*(.4+.6*fy);pOut.position.z-=fe*2.2;pOut.position.y-=fe*.5;pOut.position.x-=fe*.6;pOut.rotation.set(fe*1.4,fe*.9,fe*.6);}
  wall4.material.opacity=1-sm((t-1.1)/.6)+sm((t-28.3)/.8);wall4.visible=wall4.material.opacity>.01;
  // C: middle + outer each strong (yellow highlight)
  const st=sm((t-3.5)/.3)*(1-sm((t-6.9)/.3));
@@ -497,7 +498,7 @@ function render4(t){
  pMid.material.color.setHex(0xbfe0f5).lerp(new THREE.Color(0xFFCC00),st*.6).lerp(new THREE.Color(0x9aa3ab),un*.7).lerp(new THREE.Color(0xffffff),fg*.8).lerp(new THREE.Color(0x7fd67f),tk*.85);
  pMid.material.opacity=.28+.22*st+.35*fg+.3*tk;
  pOut.material.color.setHex(0xa9d4f0).lerp(new THREE.Color(0xFFCC00),st*.6).lerp(new THREE.Color(0xffffff),fg*.8).lerp(new THREE.Color(0xff5050),fl*.55);
- pOut.material.opacity=.34+.2*st+.35*fg;
+ const fly=sm((t-23.3)/1.1)*(1-sm((t-27.3)/.5));pOut.material.opacity=(.34+.2*st+.35*fg)*(1-fly);pOut.userData.edge.material.opacity=.9*(1-fly);crack4.visible=fly<.98;
  if(fl>0&&lastProg<1)drawCrack(1);crack4.material.opacity=fl;
  // outer pane bow under load (F..H), relaxes when it cracks
  const load=sm((t-14.7)/.6)*(1-sm((t-22.5)/.4));pOut.scale.set(1,1,1+load*.6);
