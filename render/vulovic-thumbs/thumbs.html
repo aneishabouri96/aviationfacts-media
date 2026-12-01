@@ -1,0 +1,32 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:Barlow;src:url(fonts/BarlowCondensed-800.woff);font-weight:800}
+@font-face{font-family:Barlow;src:url(fonts/BarlowCondensed-700.woff);font-weight:700}
+html,body{margin:0;background:#000}canvas{display:block}</style></head><body><canvas id="c" width="1280" height="720"></canvas>
+<script>
+const c=document.getElementById('c'),g=c.getContext('2d');const L=u=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.src=u;});
+const Y='#FFCC00',R='#ff2a2a';
+function cover(im,x=0,y=0,w=1280,h=720,ox=.5,oy=.5,zoom=1,filter='none'){const s=Math.max(w/im.width,h/im.height)*zoom;const iw=im.width*s,ih=im.height*s;g.save();g.beginPath();g.rect(x,y,w,h);g.clip();g.filter=filter;g.drawImage(im,x+(w-iw)*ox,y+(h-ih)*oy,iw,ih);g.restore();}
+function txt(t,x,y,size,col,{align='left',stroke=10,shadow=true,rot=0}={}){g.save();g.translate(x,y);g.rotate(rot);g.font=`800 ${size}px Barlow`;g.textAlign=align;g.textBaseline='alphabetic';
+ if(shadow){g.shadowColor='rgba(0,0,0,.85)';g.shadowBlur=24;g.shadowOffsetY=6;}g.lineJoin='round';g.lineWidth=stroke;g.strokeStyle='#000';g.strokeText(t,0,0);g.shadowColor='transparent';g.fillStyle=col;g.fillText(t,0,0);g.restore();}
+function arrow(x1,y1,x2,y2,col=R,w=16){const a=Math.atan2(y2-y1,x2-x1);g.save();g.strokeStyle='#000';g.lineWidth=w+8;g.lineCap='round';g.beginPath();g.moveTo(x1,y1);g.quadraticCurveTo((x1+x2)/2,(y1+y2)/2-60,x2-Math.cos(a)*30,y2-Math.sin(a)*30);g.stroke();
+ g.strokeStyle=col;g.lineWidth=w;g.stroke();g.translate(x2,y2);g.rotate(a);g.fillStyle=col;g.strokeStyle='#000';g.lineWidth=4;g.beginPath();g.moveTo(0,0);g.lineTo(-48,-30);g.lineTo(-48,30);g.closePath();g.stroke();g.fill();g.restore();}
+function ring(x,y,r,col=R,w=12){g.save();g.strokeStyle='#000';g.lineWidth=w+8;g.beginPath();g.arc(x,y,r,0,7);g.stroke();g.strokeStyle=col;g.lineWidth=w;g.stroke();g.restore();}
+function vig(a=.55){const gr=g.createRadialGradient(640,360,250,640,360,820);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,`rgba(0,0,0,${a})`);g.fillStyle=gr;g.fillRect(0,0,1280,720);}
+function portrait(im,x,y,r,border=Y){g.save();g.beginPath();g.arc(x,y,r,0,7);g.clip();const s=(2*r)/Math.min(im.width,im.height)*1.15;g.filter='grayscale(1) contrast(1.25) brightness(1.05)';g.drawImage(im,x-im.width*s/2,y-im.height*s*.42,im.width*s,im.height*s);g.restore();
+ g.save();g.lineWidth=14;g.strokeStyle='#000';g.beginPath();g.arc(x,y,r+6,0,7);g.stroke();g.lineWidth=10;g.strokeStyle=border;g.stroke();g.restore();}
+const V={
+ async A(){const bg=await L('src/how7.png'),p=await L('media/vulovic.jpg');cover(bg,0,0,1280,720,.6,.5,1.25,'saturate(1.35) contrast(1.15)');vig(.6);
+  portrait(p,1040,250,175);txt('33,330 FT',60,250,190,Y,{stroke:14});g.fillStyle=R;g.fillRect(50,300,560,110);txt('NO PARACHUTE',70,390,96,'#fff',{stroke:8,shadow:false});},
+ async B(){const bg=await L('src/blast2.png');cover(bg,0,0,1280,720,.5,.45,1.3,'saturate(1.3) contrast(1.2)');g.fillStyle='rgba(255,40,20,.18)';g.fillRect(0,0,1280,720);vig(.65);
+  txt('SHE',60,170,130,'#fff');txt('SURVIVED',60,330,190,Y,{stroke:14});txt('THIS',60,470,150,'#fff');},
+ async C(){const bg=await L('src/find17.png');cover(bg,0,0,1280,720,.62,.45,1.45,'saturate(1.2) contrast(1.25) brightness(1.1)');vig(.5);
+  ring(700,350,130);arrow(330,560,560,420);txt('THIS',40,170,150,'#fff');txt('SAVED HER',40,320,150,Y,{stroke:12});txt('?',1150,640,200,R,{stroke:12});},
+ async D(){const a=await L('media/yu-aht_1971.jpg'),b=await L('src/pieces1.png');cover(a,0,0,640,720,.15,.85,1.35,'saturate(1.2) contrast(1.1)');cover(b,640,0,640,720,.45,.5,1.4,'saturate(1.2) contrast(1.2)');
+  g.save();g.fillStyle=Y;g.beginPath();g.moveTo(660,0);g.lineTo(600,330);g.lineTo(650,330);g.lineTo(610,720);g.lineTo(680,720);g.lineTo(720,380);g.lineTo(670,380);g.lineTo(730,0);g.closePath();g.strokeStyle='#000';g.lineWidth=6;g.stroke();g.fill();g.restore();vig(.45);
+  txt('28 ON BOARD',40,120,110,'#fff');txt('1 SURVIVOR',700,680,130,Y,{stroke:12});},
+ async E(){const bg=await L('src/how4.png'),p=await L('media/vulovic.jpg');cover(bg,0,0,1280,720,.35,.5,1.1,'saturate(1.3) contrast(1.15)');g.fillStyle='rgba(0,0,0,.25)';g.fillRect(0,0,1280,720);
+  g.save();g.filter='grayscale(1) contrast(1.3)';const s=740/p.height;g.drawImage(p,1280-p.width*s+60,-10,p.width*s,p.height*s);g.restore();const gr=g.createLinearGradient(650,0,900,0);gr.addColorStop(0,'rgba(0,0,0,1)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(560,0,340,720);
+  g.fillStyle='#000';g.fillRect(560,0,90,720);g.fillStyle=R;g.fillRect(90,60,26,600);g.fillStyle=Y;g.beginPath();g.moveTo(103,680);g.lineTo(70,620);g.lineTo(136,620);g.closePath();g.fill();
+  txt('SHE FELL',150,190,130,'#fff');txt('10 KM',150,360,200,Y,{stroke:14});txt('AND LIVED',150,500,130,'#fff');}};
+(async()=>{await document.fonts.load('800 40px Barlow');const v=new URLSearchParams(location.search).get('v')||'A';await V[v]();window.done=true;})();
+</script></body></html>
