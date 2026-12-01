@@ -19,7 +19,7 @@ canvas{display:block;position:absolute;inset:0}
 #card{position:absolute;left:80px;bottom:250px}
 #card .tag{display:inline-block;background:#FFCC00;color:#111;font-weight:800;font-size:32px;letter-spacing:3px;padding:6px 16px}
 #card .txt{font-weight:800;font-size:84px;line-height:1;margin-top:14px;text-transform:uppercase;text-shadow:0 6px 30px rgba(0,0,0,.8)}
-#small{position:absolute;left:0;right:0;bottom:130px;text-align:center;font-weight:500;font-size:46px;letter-spacing:2px;color:#e8e8e8;text-shadow:0 4px 20px rgba(0,0,0,.9)}
+#small{position:absolute;left:0;right:0;top:110px;text-align:center;font-weight:500;font-size:46px;letter-spacing:2px;color:#e8e8e8;text-shadow:0 4px 20px rgba(0,0,0,.9)}
 #note{position:absolute;right:80px;bottom:40px;font-weight:500;font-size:24px;color:#ddd;letter-spacing:2px}
 #cred{position:absolute;right:80px;bottom:72px;font-weight:500;font-size:20px;letter-spacing:1px;color:#cfd3d8;text-shadow:0 2px 8px rgba(0,0,0,.8)}
 #black{position:absolute;inset:0;background:#000;opacity:0;z-index:5}
@@ -88,29 +88,31 @@ sc3.add(new THREE.HemisphereLight(0x8a96a8,0x1a1c20,.55));const dl=new THREE.Dir
  fragmentShader:`varying vec3 p;void main(){float h=clamp(p.y,0.,1.);vec3 c=mix(vec3(.42,.46,.52),vec3(.16,.2,.27),pow(h,.6));gl_FragColor=vec4(c,1.);}`}));sc3.add(sky);}
 const apron=new THREE.Mesh(new THREE.PlaneGeometry(600,600),new THREE.MeshStandardMaterial({color:0x2b2e33,roughness:.55,metalness:.2}));apron.rotation.x=-Math.PI/2;sc3.add(apron);
 const R=1.68,FY=2.75; // fuselage axis height
-function noseR(x){if(x>12.6){const u=cl((x-12.6)/5.6);return Math.max(R*Math.pow(1-Math.pow(u,2.2),.62),.001);}if(x<-12)return R*lerp(1,.2,sm((-12-x)/6.3));return R;}
+function droop(x){return -.38*sm((x-13.5)/4.5);}
+function noseR(x){if(x>14){const u=cl((x-14)/4.0);return Math.max(R*Math.pow(1-Math.pow(u,3.0),.42),.001);}if(x<-12)return R*lerp(1,.2,sm((-12-x)/6.3));return R;}
 // complete, intact DC-9-30 at the gate (nose to -x so the forward left door faces +z)
 const whiteM=new THREE.MeshStandardMaterial({color:0xe9ebee,roughness:.42,metalness:.08,side:THREE.DoubleSide});
 const blueM=new THREE.MeshStandardMaterial({color:0x2c4a7a,roughness:.5});const darkM=new THREE.MeshStandardMaterial({color:0x15181c,roughness:.6});
 const lipM=new THREE.MeshStandardMaterial({color:0xc9ced4,roughness:.3,metalness:.6,side:THREE.DoubleSide});
 const ac=new THREE.Group();sc3.add(ac);
 {const pts=[];const L0=-18.3,L1=18.2;for(let i=0;i<=60;i++){const x=lerp(L0,L1,i/60);let r=noseR(x);if(x<-12)r=R*lerp(1,.2,sm((-12-x)/6.3));pts.push(new THREE.Vector2(Math.max(r,.001),x));}
- const f=new THREE.Mesh(new THREE.LatheGeometry(pts,48),whiteM);f.rotation.z=-Math.PI/2;ac.add(f);
- const st=new THREE.Mesh(new THREE.LatheGeometry(pts.map(p=>new THREE.Vector2(p.x*1.004,p.y)),48,Math.PI*.46,Math.PI*.08),blueM);st.rotation.z=-Math.PI/2;ac.add(st);
- const st2=st.clone();st2.rotation.x=Math.PI;st2.rotation.z=-Math.PI/2;ac.add(st2);
+ const bake=(geo)=>{geo.rotateZ(-Math.PI/2);const q=geo.attributes.position;for(let i=0;i<q.count;i++)q.setY(i,q.getY(i)+droop(q.getX(i)));geo.computeVertexNormals();return geo;};
+ ac.add(new THREE.Mesh(bake(new THREE.LatheGeometry(pts,64)),whiteM));
+ const sp=pts.map(p=>new THREE.Vector2(p.x*1.004,p.y));ac.add(new THREE.Mesh(bake(new THREE.LatheGeometry(sp,64,Math.PI*.46,Math.PI*.08)),blueM));ac.add(new THREE.Mesh(bake(new THREE.LatheGeometry(sp,64,Math.PI*1.46,Math.PI*.08)),blueM));
  // cockpit windscreen: 6 dark panes with white frames, sloping back, faint warm glow
  const paneM=new THREE.MeshStandardMaterial({color:0x0a0d11,roughness:.12,metalness:.4,emissive:0x3a2614,emissiveIntensity:.45,side:THREE.DoubleSide});
- const patch=(x0,x1,a0,a1,xb0,xb1,off=.012,mat=paneM)=>{xb0=xb0??x0;xb1=xb1??x1;const N=8,pos=[];const P=(x,a,off)=>{const r=noseR(x)+off;return [x,r*Math.cos(a),r*Math.sin(a)];};
+ const patch=(x0,x1,a0,a1,xb0,xb1,off=.012,mat=paneM)=>{xb0=xb0??x0;xb1=xb1??x1;const N=8,pos=[];const P=(x,a,off)=>{const r=noseR(x)+off;return [x,r*Math.cos(a)+droop(x),r*Math.sin(a)];};
   for(let i=0;i<N;i++)for(let j=0;j<N;j++){const u0=i/N,u1=(i+1)/N,v0=j/N,v1=(j+1)/N;const q=(u,v)=>{const x=lerp(lerp(x0,xb0,v),lerp(x1,xb1,v),u);const a=lerp(a0,a1,v);return P(x,a,off);};
    const A=q(u0,v0),B=q(u1,v0),C=q(u1,v1),D=q(u0,v1);pos.push(...A,...B,...C,...A,...C,...D);}
   const g2=new THREE.BufferGeometry();g2.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g2.computeVertexNormals();return new THREE.Mesh(g2,mat);};
  const frM=new THREE.MeshStandardMaterial({color:0xf2f3f5,roughness:.4,side:THREE.DoubleSide});
- for(const sg of[1,-1]){ac.add(patch(15.3,16.4,sg*.28,sg*1.42,14.1,14.7));
-  for(const a of[.04,.66,1.08])ac.add(patch(lerp(15.3,14.1,(a-.28)/1.14)-.05,lerp(16.4,14.7,(a-.28)/1.14)+.05,sg*a,sg*(a+.035),undefined,undefined,.02,frM));}
- ac.add(patch(15.3,16.4,-.04,.04,undefined,undefined,.02,frM));
+ // DC-9 layout: 2 front panes, 2 side panes each side, small eyebrow windows above; lower edge near the top of the cabin window line
+ for(const sg of[1,-1]){ac.add(patch(15.95,16.75,sg*.18,sg*.95));ac.add(patch(15.15,15.9,sg*.62,sg*1.05));ac.add(patch(15.05,15.65,sg*.4,sg*.55,undefined,undefined,.014));
+  ac.add(patch(15.88,15.98,sg*.18,sg*1.0,undefined,undefined,.02,frM));}
+ ac.add(patch(15.95,16.75,-.025,.025,undefined,undefined,.02,frM));
  const ckL=new THREE.PointLight(0xffb070,2.5,4,2);ckL.position.set(14.6,.5,0);ac.add(ckL);
  const winM=new THREE.MeshStandardMaterial({color:0xffe6c0,emissive:0xffd9a0,emissiveIntensity:1.1});
- for(let x=12.1;x>-9;x-=.95)for(const sg of[1,-1]){const w=new THREE.Mesh(new THREE.CircleGeometry(.15,16),winM);const y=.45,z0=Math.sqrt(R*R-y*y)+.01;w.position.set(x,y,sg*z0);w.lookAt(x,y*2,sg*z0*2);ac.add(w);}
+ for(let x=12.0;x>-9;x-=.95)for(const sg of[1,-1]){const w=new THREE.Mesh(new THREE.CircleGeometry(.15,16),winM);const y=.45,z0=Math.sqrt(R*R-y*y)+.01;w.position.set(x,y,sg*z0);w.lookAt(x,y*2,sg*z0*2);ac.add(w);}
  // wings
  function foil(le0,te0,le1,te1,tn,tr0,tr1,f0,f1,mat,N=16){const naca=x=>5*(0.2969*Math.sqrt(x)-0.126*x-0.3516*x*x+0.2843*x*x*x-0.1036*x*x*x*x);
   const secs=[[le0,te0,tr0],[le1,te1,tr1]].map(([le,te,tr])=>{const C=te.clone().sub(le),L=C.length();const up=[],lo=[];for(let i=0;i<=N;i++){const xc=f0+(f1-f0)*(1-Math.cos(Math.PI*i/N))/2;const P=le.clone().addScaledVector(C,xc);const h=L*tr*Math.max(naca(xc),.004);up.push(P.clone().addScaledVector(tn,h));lo.push(P.clone().addScaledVector(tn,-h));}return {up,lo};});
@@ -141,6 +143,12 @@ const ac=new THREE.Group();sc3.add(ac);
 ac.rotation.y=Math.PI;ac.position.set(0,FY,0);
 // open forward left door (warm light inside) at local x=13.0 -> world x=-13.0, side +z
 const DX=-13.0;const door=new THREE.Mesh(new THREE.PlaneGeometry(.86,1.8),new THREE.MeshBasicMaterial({color:0xffd7a0}));door.position.set(DX,FY+.1,R+.03);sc3.add(door);
+{const fm=new THREE.MeshStandardMaterial({color:0x1b1e23,roughness:.6});const fr=(w,h,x,y)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,.03),fm);b.position.set(x,y,R+.035);sc3.add(b);};
+ fr(1.0,.07,DX,FY+1.03);fr(1.0,.07,DX,FY-.83);fr(.07,1.93,DX-.47,FY+.1);fr(.07,1.93,DX+.47,FY+.1);
+ const inner=new THREE.Mesh(new THREE.PlaneGeometry(.8,1.74),new THREE.MeshBasicMaterial({color:0xb8865a}));inner.position.set(DX+.12,FY+.1,R-.35);sc3.add(inner);
+ const pnl=new THREE.Mesh(new THREE.BoxGeometry(.86,1.8,.08),whiteM);pnl.position.set(DX-.47-.45,FY+.1,R+.22);pnl.rotation.y=-.08;sc3.add(pnl);
+ const pw=new THREE.Mesh(new THREE.CircleGeometry(.13,16),new THREE.MeshStandardMaterial({color:0x22262c}));pw.position.set(DX-.92,FY+.5,R+.27);sc3.add(pw);
+ const arm=new THREE.Mesh(new THREE.BoxGeometry(.4,.05,.05),fm);arm.position.set(DX-.6,FY+.9,R+.15);sc3.add(arm);}
 const dLight=new THREE.PointLight(0xffc98a,14,14,1.5);dLight.position.set(DX,FY+.4,R+.8);sc3.add(dLight);
 // apron: ground lights, baggage cart, wet reflections
 apron.material.roughness=.22;apron.material.metalness=.45;apron.material.color.set(0x24272c);
@@ -201,7 +209,7 @@ SH.route=(t,d)=>{const k=sm(t/d);const P=mapBase(lerp(15.2,16.0,k),lerp(54.5,52.
 SH.door=(t,d)=>{photo('media/yu-aht_1971.jpg',t/d,{fit:'contain',scale0:1.0,scale1:1.5,px0:0,px1:420,py0:-20,py1:-40});hud({cred:CRED.yuaht,tag:'COPENHAGEN · 26 JAN 1972'});fx({black:sm((t-4.1)/1.6)});};
 SH.man=(t,d)=>{photosOff();clearG('#000');G.style.display='none';
  // walk down 13 steps between 1.0 s and 11.5 s, then across the apron, never turning round
- const k=cl((t-2.0)/6.5);const st=k*NST;const z=R+.25+st*STEP_D,y=sill-st*STEP_R;const after=Math.max(0,t-8.5);
+ const k=cl((t-2.0)/6.5);const st=k*NST;const z=t<2?lerp(R+.02,R+.25,sm((t-.4)/1.6)):R+.25+st*STEP_D,y=sill-st*STEP_R;const after=Math.max(0,t-8.5);
  const bz=R+.25+NST*STEP_D;const wdx=-8,wdz=13-bz,wl=Math.hypot(wdx,wdz);const wt=Math.min(after*1.2,wl);man.position.set(k<1?DX:DX+wdx/wl*wt,(k>=1?0:y),k<1?z:bz+wdz/wl*wt);man.rotation.y=k<1?0:sm(after/.8)*Math.atan2(wdx,wdz);const ph=(t-1)*Math.PI*1.9;
  man.userData.legs[0].rotation.x=Math.sin(ph)*.35;man.userData.legs[1].rotation.x=-Math.sin(ph)*.35;man.userData.arms[0].rotation.x=-Math.sin(ph)*.25;man.userData.arms[1].rotation.x=.08;
  const kc=sm(t/5.5);cam3.position.set(lerp(-31,DX-6.5,kc)+noise(t,.6,1)*.05,lerp(4.2,1.45,kc)+noise(t,.5,2)*.03,lerp(36,13.5,kc));cam3.lookAt(lerp(-4,DX-1.6,kc),lerp(3.0,2.1,kc),lerp(0,2.4,kc));cam3.fov=lerp(40,44,kc);cam3.updateProjectionMatrix();
