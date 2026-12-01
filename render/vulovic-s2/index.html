@@ -16,7 +16,7 @@ canvas{display:block;position:absolute;inset:0}
 #tmbox{left:80px;top:64px}
 #big{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;font-weight:800;font-size:230px;line-height:.9;letter-spacing:-2px;text-transform:uppercase;text-shadow:0 8px 40px rgba(0,0,0,.8)}
 #big .y{color:#FFCC00}
-#card{position:absolute;left:80px;bottom:110px}
+#card{position:absolute;left:80px;bottom:250px}
 #card .tag{display:inline-block;background:#FFCC00;color:#111;font-weight:800;font-size:32px;letter-spacing:3px;padding:6px 16px}
 #card .txt{font-weight:800;font-size:84px;line-height:1;margin-top:14px;text-transform:uppercase;text-shadow:0 6px 30px rgba(0,0,0,.8)}
 #note{position:absolute;right:80px;bottom:40px;font-weight:500;font-size:24px;color:#ddd;letter-spacing:2px}
@@ -250,13 +250,13 @@ SH.minutes=(t,d)=>{cloudsUnder(1);pmat.opacity=0;fog.color.set(0x9aa3ad);fog.den
 SH.ground=(t,d)=>{cloudsUnder(1);fog.color.set(0xb7bec7);fog.density=.00007;const yy=lerp(GY+1600,GY+260,sm(t/d));const c=tumble(t*.4+30,yy);
  cam.fov=48;cam.updateProjectionMatrix();cam.position.set(c.x+55,c.y+30,c.z-45);cam.lookAt(c.x,c.y-25,c.z);sky.position.copy(cam.position);
  setHud({alt:(yy-GY)*3.28,tm:'16:03',tag:'SRBSKÁ KAMENICE',txt:'CZECHOSLOVAKIA'});overlays({});};
-SH.impact=(t,d)=>{cloudsUnder(1);fog.color.set(0xb7bec7);fog.density=.00025;
+SH.impact=(t,d)=>{cloudsUnder(1);fog.color.set(0xb7bec7);fog.density=.00006;
  const ti=d*.55;const yy=t<ti?lerp(GY+hgt(X_IMP,Z_IMP)+120,GY+hgt(X_IMP,Z_IMP)+2,sm(t/ti)):GY+hgt(X_IMP,Z_IMP)+2;
  resetJet();nose.visible=false;tail.visible=false;jet.position.set(X_IMP,yy,Z_IMP);
  const fr=Math.min(t,ti);mid.rotation.set(.2*fr+.3,.4,.25*fr+.5);
  burst.forEach(s=>{const a=t-ti;if(a<0){s.material.opacity=0;return;}s.position.set(X_IMP+s.userData.v.x*a*.6,yy+s.userData.v.y*a*.8-4.9*a*a*.4,Z_IMP+s.userData.v.z*a*.6);const sc=3+a*6;s.scale.set(sc,sc,1);s.material.opacity=cl(.6-a*.35);});
  const shake=t>ti?cl(1-(t-ti)*1.2)*2.5:0;cam.fov=40;cam.updateProjectionMatrix();
- cam.position.set(X_IMP+38+noise(t,25,1)*shake,yy+34+noise(t,21,2)*shake+(t<ti?(ti-t)*20:0),Z_IMP-30);cam.lookAt(X_IMP,yy,Z_IMP);sky.position.copy(cam.position);
+ cam.position.set(X_IMP+22+noise(t,25,1)*shake,yy+14+noise(t,21,2)*shake+(t<ti?(ti-t)*12:0),Z_IMP-18);cam.lookAt(X_IMP,yy,Z_IMP);sky.position.copy(cam.position);
  setHud({alt:(yy-GY-hgt(X_IMP,Z_IMP))*3.28,tm:'16:03',showAlt:t<ti,showTm:false});overlays({black:t>ti+.9?cl((t-ti-.9)*2):0});};
 SH.memorial=(t,d)=>{setHud({alt:0,showAlt:false,showTm:false});$('note').style.opacity=0;overlays({black:1,mem:sm(t/.8)*(1-sm((t-d+.6)/.6))});r.setClearColor(0x000000);};
 
@@ -267,19 +267,19 @@ const torches=[];for(let i=0;i<3;i++){const sp=new THREE.SpotLight(0xfff0d0,0,90
 function groundY(x,z){return GY+hgt(x,z);}
 const WX=X_IMP,WZ=Z_IMP;
 function wreckPose(){resetJet();nose.visible=false;tail.visible=false;debris.forEach(d=>d.visible=false);
- mid.position.set(0,0,0);mid.rotation.set(0,0,0);mid.children.forEach(c=>{if(c.userData.wing)c.visible=false;});jet.position.set(WX,groundY(WX,WZ)+.6,WZ);jet.rotation.set(.12,.7,-.42);TORN.forEach(m=>m.visible=true);}
+ mid.position.set(0,0,0);mid.rotation.set(0,0,0);mid.children.forEach(c=>{if(c.userData.wing)c.visible=false;});jet.position.set(WX,groundY(WX,WZ)-.35,WZ);jet.rotation.set(.12,.7,-.42);TORN.forEach(m=>m.visible=true);}
 function dusk(k){skyU.mode.value=1;hemi.intensity=lerp(1.1,.16,k);sun.intensity=lerp(2.6,0,k);fog.color.set(new THREE.Color(0xb7bec7).lerp(new THREE.Color(0x1d2633),k));fog.density=lerp(.00025,.012,k);
  r.setClearColor(fog.color);snow.color.set(new THREE.Color(0xeef2f7).lerp(new THREE.Color(0x9aa6b8),k));}
 function torchAt(i,pos,aim,on=1){const T=torches[i];T.sp.position.copy(pos);T.sp.target.position.copy(aim);T.sp.intensity=on*380;T.beam.position.copy(pos);T.beam.lookAt(aim);T.beam.visible=on>0;}
 function torchesOff(){torches.forEach(T=>{T.sp.intensity=0;T.beam.visible=false;});}
-SH.search=(t,d)=>{dusk(1);wreckPose();pmat.opacity=.9;pmat.size=.12;
+SH.search=(t,d)=>{dusk(1);wreckPose();smoke.forEach(x=>x.material.opacity=0);burst.forEach(x=>x.material.opacity=0);pmat.opacity=.9;pmat.size=.12;
  const gx=WX+38-t*1.6,gz=WZ+22-t*.9;pts.position.set(gx,groundY(gx,gz)+20-((t*3)%40),gz);
  for(let i=0;i<3;i++){const px=WX+30-t*1.3+i*6-6,pz=WZ+14+i*7-t*.6;const p=V(px,groundY(px,pz)+1.6,pz);
   const sw=Math.sin(t*.9+i*2)*6;torchAt(i,p,V(WX+sw*.6+(i-1)*5,groundY(WX,WZ)+1,WZ+sw),1);}
- cam.fov=46;cam.updateProjectionMatrix();cam.position.set(gx+noise(t,3,1)*.15,groundY(gx,gz)+1.7+Math.abs(Math.sin(t*3.2))*.06,gz);
+ cam.fov=46;cam.updateProjectionMatrix();cam.position.set(gx+noise(t,3,1)*.15,groundY(gx,gz)+4.2+Math.abs(Math.sin(t*3.2))*.06,gz);
  cam.lookAt(WX+6,groundY(WX,WZ)+2.5,WZ+3);sky.position.copy(cam.position);
  setHud({alt:0,showAlt:false,showTm:false});overlays({black:1-sm(t/1.2)});};
-SH.find=(t,d)=>{dusk(1);wreckPose();pmat.opacity=.9;pmat.size=.1;
+SH.find=(t,d)=>{dusk(1);wreckPose();smoke.forEach(x=>x.material.opacity=0);burst.forEach(x=>x.material.opacity=0);pmat.opacity=.9;pmat.size=.1;
  const k=sm(t/d);const cx=lerp(WX+14,WX+7,k),cz=lerp(WZ+9,WZ+5,k);pts.position.set(cx,groundY(cx,cz)+15-((t*3)%30),cz);
  torchAt(0,V(cx+.6,groundY(cx,cz)+1.5,cz+.4),V(WX+Math.sin(t*.7)*1.2,groundY(WX,WZ)+1.2,WZ+1.5),1);
  torchAt(1,V(cx-3,groundY(cx-3,cz+4)+1.5,cz+4),V(WX-1,groundY(WX,WZ)+1,WZ),.7);torches[2].sp.intensity=0;torches[2].beam.visible=false;

@@ -10,7 +10,7 @@ await p.goto(`http://localhost:${PORT}/index.html`);await p.waitForFunction('win
 const plan=JSON.parse(fs.readFileSync(path.join(__dirname,'plan.json')));const dur=Object.fromEntries(plan.map(x=>[x[0],x[2]]));
 if(mode==='frames'){for(const it of process.argv[3].split(',')){const [s,t]=it.split(':');await p.evaluate(([s,t,d])=>renderShot(s,t,d),[s,+t,dur[s]||6]);await p.screenshot({path:`chk_${s}_${t}.jpg`,type:'jpeg',quality:90});console.log(it);}}
 else{const pl=JSON.parse(fs.readFileSync(process.argv[3]));const out=process.argv[4];
- const ff=spawn('ffmpeg',['-loglevel','error','-y','-f','image2pipe','-framerate','30','-c:v','mjpeg','-i','-','-c:v','libx264','-preset','medium','-crf','16','-pix_fmt','yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709',out]);
+ const ff=spawn('ffmpeg',['-loglevel','error','-y','-f','image2pipe','-framerate','30','-c:v','mjpeg','-i','-','-c:v','libx264','-preset','medium','-crf','21','-pix_fmt','yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709',out]);
  const t0=Date.now();for(const [s,st,d] of pl){const n=Math.round(d*30);for(let i=0;i<n;i++){await p.evaluate(([s,t,d])=>renderShot(s,t,d),[s,st+i/30,d]);const buf=await p.screenshot({type:'jpeg',quality:94});if(!ff.stdin.write(buf))await new Promise(r=>ff.stdin.once('drain',r));}console.log(s,((Date.now()-t0)/1000).toFixed(0)+'s');}
  ff.stdin.end();await new Promise(r=>ff.on('close',r));}
 await b.close();server.close();})();
