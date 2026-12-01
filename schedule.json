@@ -72,7 +72,20 @@
       "posts/2026-12-01-great-circle-reel/reel.mp4"
     ],
     "cover": "posts/2026-12-01-great-circle-reel/cover.jpg",
-    "caption": "Why do flight paths look curved on a map? 🌍\n\nBecause the Earth is a sphere. The shortest route between two points is an arc called a great circle, and flat maps stretch the world, especially near the poles. That's why flights between North America and Europe often head far north, towards Greenland.\n\nWhich route surprised you the most on a flight map? 👇\n\n🎨 Illustration: AI-generated\nSources: Flightradar24, Smithsonian National Air and Space Museum\n\n#greatcircle #flightpath #navigation #everwondered #avgeek"
+    "caption": "Why do flight paths look curved on a map? 🌍\n\nBecause the Earth is a sphere. The shortest route between two points is an arc called a great circle, and flat maps stretch the world, especially near the poles. That's why flights between North America and Europe often head far north, towards Greenland.\n\nWhich route surprised you the most on a flight map? 👇\n\n🎨 Illustration: AI-generated\nSources: Flightradar24, Smithsonian National Air and Space Museum\n\n#greatcircle #flightpath #navigation #everwondered #avgeek",
+    "paused": true,
+    "note": "replaced by 2026-12-02-flight-routes-v2-reel (Arian 1.12: use new versions on IG)"
+  },
+  {
+    "id": "2026-12-02-flight-routes-v2-reel",
+    "publish_at": "2026-12-01T23:30:00Z",
+    "type": "reel",
+    "media": [
+      "posts/2026-12-02-flight-routes-v2-reel/reel.mp4"
+    ],
+    "cover": "posts/2026-12-02-flight-routes-v2-reel/cover.jpg",
+    "caption": "Why do planes always fly in a curve on the map? ✈️🌍\n\nTake New York to Tokyo: the route goes all the way up over Alaska. On a globe, that curve is the shortest route, a great circle about 1,200 miles shorter than the straight line on a flat map. Flat maps stretch everything near the poles, so the shortest route looks bent. And on some days, pilots fly hundreds of miles off even that route to catch the jet stream.\n\nEver flown over Alaska? Tell us below 👇\n\nFootage: Pexels (Altaf Shah, Christiana Dj, Erik Mclean, Hoàng Thanh Hòa, Joolsmagools, K, KoolShooters, Melanye CM, Mihaela Claudia Puscas, Muhammad Junaid, Vincuk Konan, Yunus KARA, Alireza Akhlaghi). Maps & globe: own animation, Earth texture NASA (public domain). Music: self-made.\nSources: Flightradar24, NOAA, NATS\n\n#aviation #avgeek #greatcircle #aviationfacts #pilotlife",
+    "note": "flight routes reel, new IG opening ('why do planes always fly in a curve'), spoken outro; approved by Arian 1.12 21:18"
   },
   {
     "id": "story-2026-11-27-teaser-ge9x",
@@ -147,8 +160,9 @@
     "media": [
       "posts/stories/2026-12-01-teaser-greatcircle.jpg"
     ],
-    "note": "approved by Arian 26.11",
-    "after": "2026-12-01-great-circle-reel-v2"
+    "note": "approved by Arian 26.11; paused 1.12: shows old reel cover",
+    "after": "2026-12-01-great-circle-reel-v2",
+    "paused": true
   },
   {
     "id": "2026-11-26-norse-news-reel",
