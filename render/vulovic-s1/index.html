@@ -250,7 +250,7 @@ window.renderAt=function(t){
  if(ot>0)$('fogov').style.opacity=Math.max(+$('fogov').style.opacity,sm((ot-.55)/.75));
  const alt=tb>0?BASE_ALT-tb*tb*35:BASE_ALT+nz(t,.6,0)*8;
  $('alt').textContent=fmt(Math.round(alt/10)*10);$('tm').textContent=t<4?'16:00':'16:01';
- $('big').innerHTML=t<3.4?'33,330 FT':(tb>.45&&t<T_END?'NO <span class=y>PARACHUTE</span>':'');
+ $('big').innerHTML=t<3.4?'<span class=y>33,330</span> FT':(tb>.45&&t<T_END?'NO <span class=y>PARACHUTE</span>':'');
  $('big').style.opacity=t<3.4?cl(1-sm((t-3.0)/.4)):1;
  r.render(scene,cam);
 };
