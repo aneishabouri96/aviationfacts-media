@@ -1,6 +1,6 @@
 // node shot.js frames shot:t,shot:t  |  node shot.js plan plan.json out.mp4   (GPU=0 for CPU)
 const {chromium}=require('playwright');const fs=require('fs');const {spawn}=require('child_process');
-const http=require('http'),path=require('path');const MT={'.html':'text/html','.js':'text/javascript','.woff':'font/woff','.json':'application/json','.glb':'model/gltf-binary'};
+const http=require('http'),path=require('path');const MT={'.html':'text/html','.js':'text/javascript','.woff':'font/woff','.json':'application/json','.glb':'model/gltf-binary','.jpg':'image/jpeg','.png':'image/png'};
 const PORT=+(process.env.PORT||8794);
 const server=http.createServer((q,r)=>{let f=path.join(__dirname,decodeURIComponent(q.url.split('?')[0]));if(f.endsWith('/'))f+='index.html';fs.readFile(f,(e,d)=>{if(e){r.writeHead(404);r.end();return;}r.writeHead(200,{'Content-Type':MT[path.extname(f)]||'application/octet-stream'});r.end(d);});}).listen(PORT);
 const mode=process.argv[2];
