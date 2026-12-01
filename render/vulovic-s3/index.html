@@ -159,14 +159,14 @@ const paperTex=(()=>{const c=document.createElement('canvas');c.width=1400;c.hei
  const gr=x.createRadialGradient(700,450,200,700,450,900);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(90,70,40,.35)');x.fillStyle=gr;x.fillRect(0,0,1400,900);return c;})();
 SH.roster=(t,d)=>{clearG('#0e1013');const z=lerp(1,1.12,sm(t/d));g.setTransform(z,0,0,z,960*(1-z),540*(1-z));g.translate(260,90);g.rotate(-.012);g.drawImage(paperTex,0,0);
  g.fillStyle='#2a2620';g.font='700 34px Mono';g.textBaseline='top';g.fillText('JUGOSLOVENSKI AEROTRANSPORT',60,50);g.font='700 26px Mono';g.fillText('CABIN CREW ROSTER · 26 JAN 1972',60,100);
- g.fillRect(60,150,1280,3);const rows=[['JU 364','BEG–ZAG–CPH–ARN','09:10'],['JU 367','ARN–CPH–ZAG–BEG','14:30'],['JU 412','BEG–TGD','11:55'],['JU 520','BEG–LHR','08:40']];
+ g.fillRect(60,150,1280,3);const rows=[['JU 364','BEG–ZAG–CPH–ARN','09:10'],['JU 367','ARN–CPH–ZAG–BEG','CPH 15:15'],['JU 412','BEG–TGD','11:55'],['JU 520','BEG–LHR','08:40']];
  rows.forEach((rw,i)=>{const y=190+i*120;g.fillStyle=i==1?'rgba(255,204,0,.28)':'rgba(0,0,0,0)';g.fillRect(50,y-14,1300,96);g.fillStyle='#2a2620';g.font='700 30px Mono';g.fillText(rw[0],60,y);g.fillText(rw[1],250,y);g.fillText(rw[2],700,y);
   g.fillStyle='rgba(42,38,32,.28)';for(let k=0;k<3;k++)g.fillRect(860+k*160,y+6,130,22);});
  // two name slips
  const slip=(x,y,label,sub)=>{g.save();g.translate(x,y);g.fillStyle='#fffaf0';g.shadowColor='rgba(0,0,0,.35)';g.shadowBlur=18;g.shadowOffsetY=6;g.fillRect(0,0,330,92);g.shadowColor='transparent';g.fillStyle='#1d1a16';g.font='700 40px Mono';g.fillText(label,24,14);g.font='700 20px Mono';g.fillStyle='#6a6358';g.fillText(sub,26,62);g.restore();};
  const a=sm((t-1.0)/2.2),b=sm((t-2.4)/2.2),m=sm((t-5.0)/2.4);
- slip(lerp(-420,870,a)+lerp(0,-40,m),300+lerp(0,-58,m),'VESNA','CABIN CREW');slip(lerp(1500,870,b)+lerp(0,40,m),300+lerp(0,58,m),'VESNA','CABIN CREW');
- if(t>8.7){const k=t-8.7;const s=lerp(1.8,1,sm(k/.18));g.save();g.translate(1110,500);g.rotate(-.12);g.scale(s,s);g.globalAlpha=cl(k/.12)*.92;g.strokeStyle='#c0262d';g.lineWidth=10;g.strokeRect(-260,-62,520,124);g.fillStyle='#c0262d';g.font='800 92px Barlow';g.textAlign='center';g.textBaseline='middle';g.fillText('WRONG VESNA',0,6);g.restore();g.textAlign='left';}
+ slip(lerp(-420,960,a)+lerp(0,-20,m),300+lerp(0,-58,m),'VESNA','CABIN CREW');slip(lerp(1500,960,b)+lerp(0,20,m),300+lerp(0,58,m),'VESNA','CABIN CREW');
+ if(t>8.7){const k=t-8.7;const s=lerp(1.8,1,sm(k/.18));g.save();g.translate(1130,505);g.rotate(-.12);g.scale(s,s);g.globalAlpha=cl(k/.12)*.92;g.strokeStyle='#c0262d';g.lineWidth=10;g.strokeRect(-260,-62,520,124);g.fillStyle='#c0262d';g.font='800 92px Barlow';g.textAlign='center';g.textBaseline='middle';g.fillText('WRONG VESNA',0,6);g.restore();g.textAlign='left';}
  g.setTransform(1,0,0,1,0,0);hud({note:true});};
 // route: Stockholm -> Copenhagen (crew change) -> dashed Zagreb -> Belgrade
 SH.route=(t,d)=>{const k=sm(t/d);const P=mapBase(lerp(15.2,16.0,k),lerp(54.5,52.0,k),lerp(52,58,k));
