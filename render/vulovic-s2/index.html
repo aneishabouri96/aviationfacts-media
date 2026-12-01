@@ -347,7 +347,7 @@ SH.blast=(t,d)=>{cloudsUnder(0);const tb=Math.max(0,t-1.0);const x=0; const base
 SH.pieces_fall=(t,d)=>{cloudsUnder(0);const tb=2.2+t;const base=new THREE.Vector3(0,0,0);resetJet();breakup(base,tb);
  const c=mid.position.clone().add(base);cam.fov=40;cam.updateProjectionMatrix();
  cam.position.set(c.x+30,c.y+70-t*2,c.z+40);cam.lookAt(c.x,c.y-8,c.z);sky.position.copy(cam.position);
- setHud({alt:BASE_ALT-tb*tb*55,tm:'16:01',big:t>d*.45?'NO <span class=y>PARACHUTE</span>':''});overlays({});};
+ setHud({alt:BASE_ALT-tb*tb*55,tm:'16:01',big:''});overlays({});};
 const insEl=$('ins'),insImg=$('insimg'),mapC=$('map'),mctx=mapC.getContext('2d');let EU=null;fetch('media/europe.json').then(r=>r.json()).then(j=>EU=j);
 function insert(src,k,{fit='cover',scale0=1.06,scale1=1.16,px0=0,px1=0,py0=0,py1=0,tone='none',bg='#0d0f12',ox=0}={}){insEl.style.display='block';insEl.style.background=bg;mapC.style.display='none';insImg.style.display='block';
  if(!insImg.src.endsWith(src))insImg.src=src;const iw=insImg.naturalWidth||1920,ih=insImg.naturalHeight||1080;const base=fit=='cover'?Math.max(1920/iw,1080/ih):Math.min(1920/iw,1080/ih)*.9;
@@ -397,7 +397,7 @@ SH.pieces_fall=(t,d)=>{const g=OFF.pieces_fall+t;cloudsUnder(0);fog.color.set(0x
   dd.position.set(c.x+10+dv.x*r,c.y+dv.y*r*.6+u.drag*tb*.9,c.z+dv.z*r);dd.rotation.set(u.w.x*tb*1.5,u.w.y*tb*1.5,u.w.z*tb*1.5);dd.scale.setScalar(1);});
  smoke.forEach((sm_,i)=>{const age=2.5+t-i*.015;const p=V(lerp(-8,8,(i%9)/8),0,0);sm_.position.copy(c).add(V((i%13-6)*3,8+age*6+(i%5)*2,(i%7-3)*3));const sc=6+age*3;sm_.scale.set(sc,sc,1);sm_.material.opacity=cl(.22-age*.03);});
  const pk=sm((t-.8)/3.0);camAt(c,V(lerp(-22,-17,pk),lerp(18,7,pk),lerp(52,21,pk)),V(lerp(20,1,pk),lerp(-2,1,pk),0),.35,t,42);air(fspd(g),.7,.15);
- setHud({alt:ALT(g),tm:'16:01',big:t>d*.45?'NO <span class=y>PARACHUTE</span>':''});overlays({});};
+ setHud({alt:ALT(g),tm:'16:01',big:''});overlays({});};
 SH.how=(t,d)=>{const g=OFF.how+t;cloudsUnder(0);fog.color.set(0xc9b8a8);fog.density=.00009;const c=fallPose(g);
  camAt(c,V(8-t*.5,-19,13),pc().sub(c),.3,t,46);air(fspd(g),.8,.2);
  setHud({alt:ALT(g),tm:'16:01',big:t>.4?'<span class=y>HOW?</span>':''});overlays({});};
