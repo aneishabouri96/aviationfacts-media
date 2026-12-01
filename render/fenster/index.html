@@ -19,7 +19,7 @@ canvas{display:block;position:absolute;inset:0}
 #lbl{position:absolute;right:44px;bottom:60px;z-index:6;font-family:Barlow;font-weight:500;color:#ddd;font-size:30px;letter-spacing:3px;opacity:.85}
 </style></head><body>
 <div id="vig"></div><div id="flash"></div>
-<div id="hook">What if your window breaks <span class="y">mid-flight?</span></div>
+<div id="hook">35,000 FT.<br><span class="y">WINDOW CRACKS.</span></div>
 <div id="subs"></div>
 <div id="lab1" class="lab"><div class="lt">CABIN AIR</div><div class="ls">PRESSURIZED · LIKE 8,000 FT</div></div>
 <div id="lab2" class="lab"><div class="lt">OUTSIDE · 35,000 FT</div><div class="ls">TOO THIN TO BREATHE · −65°F</div></div>
@@ -236,16 +236,16 @@ const YANK=7.45,OUT=7.95;
 function camAt(t){
  const p0=V(.62,1.22,-.35),pC=V(WX+.05,WY-.08,.86),pR=V(.36,1.16,.16);
  const winC=V(WX-.02,WY+.07,1.0);let p,look;cam.fov=66;
- if(t<BURST){const u=sm(t/6.2);p=new THREE.Vector3().lerpVectors(p0,pC,u);look=new THREE.Vector3().lerpVectors(winC,HOLEB,sm(t/5.8));}
+ if(t<BURST){const x=cl(t/6.2);const u=.42+.58*(1-(1-x)*(1-x));p=new THREE.Vector3().lerpVectors(p0,pC,u);look=new THREE.Vector3().lerpVectors(winC,HOLEB,.3+.7*sm(t/5.8));}
  else if(t<YANK){const te=t-BURST;p=new THREE.Vector3().lerpVectors(pC,pR,sm(te/.35));
   look=new THREE.Vector3().lerpVectors(HOLEB,V(WX-.02,WY,1.0),sm(te/.3));const tilt=sm((t-MASKT)/.25);look.lerp(V(WX,1.25,.9),tilt*.35);}
  else{const u=cl((t-YANK)/(OUT-YANK));const e=u*u*u;p=new THREE.Vector3().lerpVectors(pR,V(WX,WY,1.12),e);look=new THREE.Vector3().lerpVectors(V(WX,1.15,.9),V(WX,WY-.05,3),sm(u*1.5));cam.fov=66+30*e;}
- let a=0.0012;if(t>BURST){const te=t-BURST;a=.003+.035*Math.exp(-te*3)+.006;if(t>YANK)a*=1.6;}
+ let a=0.0012+.006*Math.exp(-t*2.5)*(t<BURST?1:0);if(t>BURST){const te=t-BURST;a=.003+.035*Math.exp(-te*3)+.006;if(t>YANK)a*=1.6;}
  p.x+=nz(t,23,1)*a;p.y+=nz(t,29,2)*a;p.z+=nz(t,17,3)*a*.5;
  cam.updateProjectionMatrix();cam.position.copy(p);cam.lookAt(look);cam.rotation.z+=nz(t,11,4)*a*1.2+(t>YANK?sm((t-YANK)/.5)*.6:0);}
 function render1(t){
  // crack: jumps at 0 .35 .7 1.0 1.3
- const jumps=[[0,.12],[.6,.2],[1.3,.28],[2.0,.36],[2.8,.44],[3.6,.52],[4.4,.6],[5.2,.68],[6.0,.75],[6.2,.88],[6.4,.95],[6.55,1]];let prog=.08;for(const [jt,v] of jumps){if(t>=jt)prog=lerp(prog,v,cl((t-jt)/.06));}
+ const jumps=[[0,.3],[.15,.36],[.4,.42],[.75,.47],[1.3,.52],[2.0,.56],[2.8,.6],[3.6,.64],[4.4,.68],[5.2,.72],[6.0,.78],[6.2,.88],[6.4,.95],[6.55,1]];let prog=.24;for(const [jt,v] of jumps){if(t>=jt)prog=lerp(prog,v,cl((t-jt)/.06));}
  drawCrack(Math.min(1,prog));
  const burst=t>=BURST;
  {const bu=sm((t-6.55)/.25);for(const m of [...panes,crackPane,crackPane2,midPane]){m.scale.set(1+.05*bu,1+.05*bu,1);} crackPane.position.z=1.098+.02*bu;}
@@ -349,7 +349,7 @@ function render2(t2){
  const n=Math.round(1000*sm((t2-6.4)/2.4)/10)*10;$('lbs').textContent='≈ '+n.toLocaleString('en-US')+' LB';
 }
 // ================= subtitles =================
-const VO=2.89;const SEG=[[0.05,3.1,'Your window just cracked, at 35,000 feet.'],[3.53,4.5,'What happens next?'],[4.83,6.6,'And why does this tiny hole matter?'],[6.96+VO,9.85+VO,'Outside, the air is far too thin to breathe.'],[10.31+VO,12.46+VO,'Inside, the cabin is pressurized.'],[12.83+VO,16.13+VO,'So every window is holding back about 1,000 pounds.']];
+const VO=2.89;const SEG=[[0.02,1.31,'Your window just cracked,'],[1.51,3.19,'at 35,000 feet.'],[3.39,4.37,'What happens next?'],[4.57,6.78,"The answer is a hole you've never noticed."],[6.96+VO,9.85+VO,'Outside, the air is far too thin to breathe.'],[10.31+VO,12.46+VO,'Inside, the cabin is pressurized.'],[12.83+VO,16.13+VO,'So every window is holding back about 1,000 pounds.']];
 const WORDS=[];for(const [a,b,txt] of SEG){const ws=txt.split(' ');const L=ws.reduce((s,w)=>s+w.length+2,0);let acc=a;const grp=[];for(const w of ws){const d=(w.length+2)/L*(b-a);grp.push({w,s:acc,e:acc+d});acc+=d;}
  for(let i=0;i<grp.length;i+=3){WORDS.push(grp.slice(i,i+3));}}
 function subsAt(t){const el=$('subs');let html='';for(const g of WORDS){if(t>=g[0].s-.05&&t<g[g.length-1].e+.12){html=g.map(x=>`<span class="${t>=x.s&&t<x.e+.12?'on':''}">${x.w.replace(/[.,?]$/,'')}</span>`).join(' ');}}el.innerHTML=html;}
