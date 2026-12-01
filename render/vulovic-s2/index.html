@@ -497,6 +497,7 @@ SH.find=(t,d)=>{dusk(1);wreckPose();smoke.forEach(x=>x.material.opacity=0);burst
 window.SHOTS=Object.keys(SH);
 window.renderShot=(id,t,d,v=0)=>{caps.visible=true;skyU.night.value=0;scene.environmentIntensity=.5;NIGHT=0;treeMat.color.set(0x26362e);window.VAR=v;insOff();insEl.style.opacity=1;SL.forEach(L=>L.P.visible=false);jet.add(tail);fallG.quaternion.identity();drift.visible=false;airOff();debris.forEach(x=>x.scale.setScalar(1));mid.children.forEach(c=>{if(c.userData.wing)c.visible=true;});torchesOff();hemi.intensity=1.1;sun.intensity=2.6;snow.color.set(0xeef2f7);pmat.size=.35;$('note').style.opacity=1;pmat.opacity=0;SH[id](t,d);
  cloudGroup.children.forEach((sp,i)=>{const dd=sp.position.distanceTo(cam.position);sp.material.opacity=sp.userData.op*sm((dd-sp.scale.x*.35)/600);});
+ if(window.CALM){fallG.visible=false;drift.visible=false;stk.visible=false;wsp.forEach(x=>x.visible=false);debris.forEach(x=>x.visible=false);burst.forEach(x=>x.material.opacity=0);$('alt').parentNode.style.opacity=0;}else{fallG.visible=true;}
  r.render(scene,cam);};
 Promise.all(['media/yu-aht_1971.jpg','media/vulovic.jpg'].map(u=>{const im=new Image();im.src=u;return im.decode();}).concat([fetch('media/europe.json').then(r=>r.json()).then(j=>EU=j)])).then(()=>{insImg.src='media/vulovic.jpg';return insImg.decode();}).then(()=>window.ready=true);
 </script></body></html>

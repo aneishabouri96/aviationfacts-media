@@ -1,0 +1,95 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- Vulović long video · S7 "the answer + ending" (64.0 s). Photo/graphic template (same as S3), HUD off. renderShot(id,t,dur). -->
+<style>
+@font-face{font-family:Barlow;src:url(fonts/BarlowCondensed-800.woff);font-weight:800}
+@font-face{font-family:Barlow;src:url(fonts/BarlowCondensed-700.woff);font-weight:700}
+@font-face{font-family:Barlow;src:url(fonts/BarlowCondensed-500.woff);font-weight:500}
+@font-face{font-family:Mono;src:url(fonts/JetBrainsMono-700.woff);font-weight:700}
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+canvas{display:block;position:absolute;inset:0}
+#ph{position:absolute;inset:0;overflow:hidden;z-index:2;display:none;background:#0d0f12}
+#ph img{position:absolute;left:50%;top:50%;transform-origin:50% 50%}
+#g{z-index:3}
+#vig{position:absolute;inset:0;z-index:4;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 55%,rgba(0,0,0,.5) 100%)}
+#hud{position:absolute;inset:0;z-index:6;font-family:Barlow;color:#fff;pointer-events:none}
+#big{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;font-weight:800;font-size:150px;line-height:.95;letter-spacing:-1px;text-transform:uppercase;text-shadow:0 8px 40px rgba(0,0,0,.85)}
+#big .y{color:#FFCC00}
+#card{position:absolute;left:80px;bottom:250px}
+#card .tag{display:inline-block;background:#FFCC00;color:#111;font-weight:800;font-size:32px;letter-spacing:3px;padding:6px 16px}
+#card .txt{font-weight:800;font-size:84px;line-height:1;margin-top:14px;text-transform:uppercase;text-shadow:0 6px 30px rgba(0,0,0,.8)}
+#small{position:absolute;left:0;right:0;bottom:150px;text-align:center;font-weight:500;font-size:40px;letter-spacing:2px;color:#e8e8e8;text-shadow:0 4px 20px rgba(0,0,0,.9)}
+#note{position:absolute;right:80px;bottom:40px;font-weight:500;font-size:24px;color:#ddd;letter-spacing:2px}
+#cred{position:absolute;right:80px;bottom:72px;font-weight:500;font-size:20px;letter-spacing:1px;color:#cfd3d8;text-shadow:0 2px 8px rgba(0,0,0,.8)}
+#black{position:absolute;inset:0;background:#000;opacity:0;z-index:5}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;z-index:5}
+</style></head><body>
+<div id="ph"><img id="imA"><img id="imB"></div>
+<canvas id="g" width="1920" height="1080"></canvas>
+<div id="vig"></div><div id="black"></div><div id="flash"></div>
+<div id="hud">
+ <div id="big"></div>
+ <div id="card"><span class="tag" id="ctag"></span><div class="txt" id="ctxt"></div></div>
+ <div id="small"></div>
+ <div id="cred"></div>
+ <div id="note">RECONSTRUCTION</div>
+</div>
+<script type="module">
+const $=id=>document.getElementById(id);
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),sm=x=>{x=cl(x);return x*x*(3-2*x)},lerp=(a,b,t)=>a+(b-a)*t;
+const G=$('g'),g=G.getContext('2d');
+const IMG={};
+function loadImg(u){return new Promise(res=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>res(null);im.src=u;IMG[u]=im;});}
+// ---- reusable photo / Ken-Burns template (same as S3)
+function photo(src,k,o={}){G.style.display='none';const el=$(o.slot=='B'?'imB':'imA');$('ph').style.display='block';$('ph').style.background=o.bg||'#0d0f12';
+ if(el.dataset.src!==src){el.src=src;el.dataset.src=src;}const im=IMG[src];const iw=im?im.naturalWidth:1920,ih=im?im.naturalHeight:1080;
+ const base=(o.fit=='contain'?Math.min(1920/iw,1080/ih)*.92:Math.max(1920/iw,1080/ih));const sc=base*lerp(o.scale0??1.04,o.scale1??1.14,k);
+ el.style.display='block';el.style.width=iw+'px';el.style.height=ih+'px';el.style.filter=o.tone||'none';el.style.opacity=o.op??1;
+ el.style.transform=`translate(-50%,-50%) translate(${(o.ox||0)+lerp(o.px0||0,o.px1||0,k)}px,${lerp(o.py0||0,o.py1||0,k)}px) scale(${sc})`;}
+function photosOff(){$('ph').style.display='none';$('imA').style.display='none';$('imB').style.display='none';}
+function hud({big='',tag='',txt='',small='',cred='',note=false}){$('big').innerHTML=big;$('ctag').textContent=tag;$('ctag').style.display=tag?'inline-block':'none';$('ctxt').innerHTML=txt;$('small').innerHTML=small;$('cred').textContent=cred;$('note').style.opacity=note?1:0;}
+function fx({black=0,flash=0}={}){$('black').style.opacity=black;$('flash').style.opacity=flash;}
+const clearG=(c='#000')=>{g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.fillStyle=c;g.fillRect(0,0,1920,1080);};
+const fade=(t,a=.35)=>`opacity:${sm(t/a)}`;
+const CRED={};
+
+const paper=(()=>{const c=document.createElement('canvas');c.width=1300;c.height=860;const x=c.getContext('2d');x.fillStyle='#ece5d3';x.fillRect(0,0,1300,860);const d=x.getImageData(0,0,1300,860);for(let i=0;i<d.data.length;i+=4){const n=(Math.random()-.5)*16;d.data[i]+=n;d.data[i+1]+=n;d.data[i+2]+=n;}x.putImageData(d,0,0);const gr=x.createRadialGradient(650,430,200,650,430,820);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(90,70,40,.3)');x.fillStyle=gr;x.fillRect(0,0,1300,860);return c;})();
+function stamp(x,y,txt,k,rot=-.14,col='#c0262d',fs=120){if(k<=0)return;const s=lerp(1.9,1,sm(k/.18));g.save();g.translate(x,y);g.rotate(rot);g.scale(s,s);g.globalAlpha=cl(k/.12)*.92;g.font=`800 ${fs}px Barlow`;const w=g.measureText(txt).width;
+ g.strokeStyle=col;g.lineWidth=10;g.strokeRect(-w/2-34,-fs*.62,w+68,fs*1.24);g.fillStyle=col;g.textAlign='center';g.textBaseline='middle';g.fillText(txt,0,8);g.restore();}
+const SH={};
+const SEQ={};
+function seqFrame(name,u,grade='none'){const arr=SEQ[name];if(!arr||!arr.length)return;const im=arr[Math.min(arr.length-1,Math.max(0,Math.floor(u*arr.length)))];g.save();g.filter=grade;g.drawImage(im,0,0,1920,1080);g.restore();}
+const lab=(n,txt,t)=>`<span style="${fade(t-.3,.4)};display:block"><span class=y>${n}</span> · ${txt}</span>`;
+SH.chain=(t,d)=>{clearG();seqFrame('chain',t/d);hud({big:`<div style="${fade(t-.4,.5)};font-size:150px">A CHAIN OF <span class=y>MIRACLES</span></div>`});};
+SH.f1=(t,d)=>{clearG();seqFrame('f1',t/d);hud({txt:lab(1,'LOW BLOOD PRESSURE',t)});fx({black:sm((t-6.8)/3.2)*.9});};
+SH.f2=(t,d)=>{clearG();seqFrame('f2',t/d);hud({txt:lab(2,'THE TROLLEY',t)});};
+SH.f3=(t,d)=>{clearG();seqFrame('f3',t/d);hud({txt:lab(3,'THE SLOPE',t)});};
+SH.f4=(t,d)=>{clearG();seqFrame('f4',t/d);hud({txt:lab(4,'THE MEDIC',t)});};
+SH.recap=(t,d)=>{clearG('#0b0d10');const L=['LOW BLOOD PRESSURE','THE TROLLEY','THE SLOPE','THE MEDIC'];
+ hud({big:`<div style="font-size:96px;line-height:1.15;text-align:left;padding-left:520px">${L.map((x,i)=>`<div style="opacity:${sm((t-.15-i*.35)/.3)}"><span class=y>${i+1}</span> · ${x}</div>`).join('')}</div>`});};
+const COLD='saturate(.55) hue-rotate(8deg) brightness(1.05) contrast(.95)';
+function finalImg(u){const arr=SEQ.final||[];const i0=20;const im=arr[Math.min(arr.length-1,i0+Math.floor(u*(arr.length-i0)))];if(im){g.save();g.filter=COLD;g.drawImage(im,0,0,1920,1080);g.restore();}
+ g.fillStyle='rgba(225,235,250,.10)';g.fillRect(0,0,1920,1080);}
+SH.final=(t,d)=>{clearG();finalImg(t/15.1);hud({big:`<div style="${fade(t-.8,.8)};font-size:110px;margin-top:560px">VESNA VULOVIĆ <span style="font-weight:500;color:#dfe5ec">· 1950–2016</span></div>`});};
+SH.subscribe=(t,d)=>{clearG();finalImg((9.8+t)/15.1);
+ // generic subscribe button (no platform logo) with a cursor click
+ const bx=960,by=600,clicked=t>2.0;const pop=clicked?1+.12*Math.max(0,1-(t-2.0)/.25):1;g.save();g.translate(bx,by);g.scale(pop,pop);
+ g.fillStyle=clicked?'#5f6368':'#e62117';g.shadowColor='rgba(0,0,0,.45)';g.shadowBlur=30;g.beginPath();g.roundRect(-230,-58,460,116,58);g.fill();g.shadowBlur=0;
+ g.fillStyle='#fff';g.font='800 56px Barlow';g.textAlign='center';g.textBaseline='middle';g.fillText(clicked?'SUBSCRIBED':'SUBSCRIBE',clicked?-20:0,4);
+ if(t>2.6){const a=sm((t-2.6)/.3),sw=Math.sin((t-2.6)*18)*.25*Math.max(0,1-(t-2.6));g.save();g.translate(190,0);g.rotate(sw);g.globalAlpha=a;g.fillStyle='#fff';g.beginPath();g.moveTo(-20,14);g.quadraticCurveTo(-20,-26,0,-28);g.quadraticCurveTo(20,-26,20,14);g.lineTo(26,20);g.lineTo(-26,20);g.closePath();g.fill();g.beginPath();g.arc(0,26,6,0,7);g.fill();g.restore();}
+ g.restore();g.textAlign='left';
+ // cursor
+ const cx=lerp(1500,bx+40,sm((t-.4)/1.4)),cy=lerp(900,by+20,sm((t-.4)/1.4));const press=t>1.9&&t<2.15?.85:1;g.save();g.translate(cx,cy);g.scale(press*1.6,press*1.6);g.fillStyle='#fff';g.strokeStyle='#111';g.lineWidth=1.5;g.beginPath();g.moveTo(0,0);g.lineTo(0,26);g.lineTo(7,20);g.lineTo(12,31);g.lineTo(16,29);g.lineTo(11,18);g.lineTo(20,18);g.closePath();g.fill();g.stroke();g.restore();
+ hud({});};
+SH.memorial=(t,d)=>{clearG('#000');hud({big:`<div style="${fade(t,.6)};font-size:58px;font-weight:500;text-transform:none;line-height:1.3;padding:0 300px">In memory of the 27 people who lost their lives<br>on JAT Flight 367.<div style="font-size:36px;color:#FFCC00;margin-top:60px;font-weight:700">Would you have flown again? Comment below.</div></div>`});};
+SH.outro=(t,d)=>{clearG('#0b0d10');const a=sm(t/.5),w=sm((t-.2)/.6);g.save();g.globalAlpha=a;g.textAlign='center';g.textBaseline='middle';
+ g.fillStyle='#fff';g.font='800 150px Barlow';g.fillText('AVIATION FACTS',960,470);g.fillStyle='#FFCC00';g.fillText('DAILY',960,610);
+ g.fillStyle='#FFCC00';g.fillRect(960-380*w,700,760*w,8);g.fillStyle='#cfd5db';g.font='500 40px Barlow';g.fillText('@aviationfactsdaily',960,770);g.restore();g.textAlign='left';
+ // small plane icon flying across the accent line
+ const px=lerp(560,1360,sm((t-.3)/1.8));g.save();g.translate(px,704);g.rotate(Math.PI/2);g.fillStyle='#fff';g.beginPath();g.moveTo(0,-22);g.lineTo(4,-5);g.lineTo(22,5);g.lineTo(22,9);g.lineTo(4,5);g.lineTo(3,15);g.lineTo(9,20);g.lineTo(-9,20);g.lineTo(-3,15);g.lineTo(-4,5);g.lineTo(-22,9);g.lineTo(-22,5);g.lineTo(-4,-5);g.closePath();g.globalAlpha=a;g.fill();g.restore();
+ hud({});fx({black:t>d-.3?sm((t-(d-.3))/.3):0});};
+
+window.renderShot=(id,t,d)=>{photosOff();G.style.display='block';fx();hud({});$('card').style.opacity=1;clearG('#000');SH[id](t,d);};
+const SL=[['chain',30],['f1',60],['f2',90],['f3',54],['f4',78],['final',54]];const loads=[];for(const [n,c] of SL){SEQ[n]=[];for(let i=0;i<c;i++){const u=`media/seq/${n}_${String(i).padStart(3,'0')}.jpg`;loads.push(loadImg(u).then(im=>{if(im)SEQ[n][i]=im;}));}}
+Promise.all(loads.concat([document.fonts.load('800 40px Barlow'),document.fonts.load('700 40px Barlow'),document.fonts.load('500 30px Barlow')])).then(()=>{window.ready=true;});
+</script></body></html>

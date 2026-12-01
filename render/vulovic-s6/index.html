@@ -1,0 +1,123 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- Vulović long video · S6 "the doubt" (82.5 s). Photo/graphic template (same as S3), HUD off. renderShot(id,t,dur). -->
+<style>
+@font-face{font-family:Barlow;src:url(fonts/BarlowCondensed-800.woff);font-weight:800}
+@font-face{font-family:Barlow;src:url(fonts/BarlowCondensed-700.woff);font-weight:700}
+@font-face{font-family:Barlow;src:url(fonts/BarlowCondensed-500.woff);font-weight:500}
+@font-face{font-family:Mono;src:url(fonts/JetBrainsMono-700.woff);font-weight:700}
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+canvas{display:block;position:absolute;inset:0}
+#ph{position:absolute;inset:0;overflow:hidden;z-index:2;display:none;background:#0d0f12}
+#ph img{position:absolute;left:50%;top:50%;transform-origin:50% 50%}
+#g{z-index:3}
+#vig{position:absolute;inset:0;z-index:4;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 55%,rgba(0,0,0,.5) 100%)}
+#hud{position:absolute;inset:0;z-index:6;font-family:Barlow;color:#fff;pointer-events:none}
+#big{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;font-weight:800;font-size:150px;line-height:.95;letter-spacing:-1px;text-transform:uppercase;text-shadow:0 8px 40px rgba(0,0,0,.85)}
+#big .y{color:#FFCC00}
+#card{position:absolute;left:80px;bottom:250px}
+#card .tag{display:inline-block;background:#FFCC00;color:#111;font-weight:800;font-size:32px;letter-spacing:3px;padding:6px 16px}
+#card .txt{font-weight:800;font-size:84px;line-height:1;margin-top:14px;text-transform:uppercase;text-shadow:0 6px 30px rgba(0,0,0,.8)}
+#small{position:absolute;left:0;right:0;bottom:150px;text-align:center;font-weight:500;font-size:40px;letter-spacing:2px;color:#e8e8e8;text-shadow:0 4px 20px rgba(0,0,0,.9)}
+#note{position:absolute;right:80px;bottom:40px;font-weight:500;font-size:24px;color:#ddd;letter-spacing:2px}
+#cred{position:absolute;right:80px;bottom:72px;font-weight:500;font-size:20px;letter-spacing:1px;color:#cfd3d8;text-shadow:0 2px 8px rgba(0,0,0,.8)}
+#black{position:absolute;inset:0;background:#000;opacity:0;z-index:5}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;z-index:5}
+</style></head><body>
+<div id="ph"><img id="imA"><img id="imB"></div>
+<canvas id="g" width="1920" height="1080"></canvas>
+<div id="vig"></div><div id="black"></div><div id="flash"></div>
+<div id="hud">
+ <div id="big"></div>
+ <div id="card"><span class="tag" id="ctag"></span><div class="txt" id="ctxt"></div></div>
+ <div id="small"></div>
+ <div id="cred"></div>
+ <div id="note">RECONSTRUCTION</div>
+</div>
+<script type="module">
+const $=id=>document.getElementById(id);
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),sm=x=>{x=cl(x);return x*x*(3-2*x)},lerp=(a,b,t)=>a+(b-a)*t;
+const G=$('g'),g=G.getContext('2d');
+const IMG={};
+function loadImg(u){return new Promise(res=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>res(null);im.src=u;IMG[u]=im;});}
+// ---- reusable photo / Ken-Burns template (same as S3)
+function photo(src,k,o={}){G.style.display='none';const el=$(o.slot=='B'?'imB':'imA');$('ph').style.display='block';$('ph').style.background=o.bg||'#0d0f12';
+ if(el.dataset.src!==src){el.src=src;el.dataset.src=src;}const im=IMG[src];const iw=im?im.naturalWidth:1920,ih=im?im.naturalHeight:1080;
+ const base=(o.fit=='contain'?Math.min(1920/iw,1080/ih)*.92:Math.max(1920/iw,1080/ih));const sc=base*lerp(o.scale0??1.04,o.scale1??1.14,k);
+ el.style.display='block';el.style.width=iw+'px';el.style.height=ih+'px';el.style.filter=o.tone||'none';el.style.opacity=o.op??1;
+ el.style.transform=`translate(-50%,-50%) translate(${(o.ox||0)+lerp(o.px0||0,o.px1||0,k)}px,${lerp(o.py0||0,o.py1||0,k)}px) scale(${sc})`;}
+function photosOff(){$('ph').style.display='none';$('imA').style.display='none';$('imB').style.display='none';}
+function hud({big='',tag='',txt='',small='',cred='',note=false}){$('big').innerHTML=big;$('ctag').textContent=tag;$('ctag').style.display=tag?'inline-block':'none';$('ctxt').innerHTML=txt;$('small').innerHTML=small;$('cred').textContent=cred;$('note').style.opacity=note?1:0;}
+function fx({black=0,flash=0}={}){$('black').style.opacity=black;$('flash').style.opacity=flash;}
+const clearG=(c='#000')=>{g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.fillStyle=c;g.fillRect(0,0,1920,1080);};
+const fade=(t,a=.35)=>`opacity:${sm(t/a)}`;
+const CRED={};
+
+const paper=(()=>{const c=document.createElement('canvas');c.width=1300;c.height=860;const x=c.getContext('2d');x.fillStyle='#ece5d3';x.fillRect(0,0,1300,860);const d=x.getImageData(0,0,1300,860);for(let i=0;i<d.data.length;i+=4){const n=(Math.random()-.5)*16;d.data[i]+=n;d.data[i+1]+=n;d.data[i+2]+=n;}x.putImageData(d,0,0);const gr=x.createRadialGradient(650,430,200,650,430,820);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(90,70,40,.3)');x.fillStyle=gr;x.fillRect(0,0,1300,860);return c;})();
+function stamp(x,y,txt,k,rot=-.14,col='#c0262d',fs=120){if(k<=0)return;const s=lerp(1.9,1,sm(k/.18));g.save();g.translate(x,y);g.rotate(rot);g.scale(s,s);g.globalAlpha=cl(k/.12)*.92;g.font=`800 ${fs}px Barlow`;const w=g.measureText(txt).width;
+ g.strokeStyle=col;g.lineWidth=10;g.strokeRect(-w/2-34,-fs*.62,w+68,fs*1.24);g.fillStyle=col;g.textAlign='center';g.textBaseline='middle';g.fillText(txt,0,8);g.restore();}
+const SH={};
+let CT=null;
+function mig(x,y,s,rot,col){g.save();g.translate(x,y);g.rotate(rot);g.scale(s,s);g.fillStyle=col;g.beginPath();
+ g.moveTo(0,-300);g.lineTo(22,-200);g.lineTo(26,-40);g.lineTo(150,120);g.lineTo(150,150);g.lineTo(30,130);g.lineTo(30,200);g.lineTo(80,250);g.lineTo(80,270);g.lineTo(0,255);
+ g.lineTo(-80,270);g.lineTo(-80,250);g.lineTo(-30,200);g.lineTo(-30,130);g.lineTo(-150,150);g.lineTo(-150,120);g.lineTo(-26,-40);g.lineTo(-22,-200);g.closePath();g.fill();g.restore();}
+SH.claim=(t,d)=>{clearG('#0d1117');
+ // altitude band (left)
+ const bx=600,top=150,bot=930;g.fillStyle='#1a2230';g.fillRect(bx-60,top,120,bot-top);g.strokeStyle='#3d4b5c';g.lineWidth=2;g.strokeRect(bx-60,top,120,bot-top);
+ const yOf=m=>bot-(m/10500)*(bot-top);g.fillStyle='#8a97a8';g.font='500 26px Barlow';g.textBaseline='middle';
+ for(let m=0;m<=10000;m+=2000){g.fillRect(bx+60,yOf(m),18,2);g.fillText(`${m.toLocaleString('en-US')} M`,bx+90,yOf(m));}
+ const k=sm((t-8.0)/1.6);const m=lerp(10160,800,k);const py=yOf(m);
+ g.fillStyle=k<1?'#FFCC00':'#ff4d4d';g.beginPath();g.moveTo(bx-80,py);g.lineTo(bx-120,py-22);g.lineTo(bx-120,py+22);g.closePath();g.fill();g.fillRect(bx-60,py-2,120,4);
+ g.font='800 64px Barlow';g.textAlign='right';g.fillText(k<.5?'33,330 FT':'800 M',bx-140,py);
+ if(t>1.0&&k<.5){g.fillStyle='#ff4d4d';g.font='800 64px Barlow';g.textAlign='left';g.globalAlpha=sm((t-1)/.3);g.fillText('?',bx-138,py);g.globalAlpha=1;}
+ if(k>=.5){g.fillStyle='#ff4d4d';g.textAlign='left';g.fillText('?',bx-138,py);}
+ g.textAlign='left';
+ // MiG-21 silhouette (right)
+ if(t>6.0){const a=sm((t-6)/.6);g.globalAlpha=a;mig(1420,lerp(560,590,a),.9,.5,'#4a5768');g.globalAlpha=1;}
+ const big=(t>6.0?`<div style="${fade(t-6,.4)};font-size:96px;margin:-320px 0 0 820px;text-align:left">SHOT DOWN<br><span class=y>BY MISTAKE?</span></div>`:'')+(t>13?`<div style="${fade(t-13,.4)};font-size:96px;margin:120px 0 0 820px;text-align:left;color:#ff4d4d">COVER STORY?</div>`:'');
+ hud({note:true,big});};
+function localMap(t,zoom){clearG('#121a14');g.save();g.translate(960,540);g.scale(zoom,zoom);g.translate(-960,-540);
+ g.strokeStyle='rgba(120,150,120,.18)';g.lineWidth=2;for(let r=1;r<14;r++){g.beginPath();for(let a=0;a<=64;a++){const ang=a/64*Math.PI*2;const rr=r*58+Math.sin(ang*3+r)*14+Math.cos(ang*5)*9;const x=1040+Math.cos(ang)*rr*1.3,y=500+Math.sin(ang)*rr;a?g.lineTo(x,y):g.moveTo(x,y);}g.stroke();}
+ g.fillStyle='rgba(30,52,36,.9)';for(let i=0;i<40;i++){const x=200+((i*397)%1500),y=120+((i*223)%800);g.beginPath();g.ellipse(x,y,90+(i%5)*20,60+(i%3)*18,i,0,7);g.fill();}
+ g.strokeStyle='#7d7f6e';g.lineWidth=5;g.beginPath();g.moveTo(80,820);g.bezierCurveTo(500,700,700,640,900,600);g.bezierCurveTo(1150,560,1400,640,1850,520);g.stroke();
+ g.fillStyle='#d8dccf';g.beginPath();g.arc(780,640,12,0,7);g.fill();g.font='700 36px Barlow';g.textBaseline='middle';g.fillText('SRBSKÁ KAMENICE',806,640);g.restore();}
+SH.args=(t,d)=>{if(t<13.4){const zoom=lerp(1,1.12,t/13.4);localMap(t,zoom);g.save();g.translate(960,540);g.scale(zoom,zoom);g.translate(-960,-540);
+  const a=sm(t/.5);g.globalAlpha=a;g.strokeStyle='#FFCC00';g.lineWidth=4;g.setLineDash([10,8]);g.beginPath();g.arc(1120,470,46,0,7);g.stroke();g.setLineDash([]);g.fillStyle='rgba(255,204,0,.25)';g.beginPath();g.arc(1120,470,46,0,7);g.fill();
+  g.fillStyle='#FFCC00';g.font='700 34px Barlow';g.textBaseline='middle';g.fillText("DEBRIS FIELD ‘TOO SMALL’ – CLAIM",1180,410);g.globalAlpha=1;
+  if(t>7.9){const b=sm((t-7.9)/.5);g.globalAlpha=b;const fx_=740,fy=520+Math.sin(t*6)*3;const gr=g.createRadialGradient(fx_,fy,0,fx_,fy,46);gr.addColorStop(0,'rgba(255,220,120,1)');gr.addColorStop(.5,'rgba(255,120,40,.85)');gr.addColorStop(1,'rgba(255,60,20,0)');g.fillStyle=gr;g.beginPath();g.arc(fx_,fy,46,0,7);g.fill();
+   g.fillStyle='#ff9a5c';g.font='700 34px Barlow';g.textAlign='right';g.fillText('SECOND AIRCRAFT? – WITNESS',700,470);g.textAlign='left';g.globalAlpha=1;}
+  g.restore();hud({note:true});}
+ else{const u=t-13.4;const cosl=Math.cos(50*Math.PI/180),S=lerp(200,215,u/5.4);const cLon=15.6,cLat=50.0;const P=([lo,la])=>[960+(lo-cLon)*S*cosl,540-(la-cLat)*S];clearG('#0d141c');
+  if(CT){const ring=r=>{g.beginPath();r.forEach((q,i)=>{const [x,y]=P(q);i?g.lineTo(x,y):g.moveTo(x,y);});g.closePath();};g.fillStyle='#2a3542';for(const r of CT.other){ring(r);g.fill();}g.strokeStyle='#5a6b7e';g.lineWidth=2;g.setLineDash([8,6]);for(const r of CT.other){ring(r);g.stroke();}g.setLineDash([]);}
+  const pr=P([14.42,50.08]),km=P([14.35,50.82]);g.fillStyle='#e9edf1';g.beginPath();g.arc(pr[0],pr[1],10,0,7);g.fill();g.font='700 36px Barlow';g.textBaseline='middle';g.fillText('PRAGUE',pr[0]+20,pr[1]);
+  g.fillStyle='#e62828';g.beginPath();g.arc(km[0],km[1],9,0,7);g.fill();g.fillStyle='#cfd5db';g.font='500 28px Barlow';g.fillText('SRBSKÁ KAMENICE',km[0]+18,km[1]);
+  for(let i=0;i<3;i++){const k=sm((u-.3-i*.25)/4.5);const x=pr[0]+40+k*700+i*10,y=pr[1]+60-i*70-k*30;g.save();g.translate(x,y);g.rotate(Math.PI/2-.08);g.fillStyle='#FFCC00';g.beginPath();g.moveTo(0,-26);g.lineTo(5,-6);g.lineTo(26,6);g.lineTo(26,11);g.lineTo(5,6);g.lineTo(4,18);g.lineTo(11,24);g.lineTo(-11,24);g.lineTo(-4,18);g.lineTo(-5,6);g.lineTo(-26,11);g.lineTo(-26,6);g.lineTo(-5,-6);g.closePath();g.fill();g.restore();}
+  hud({note:true,big:`<div style="${fade(u-.3,.4)};font-size:84px;margin-top:640px">WARSAW PACT LEADERS <span class=y>FLYING HOME</span></div>`});}};
+SH.proof=(t,d)=>{clearG('#000');hud({big:`<div style="${fade(t,.4)}">INDICATIONS,<br><span class=y>NOT PROOF</span></div>`});};
+SH.counter=(t,d)=>{clearG('#0d1117');const z=lerp(1,1.04,t/d);g.setTransform(z,0,0,z,960*(1-z),540*(1-z));
+ // flight data recorder box
+ g.save();g.translate(240,200);g.fillStyle='#e86a1a';g.beginPath();g.roundRect(0,0,420,300,18);g.fill();g.fillStyle='#1b1d22';g.fillRect(0,250,420,50);g.fillStyle='#fff';g.font='800 40px Barlow';g.textAlign='center';g.fillText('FLIGHT RECORDER',210,90);g.font='700 26px Barlow';g.fillText('DO NOT OPEN',210,140);
+ for(let i=0;i<5;i++){g.fillStyle='rgba(255,255,255,.75)';g.fillRect(40+i*72,180,40,8);}g.restore();g.textAlign='left';
+ // data trace
+ const gx=760,gy=180,gw=1000,gh=440;g.strokeStyle='#3d4b5c';g.lineWidth=2;g.strokeRect(gx,gy,gw,gh);g.fillStyle='#8a97a8';g.font='500 24px Barlow';g.fillText('ALTITUDE',gx,gy-24);
+ const u=sm((t-.4)/5.5);g.strokeStyle='#FFCC00';g.lineWidth=5;g.beginPath();for(let i=0;i<=200*u;i++){const x=gx+i/200*gw;const ph=i/200;const alt=ph<.3?ph/.3*.93:(.93+Math.sin(ph*60)*.004);const y=gy+gh-alt*gh;i?g.lineTo(x,y):g.moveTo(x,y);}g.stroke();
+ if(u>=1){g.fillStyle='#ff4d4d';g.beginPath();g.arc(gx+gw,gy+gh-.93*gh,10,0,7);g.fill();g.font='800 44px Barlow';g.textAlign='right';g.fillText('33,330 FT · END',gx+gw-20,gy+gh-.93*gh-40);g.textAlign='left';}
+ if(t>6.8){g.globalAlpha=sm((t-6.8)/.5);g.fillStyle='#e9edf1';g.font='800 56px Barlow';g.textAlign='center';g.fillText('CZECHOSLOVAK · YUGOSLAV · DUTCH EXPERTS',960,720);g.textAlign='left';g.globalAlpha=1;}
+ g.setTransform(1,0,0,1,0,0);
+ hud({note:true,big:t>13.8?`<div style="${fade(t-13.8,.4)};font-size:96px;margin-top:760px;color:#ff4d4d">EXPLOSIVE TRACES – <span style="color:#fff">ALL FAKED?</span></div>`:''});};
+function certificate(t,stampTxt,stampAt){clearG('#0d1015');const z=lerp(1,1.05,t/9);g.setTransform(z,0,0,z,960*(1-z),540*(1-z));
+ g.fillStyle='#f3ecd8';g.fillRect(360,90,1200,900);g.strokeStyle='#b08a3a';g.lineWidth=10;g.strokeRect(390,120,1140,840);g.lineWidth=2;g.strokeRect(410,140,1100,800);
+ g.fillStyle='#8a6a2a';g.textAlign='center';g.textBaseline='middle';g.font='800 44px Barlow';g.fillText('WORLD RECORD · 1985',960,220);
+ g.fillStyle='#1f1b14';g.font='800 64px Barlow';g.fillText('HIGHEST FALL SURVIVED',960,330);g.fillText('WITHOUT A PARACHUTE',960,400);
+ g.font='700 40px Barlow';g.fillStyle='#4a4234';g.fillText('VESNA VULOVIĆ · JAT FLIGHT 367 · 26 JANUARY 1972',960,480);
+ g.fillStyle='#c0262d';g.fillRect(640,560,640,60);g.strokeStyle='#1f1b14';g.lineWidth=3;g.strokeRect(640,560,640,60);
+ g.fillStyle='#1f1b14';g.font='800 110px Barlow';g.fillText('10,160 M',960,760);g.font='700 46px Barlow';g.fillStyle='#4a4234';g.fillText('(33,330 FT)',960,850);g.textAlign='left';
+ if(stampTxt)stamp(1260,905,stampTxt,t-stampAt,-.1,'#1d6b3a',70);g.setTransform(1,0,0,1,0,0);}
+SH.guinness=(t,d)=>{certificate(t,'RECORD STANDS · 2022',2.0);hud({note:true});};
+SH.vesna=(t,d)=>{photo('media/vulovic_1973.jpg',t/d,{scale0:1.3,scale1:1.38,px0:540,px1:500,py0:260,py1:240,tone:'grayscale(1) contrast(1.05)'});hud({big:`<div style="${fade(t-.3,.4)};font-size:120px;margin-top:640px">SHE REMEMBERED <span class=y>NOTHING</span></div>`,cred:CRED.vesna});};
+SH.question=(t,d)=>{clearG('#000');hud({big:`<div style="${fade(t,.5)}">SO HOW DID<br>SHE <span class=y>SURVIVE?</span></div>`});};
+
+window.renderShot=(id,t,d)=>{photosOff();G.style.display='block';fx();hud({});$('card').style.opacity=1;clearG('#000');SH[id](t,d);};
+Promise.all(['media/vulovic_1973.jpg'].map(loadImg).concat([fetch('media/countries1972.json').then(r=>r.json()).then(j=>CT=j),fetch('media/credits.json').then(r=>r.json()).then(j=>Object.assign(CRED,j)),document.fonts.load('800 40px Barlow'),document.fonts.load('700 40px Barlow'),document.fonts.load('500 30px Barlow'),document.fonts.load('700 30px Mono')]))
+ .then(()=>{window.ready=true;});
+</script></body></html>
