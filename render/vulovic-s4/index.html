@@ -1,0 +1,117 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- Vulović long video · S4 "injuries / will she walk" (76.0 s). Photo/graphic template (same as S3), HUD off. renderShot(id,t,dur). -->
+<style>
+@font-face{font-family:Barlow;src:url(fonts/BarlowCondensed-800.woff);font-weight:800}
+@font-face{font-family:Barlow;src:url(fonts/BarlowCondensed-700.woff);font-weight:700}
+@font-face{font-family:Barlow;src:url(fonts/BarlowCondensed-500.woff);font-weight:500}
+@font-face{font-family:Mono;src:url(fonts/JetBrainsMono-700.woff);font-weight:700}
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+canvas{display:block;position:absolute;inset:0}
+#ph{position:absolute;inset:0;overflow:hidden;z-index:2;display:none;background:#0d0f12}
+#ph img{position:absolute;left:50%;top:50%;transform-origin:50% 50%}
+#g{z-index:3}
+#vig{position:absolute;inset:0;z-index:4;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 55%,rgba(0,0,0,.5) 100%)}
+#hud{position:absolute;inset:0;z-index:6;font-family:Barlow;color:#fff;pointer-events:none}
+#big{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;font-weight:800;font-size:150px;line-height:.95;letter-spacing:-1px;text-transform:uppercase;text-shadow:0 8px 40px rgba(0,0,0,.85)}
+#big .y{color:#FFCC00}
+#card{position:absolute;left:80px;bottom:250px}
+#card .tag{display:inline-block;background:#FFCC00;color:#111;font-weight:800;font-size:32px;letter-spacing:3px;padding:6px 16px}
+#card .txt{font-weight:800;font-size:84px;line-height:1;margin-top:14px;text-transform:uppercase;text-shadow:0 6px 30px rgba(0,0,0,.8)}
+#small{position:absolute;left:0;right:0;bottom:150px;text-align:center;font-weight:500;font-size:40px;letter-spacing:2px;color:#e8e8e8;text-shadow:0 4px 20px rgba(0,0,0,.9)}
+#note{position:absolute;right:80px;bottom:40px;font-weight:500;font-size:24px;color:#ddd;letter-spacing:2px}
+#cred{position:absolute;right:80px;bottom:72px;font-weight:500;font-size:20px;letter-spacing:1px;color:#cfd3d8;text-shadow:0 2px 8px rgba(0,0,0,.8)}
+#black{position:absolute;inset:0;background:#000;opacity:0;z-index:5}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;z-index:5}
+</style></head><body>
+<div id="ph"><img id="imA"><img id="imB"></div>
+<canvas id="g" width="1920" height="1080"></canvas>
+<div id="vig"></div><div id="black"></div><div id="flash"></div>
+<div id="hud">
+ <div id="big"></div>
+ <div id="card"><span class="tag" id="ctag"></span><div class="txt" id="ctxt"></div></div>
+ <div id="small"></div>
+ <div id="cred"></div>
+ <div id="note">RECONSTRUCTION</div>
+</div>
+<script type="module">
+const $=id=>document.getElementById(id);
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),sm=x=>{x=cl(x);return x*x*(3-2*x)},lerp=(a,b,t)=>a+(b-a)*t;
+const G=$('g'),g=G.getContext('2d');
+const IMG={};
+function loadImg(u){return new Promise(res=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>res(null);im.src=u;IMG[u]=im;});}
+// ---- reusable photo / Ken-Burns template (same as S3)
+function photo(src,k,o={}){G.style.display='none';const el=$(o.slot=='B'?'imB':'imA');$('ph').style.display='block';$('ph').style.background=o.bg||'#0d0f12';
+ if(el.dataset.src!==src){el.src=src;el.dataset.src=src;}const im=IMG[src];const iw=im?im.naturalWidth:1920,ih=im?im.naturalHeight:1080;
+ const base=(o.fit=='contain'?Math.min(1920/iw,1080/ih)*.92:Math.max(1920/iw,1080/ih));const sc=base*lerp(o.scale0??1.04,o.scale1??1.14,k);
+ el.style.display='block';el.style.width=iw+'px';el.style.height=ih+'px';el.style.filter=o.tone||'none';el.style.opacity=o.op??1;
+ el.style.transform=`translate(-50%,-50%) translate(${(o.ox||0)+lerp(o.px0||0,o.px1||0,k)}px,${lerp(o.py0||0,o.py1||0,k)}px) scale(${sc})`;}
+function photosOff(){$('ph').style.display='none';$('imA').style.display='none';$('imB').style.display='none';}
+function hud({big='',tag='',txt='',small='',cred='',note=false}){$('big').innerHTML=big;$('ctag').textContent=tag;$('ctag').style.display=tag?'inline-block':'none';$('ctxt').innerHTML=txt;$('small').innerHTML=small;$('cred').textContent=cred;$('note').style.opacity=note?1:0;}
+function fx({black=0,flash=0}={}){$('black').style.opacity=black;$('flash').style.opacity=flash;}
+const clearG=(c='#000')=>{g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.fillStyle=c;g.fillRect(0,0,1920,1080);};
+const fade=(t,a=.35)=>`opacity:${sm(t/a)}`;
+const CRED={};
+
+// ---- body silhouette (front view), centred at cx; returns joint positions
+function body(cx,top,s,col){g.save();g.fillStyle=col;g.translate(cx,top);g.scale(s,s);
+ g.beginPath();g.ellipse(0,60,46,58,0,0,7);g.fill();                       // head
+ g.fillRect(-16,112,32,24);                                                 // neck
+ g.beginPath();g.moveTo(-100,140);g.quadraticCurveTo(0,124,100,140);g.lineTo(84,330);g.quadraticCurveTo(0,350,-84,330);g.closePath();g.fill(); // torso
+ g.beginPath();g.moveTo(-84,325);g.lineTo(84,325);g.lineTo(92,420);g.lineTo(-92,420);g.closePath();g.fill(); // pelvis
+ for(const sg of[-1,1]){g.beginPath();g.moveTo(sg*100,142);g.lineTo(sg*132,150);g.lineTo(sg*150,400);g.lineTo(sg*122,404);g.lineTo(sg*96,200);g.closePath();g.fill(); // arms
+  g.beginPath();g.moveTo(sg*8,410);g.lineTo(sg*90,410);g.lineTo(sg*70,800);g.lineTo(sg*30,800);g.closePath();g.fill();} // legs
+ g.restore();}
+function mark(x,y,r,col,label,lx,ly,a){if(a<=0)return;g.save();g.globalAlpha=a;g.strokeStyle=col;g.lineWidth=5;g.beginPath();g.arc(x,y,r*(1.25-.25*a),0,7);g.stroke();
+ g.fillStyle=col;g.beginPath();g.arc(x,y,7,0,7);g.fill();g.lineWidth=2.5;g.beginPath();g.moveTo(x+(lx>x?r:-r),y);g.lineTo(lx,ly);g.stroke();
+ g.font='700 40px Barlow';g.textBaseline='middle';g.textAlign=lx>x?'left':'right';g.fillText(label,lx+(lx>x?14:-14),ly);g.restore();}
+function ecg(t,y,amp,col,speed=260){g.save();g.strokeStyle=col;g.lineWidth=4;g.shadowColor=col;g.shadowBlur=14;g.beginPath();
+ for(let x=0;x<=1920;x+=4){const ph=((x+t*speed)%520)/520;let v=0;if(ph>.40&&ph<.44)v=-.25;else if(ph>=.44&&ph<.47)v=1;else if(ph>=.47&&ph<.50)v=-.45;else if(ph>.6&&ph<.68)v=-.18*Math.sin((ph-.6)/.08*Math.PI);
+  const yy=y-v*amp;x?g.lineTo(x,yy):g.moveTo(x,yy);}g.stroke();g.restore();}
+
+const SH={};
+SH.hospital=(t,d)=>{photo('media/hospital_1972.jpg',t/d,{fit:'contain',scale0:1.0,scale1:1.08,py0:-30,py1:-50,tone:'grayscale(1) contrast(1.05)'});hud({tag:'PRAGUE · 1972',cred:CRED.hospital});};
+SH.injuries=(t,d)=>{clearG('#0e1116');const z=lerp(1,1.05,t/d);g.setTransform(z,0,0,z,960*(1-z),540*(1-z));body(960,110,1.0,'#3a4452');
+ mark(960,170,58,'#e9edf1','FRACTURED SKULL',1240,150,sm(t/.4));
+ const a2=sm((t-3.4)/.4);mark(960,690,70,'#e9edf1','PELVIS',1240,690,a2);mark(1010,760,46,'#e9edf1','BOTH LEGS BROKEN',1240,800,a2);mark(920,360,50,'#e9edf1','RIBS',680,330,a2);
+ mark(960,560,40,'#ff4d4d','3 VERTEBRAE · 1 CRUSHED',680,560,sm((t-8.2)/.4));
+ g.setTransform(1,0,0,1,0,0);hud({note:true});};
+SH.wake=(t,d)=>{clearG('#000');hud({big:`<div style="${fade(t)}">WILL SHE <span class=y>WAKE UP?</span></div>`});};
+SH.coma=(t,d)=>{photo('media/hospital_1972.jpg',t/d,{fit:'contain',scale0:1.12,scale1:1.2,px0:-60,px1:-90,py0:-40,py1:-60,tone:'grayscale(1) brightness(.45) contrast(1.1)'});G.style.display='block';g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,1920,1080);
+ ecg(t,820,70,'rgba(120,255,170,.9)',150);hud({small:'COMA · DAYS TO ~1 MONTH (SOURCES DIFFER)',cred:CRED.hospital});};
+SH.mother=(t,d)=>{clearG('#07090c');const k=t/d;g.save();g.translate(lerp(0,-30,k),0);
+ // window with cold light, light shaft over the bed
+ g.fillStyle='#24303d';g.fillRect(1180,170,360,430);g.fillStyle='#8ea3b8';for(let i=0;i<2;i++)for(let j=0;j<2;j++)g.fillRect(1196+i*172,186+j*208,156,192);
+ const sh=g.createLinearGradient(1300,300,900,900);sh.addColorStop(0,'rgba(170,190,215,.32)');sh.addColorStop(1,'rgba(170,190,215,0)');g.fillStyle=sh;g.beginPath();g.moveTo(1180,600);g.lineTo(1540,600);g.lineTo(1150,1080);g.lineTo(520,1080);g.closePath();g.fill();
+ // bed
+ g.fillStyle='#1a2029';g.fillRect(480,640,760,70);g.fillStyle='#2b3440';g.beginPath();g.roundRect(500,600,720,60,26);g.fill();g.fillStyle='#3a4553';g.beginPath();g.ellipse(560,600,70,34,0,0,7);g.fill();
+ g.fillStyle='#11151b';g.fillRect(500,710,16,200);g.fillRect(1204,710,16,200);
+ // seated figure (mother) silhouette
+ g.fillStyle='#1c2531';g.beginPath();g.arc(360,500,44,0,7);g.fill();g.beginPath();g.moveTo(300,560);g.quadraticCurveTo(360,530,420,560);g.lineTo(450,760);g.lineTo(270,760);g.closePath();g.fill();
+ g.fillRect(300,760,200,30);g.fillRect(450,760,40,180);g.fillRect(290,790,30,150);g.beginPath();g.moveTo(410,600);g.quadraticCurveTo(470,640,520,630);g.lineTo(522,650);g.quadraticCurveTo(460,665,400,640);g.fill();
+ g.restore();hud({small:'HER MOTHER AT HER BEDSIDE',note:true});};
+const MEM={exp:[],fall:[],snow:[]};
+SH.memory=(t,d)=>{photosOff();clearG('#000');const seg=t<1.6?'exp':t<3.2?'fall':t<4.8?'snow':null;
+ if(seg){const lt=t%1.6;const arr=MEM[seg];const im=arr[Math.min(arr.length-1,Math.floor(lt*30))];if(im){g.save();g.filter='grayscale(1) contrast(1.25) brightness(.9)';const jit=Math.sin(t*90)*6;g.drawImage(im,jit,jit*.5,1920,1080);g.restore();}
+  const edge=Math.min(lt,1.6-lt);fx({flash:edge<.08?(.08-edge)/.08*.7:0});}else{fx();}
+ hud({});};
+SH.legs=(t,d)=>{clearG('#000');hud({big:`<div style="${fade(t)};font-size:130px">SHE CANNOT FEEL<br><span class=y>HER LEGS</span></div>`});};
+SH.paralysed=(t,d)=>{photo('media/hospital_1972.jpg',t/d,{fit:'contain',scale0:1.35,scale1:1.48,px0:120,px1:90,py0:60,py1:40,tone:'grayscale(1) contrast(1.05)'});
+ hud({txt:'PARALYSED FROM<br>THE WAIST DOWN',tag:t>3.2?'THE ONLY SURVIVOR':'',cred:CRED.hospital});};
+function legsG(cx,top,s,lit){g.save();g.translate(cx,top);g.scale(s,s);
+ g.fillStyle='#3a4452';g.beginPath();g.moveTo(-160,0);g.lineTo(160,0);g.lineTo(175,140);g.lineTo(-175,140);g.closePath();g.fill();
+ [-1,1].forEach((sg,i)=>{const L=lit[i];g.fillStyle=L>0?`rgba(${lerp(58,255,L)},${lerp(68,204,L)},${lerp(82,0,L)},1)`:'#3a4452';if(L>0){g.shadowColor='rgba(255,204,0,.8)';g.shadowBlur=60*L;}else g.shadowBlur=0;
+  g.beginPath();g.moveTo(sg*12,130);g.lineTo(sg*170,130);g.lineTo(sg*130,700);g.lineTo(sg*150,760);g.lineTo(sg*40,760);g.lineTo(sg*55,700);g.closePath();g.fill();});g.restore();}
+SH.recovery=(t,d)=>{clearG('#0e1116');legsG(960,170,1.0,[sm((t-2.7)/.6),sm((t-5.0)/.6)]);
+ if(t>2.7){g.save();g.globalAlpha=sm((t-2.7)/.4);g.fillStyle='#FFCC00';g.font='700 44px Barlow';g.textAlign='right';g.fillText('LEFT',760,700);g.restore();}
+ if(t>5.0){g.save();g.globalAlpha=sm((t-5.0)/.4);g.fillStyle='#FFCC00';g.font='700 44px Barlow';g.textAlign='left';g.fillText('RIGHT',1160,700);g.restore();}hud({note:true});};
+SH.walk=(t,d)=>{if(t<3.4){clearG('#000');const n=Math.min(10,Math.floor(sm(t/2.6)*10.999));hud({big:`<div style="font-size:220px"><span class=y>${n}</span> MONTHS</div>`});}
+ else{const k=(t-3.4)/(d-3.4);photo('media/vulovic_1973.jpg',k,{scale0:1.55,scale1:1.68,px0:420,px1:380,py0:140,py1:110,tone:'grayscale(1) contrast(1.05)'});hud({tag:'1973',txt:'SHE WALKS AGAIN',cred:CRED.vesna});$('card').style.opacity=sm((t-3.6)/.5);}};
+SH.quote=(t,d)=>{clearG('#0b0d10');hud({big:`<div style="${fade(t,.5)};font-size:92px;line-height:1.1;font-weight:700;text-transform:none;padding:0 220px">“I was broken – and the doctors<br>put me back together.”<div style="font-size:34px;font-weight:500;margin-top:30px;color:#bfc5cc;letter-spacing:3px;text-transform:uppercase">— Vesna Vulović · paraphrased</div></div>`});};
+SH.tease=(t,d)=>{photo('media/jat_dc9_1972.jpg',t/d,{scale0:1.08,scale1:1.18,px0:60,px1:-60});hud({big:`<div style="${fade(t-.5,.4)};font-size:150px;margin-top:620px">SHE WANTS <span class=y>ONE THING</span></div>`,cred:CRED.jat});};
+
+window.renderShot=(id,t,d)=>{photosOff();G.style.display='block';fx();hud({});$('card').style.opacity=1;clearG('#000');SH[id](t,d);};
+const memLoads=[];for(const k of['exp','fall','snow'])for(let i=1;i<=48;i++){const u=`media/mem/${k}_${String(i).padStart(2,'0')}.jpg`;memLoads.push(loadImg(u).then(im=>{if(im)MEM[k][i-1]=im;}));}
+Promise.all(['media/hospital_1972.jpg','media/vulovic_1973.jpg','media/jat_dc9_1972.jpg'].map(loadImg).concat(memLoads,[fetch('media/credits.json').then(r=>r.json()).then(j=>Object.assign(CRED,j)),document.fonts.load('800 40px Barlow'),document.fonts.load('700 40px Barlow'),document.fonts.load('500 30px Barlow')]))
+ .then(()=>{window.ready=true;});
+</script></body></html>
