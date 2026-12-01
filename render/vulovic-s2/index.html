@@ -97,6 +97,8 @@ const cloudMats=cloudGroup.children.map(s=>s.material);
 // ---------- terrain (snowy hills + forest) far below: y = -9800
 const GY=-9800;
 const terr=new THREE.PlaneGeometry(70000,70000,280,280);terr.rotateX(-Math.PI/2);
+const TS=250,TH=35000;function hR(x,z){const fx=(x+TH)/TS,fz=(z+TH)/TS,ix=Math.floor(fx),iz=Math.floor(fz),u=fx-ix,v=fz-iz;const H=(i,j)=>hgt(i*TS-TH,j*TS-TH);
+ const ha=H(ix,iz),hb=H(ix,iz+1),hc=H(ix+1,iz+1),hd=H(ix+1,iz);return u+v<=1?ha+(hd-ha)*u+(hb-ha)*v:hc+(hb-hc)*(1-u)+(hd-hc)*(1-v);}
 const hgt=(x,z)=>(-(x)*.42*Math.exp(-(x*x+z*z)/(2*260*260)))+Math.sin(x*.21)*Math.cos(z*.17)*.6+Math.sin(x*.0011)*90+Math.cos(z*.0013)*80+Math.sin((x+z)*.0031)*35+Math.sin(x*.0007+z*.0005)*160;
 {const p=terr.attributes.position;for(let i=0;i<p.count;i++){p.setY(i,hgt(p.getX(i),p.getZ(i)));}terr.computeVertexNormals();}
 const snowTex=(()=>{const c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d');g.fillStyle='#e9eef4';g.fillRect(0,0,512,512);const d=g.getImageData(0,0,512,512);for(let i=0;i<d.data.length;i+=4){const n=(Math.random()-.5)*26;d.data[i]+=n;d.data[i+1]+=n;d.data[i+2]+=n;}g.putImageData(d,0,0);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(900,900);t.colorSpace=THREE.SRGBColorSpace;return t;})();
@@ -113,7 +115,7 @@ const NT=16000;const trees=new THREE.InstancedMesh(treeGeo,treeMat,NT);
  for(let i=0;i<NT;i++){let x,z;
   if(i<8000){const a=rnd()*6.283,d=30+Math.sqrt(rnd())*1500;x=X_IMP+Math.cos(a)*d;z=Z_IMP+Math.sin(a)*d;}
   else{x=(rnd()-.5)*9000;z=(rnd()-.5)*9000;if(Math.sin(x*.002)*Math.cos(z*.0017)<-.2){m.makeScale(0,0,0);trees.setMatrixAt(i,m);continue;}}
-  const s=.7+rnd()*.8;ps.set(x,GY+hgt(x,z)-1,z);sc.set(s,s*(.9+rnd()*.4),s);m.compose(ps,q,sc);trees.setMatrixAt(i,m);}
+  const s=.7+rnd()*.8;ps.set(x,GY+hR(x,z)-1,z);sc.set(s,s*(.9+rnd()*.4),s);m.compose(ps,q,sc);trees.setMatrixAt(i,m);}
  trees.instanceMatrix.needsUpdate=true;}
 scene.add(trees);
 // snow on trees (white caps)
@@ -128,7 +130,7 @@ const FS=9000;const canopy=(()=>{const N=1024,c=document.createElement('canvas')
   const n=vn(x*.02,z*.02)*.6+vn(x*.08,z*.08)*.4;m*=sm((n-.06)/.22);const k=(j*N+i)*4;const sh=.75+vn(x*.15,z*.15)*.35;
   im.data[k]=38*sh;im.data[k+1]=54*sh;im.data[k+2]=47*sh;im.data[k+3]=255*m*.92;}
  g.putImageData(im,0,0);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t;})();
-const cg=new THREE.PlaneGeometry(FS,FS,180,180);cg.rotateX(-Math.PI/2);{const p=cg.attributes.position;for(let i=0;i<p.count;i++)p.setY(i,hgt(p.getX(i),p.getZ(i))+1.2);cg.computeVertexNormals();}
+const cg=new THREE.PlaneGeometry(FS,FS,180,180);cg.rotateX(-Math.PI/2);{const p=cg.attributes.position;for(let i=0;i<p.count;i++)p.setY(i,hR(p.getX(i),p.getZ(i))+1.2);cg.computeVertexNormals();}
 const canopyM=new THREE.Mesh(cg,new THREE.MeshStandardMaterial({map:canopy,transparent:true,roughness:1,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}));canopyM.position.y=GY;scene.add(canopyM);
 
 // ---------- DC-9-30 (generic, neutral livery). units ~ metres, nose at +x
@@ -175,7 +177,12 @@ function tornOpen(grp,x,dir,depth,rich=false){const add=m=>{grp.add(m);TORN.push
   const sm_=new THREE.MeshStandardMaterial({color:0x9a4a20,roughness:.95}),cv=new THREE.MeshStandardMaterial({color:0xe9e4da,roughness:.9});
   for(let k=0;k<4;k++)for(const z of[-1.2,-.74,.1,.56,1.02]){const xr=xs-dir*(.7+k*.82);const bk=add(new THREE.Mesh(new THREE.BoxGeometry(.11,.62,.42),sm_));bk.position.set(xr,-.12,z);bk.rotation.z=dir*.15;
    const cu=add(new THREE.Mesh(new THREE.BoxGeometry(.42,.11,.42),sm_));cu.position.set(xr+dir*.24,-.42,z);const hc=add(new THREE.Mesh(new THREE.BoxGeometry(.12,.18,.38),cv));hc.position.set(xr+dir*.02,.14,z);}
-  const L=new THREE.PointLight(0xffe0b0,9,8,1.4);L.position.set(xs-dir*1.4,.55,0);grp.add(L);TORN.push(L);}
+  {const tm=new THREE.MeshStandardMaterial({color:0x7d848c,roughness:.38,metalness:.6});const tg=new THREE.Group();const bd=new THREE.Mesh(new THREE.BoxGeometry(.78,.95,.32),tm);tg.add(bd);
+   for(let y=-.3;y<.4;y+=.2){const ln=new THREE.Mesh(new THREE.BoxGeometry(.79,.012,.33),new THREE.MeshStandardMaterial({color:0x4a4e54}));ln.position.y=y;tg.add(ln);}
+   const hd=new THREE.Mesh(new THREE.CylinderGeometry(.015,.015,.28,8),tm);hd.position.set(.42,.4,0);hd.rotation.x=Math.PI/2;tg.add(hd);
+   for(const wx of[-.3,.3])for(const wz of[-.11,.11]){const wh=new THREE.Mesh(new THREE.CylinderGeometry(.04,.04,.03,12),new THREE.MeshStandardMaterial({color:0x222}));wh.position.set(wx,-.5,wz);wh.rotation.x=Math.PI/2;tg.add(wh);}
+   tg.position.set(xs-dir*.7,-.12,.35);tg.scale.setScalar(1.1);tg.rotation.set(.3,.45,dir*.7);add(tg);}
+  const L=new THREE.PointLight(0xffe0b0,3.5,7,1.6);L.position.set(xs-dir*1.4,.55,0);grp.add(L);TORN.push(L);}
  // jagged skin teeth
  const pos=[];const N=38;const P=(a,rr,xx)=>[xx,Math.cos(a)*rr,Math.sin(a)*rr];
  for(let i=0;i<N;i++){const a0=i/N*6.2832,a1=(i+1)/N*6.2832,am=(a0+a1)/2+(rnd()-.5)*.08;const L=rnd()<.2?.05:.08+Math.pow(rnd(),1.6)*.5;const bend=1+.02+rnd()*.07;
@@ -416,7 +423,7 @@ SH.ground=(t,d)=>{const g=OFF.ground+t;caps.visible=false;cloudsUnder(1);fog.col
  camAt(c,V(10,24,-9),pc().sub(c).add(V(0,-4,0)),.35,t,48);air(fspd(g),.8,.1);
  setHud({alt:ALT(g),tm:'16:03',tag:'SRBSKÁ KAMENICE',txt:'CZECHOSLOVAKIA'});overlays({});};
 // wreck: the same tail section lying deep in the snow on the steep slope
-const WD=V(Math.cos(.57),0,Math.sin(.57)),WPITCH=Math.atan2(hgt(X_IMP+WD.x*5.7,Z_IMP+WD.z*5.7)-hgt(X_IMP-WD.x*5.7,Z_IMP-WD.z*5.7),11.4);
+const WD=V(Math.cos(.57),0,Math.sin(.57)),WPITCH=Math.atan2(hR(X_IMP+WD.x*5.7,Z_IMP+WD.z*5.7)-hR(X_IMP-WD.x*5.7,Z_IMP-WD.z*5.7),11.4);
 const WQB=new THREE.Quaternion().setFromAxisAngle(V(0,1,0),-.57).multiply(new THREE.Quaternion().setFromAxisAngle(V(0,0,1),WPITCH));
 const WQ=WQB.clone().multiply(new THREE.Quaternion().setFromAxisAngle(V(1,0,0),-.9));
 const drift=new THREE.Group();scene.add(drift);
@@ -441,7 +448,8 @@ SH.memorial=(t,d)=>{setHud({alt:0,showAlt:false,showTm:false});$('note').style.o
 const beamMat=new THREE.MeshBasicMaterial({color:0xfff1d0,transparent:true,opacity:.035,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,fog:false});
 const torches=[];for(let i=0;i<3;i++){const sp=new THREE.SpotLight(0xfff0d0,0,90,.22,.5,1.2);scene.add(sp);scene.add(sp.target);
  const cg=new THREE.ConeGeometry(2.6,26,24,1,true);cg.translate(0,-13,0);cg.rotateX(-Math.PI/2);const beam=new THREE.Mesh(cg,beamMat);scene.add(beam);torches.push({sp,beam});}
-function groundY(x,z){return GY+hgt(x,z);}
+function groundY(x,z){return GY+hR(x,z);}
+const SINK=.42; // constant knee-deep snow for the villagers
 const WX=X_IMP,WZ=Z_IMP;
 function wreckPose(){resetJet();nose.visible=false;mid.visible=false;debris.forEach(d=>d.visible=false);
  fallG.add(tail);tail.position.copy(TOFF);tail.rotation.set(0,0,0);const wc=wreckC();fallG.position.copy(wc);fallG.quaternion.copy(WQ);
@@ -449,8 +457,8 @@ function wreckPose(){resetJet();nose.visible=false;mid.visible=false;debris.forE
 function dusk(k){skyU.mode.value=1;skyU.night.value=k;hemi.intensity=lerp(1.1,.05,k);sun.intensity=lerp(2.6,0,k);scene.environmentIntensity=lerp(.5,.03,k);fog.color.set(new THREE.Color(0xb7bec7).lerp(new THREE.Color(0x0b1018),k));fog.density=lerp(.00025,.016,k);
  r.setClearColor(fog.color);snow.color.set(new THREE.Color(0xeef2f7).lerp(new THREE.Color(0x56606e),k));treeMat.color.set(new THREE.Color(0x26362e).lerp(new THREE.Color(0x111a16),k));NIGHT=k;}
 let NIGHT=0;
-function torchAt(i,pos,aim,on=1){const T=torches[i];T.sp.position.copy(pos);T.sp.target.position.copy(aim);T.sp.intensity=on*520;T.beam.position.copy(pos);T.beam.lookAt(aim);T.beam.visible=on>0;}
-const pplMat=new THREE.MeshStandardMaterial({color:0x0b0d10,roughness:1});
+function torchAt(i,pos,aim,on=1){const T=torches[i];T.sp.position.copy(pos);T.sp.target.position.copy(aim);T.sp.intensity=on*520*cl(pos.distanceTo(aim)/14,.18,1);T.beam.position.copy(pos);T.beam.lookAt(aim);T.beam.visible=on>0;}
+const pplMat=new THREE.MeshBasicMaterial({color:0x07080a});
 function mkPerson(){const g=new THREE.Group();const b=(w,h,dd,x,y,z)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,dd),pplMat);m.position.set(x,y,z);g.add(m);return m;};
  {const tor=new THREE.Mesh(new THREE.CapsuleGeometry(.24,.5,4,12),pplMat);tor.scale.set(1,1,.72);tor.position.set(0,1.2,0);g.add(tor);const coat=new THREE.Mesh(new THREE.CylinderGeometry(.25,.3,.35,14),pplMat);coat.scale.z=.75;coat.position.y=.86;g.add(coat);}const hd=new THREE.Mesh(new THREE.SphereGeometry(.13,12,8),pplMat);hd.position.set(0,1.74,0);g.add(hd);
  const cap=new THREE.Mesh(new THREE.CylinderGeometry(.14,.15,.12,12),pplMat);cap.position.set(0,1.84,0);g.add(cap);
@@ -466,7 +474,7 @@ SH.search=(t,d)=>{dusk(1);wreckPose();smoke.forEach(x=>x.material.opacity=0);bur
  fallG.updateMatrixWorld(true);const te=tail.localToWorld(V(-6.5,0,0));const out=V(1,0,0).applyQuaternion(WQ);out.y=0;out.normalize();const side=V(-out.z,0,out.x);
  const k=t/d;const W0=wreckAxis();
  ppl.forEach((pp,i)=>{const dist=lerp(30,17,k)+[0,2.2,1.1][i];const p=W0.clone().addScaledVector(out,dist).addScaledVector(side,(i-1)*2.8+Math.sin(t*.4+i)*.3);
-  pp.visible=true;pp.position.set(p.x,groundY(p.x,p.z),p.z);pp.lookAt(W0.x,pp.position.y,W0.z);walk(pp,t*4.2+i*1.9);
+  pp.visible=true;pp.position.set(p.x,groundY(p.x,p.z)-SINK,p.z);pp.lookAt(W0.x,pp.position.y,W0.z);walk(pp,t*4.2+i*1.9);
   const h=hand(pp);const sw=Math.sin(t*.9+i*2)*2.5;torchAt(i,h,te.clone().add(V(sw*.6,-.5+Math.sin(t*.7+i)*.4,sw)),1);});
  const cp=W0.clone().addScaledVector(out,lerp(30,17,k)+8).addScaledVector(side,1.8);
  cam.fov=44;cam.updateProjectionMatrix();cam.position.set(cp.x+noise(t,3,1)*.12,groundY(cp.x,cp.z)+1.75+Math.abs(Math.sin(t*3.2))*.05,cp.z);
@@ -474,17 +482,18 @@ SH.search=(t,d)=>{dusk(1);wreckPose();smoke.forEach(x=>x.material.opacity=0);bur
  snowAt(t,V(.4,-1.6,.2));setHud({alt:0,showAlt:false,showTm:false});overlays({black:1-sm(t/1.0)});};
 SH.find=(t,d)=>{dusk(1);wreckPose();smoke.forEach(x=>x.material.opacity=0);burst.forEach(x=>x.material.opacity=0);
  fallG.updateMatrixWorld(true);const te=tail.localToWorld(V(-6.5,0,0));const out=V(1,0,0).applyQuaternion(WQ);out.y=0;out.normalize();const side=V(-out.z,0,out.x);
- const gp=(p)=>V(p.x,groundY(p.x,p.z),p.z);
- const a=ppl[0],b=ppl[1];const ka=sm(t/14),kb=sm(t/16);
- const pa_=te.clone().addScaledVector(out,lerp(12,2.0,ka)).addScaledVector(side,lerp(-6,-.9,ka));a.visible=true;a.position.copy(gp(pa_));a.lookAt(te.x,a.position.y,te.z);walk(a,t*3.6,1-sm((t-13)/1.2));
- const pb_=te.clone().addScaledVector(out,lerp(14,3.6,kb)).addScaledVector(side,lerp(-8.5,-2.6,kb));b.visible=true;b.position.copy(gp(pb_));b.lookAt(te.x,b.position.y,te.z);walk(b,t*3.4+1,1-sm((t-15)/1.2));
- const sw=Math.sin(t*.8)*.4;torchAt(1,hand(a),te.clone().addScaledVector(out,-1.6).add(V(sw,-.2+Math.sin(t*.5)*.2,Math.cos(t*.6)*.4)),1);torchAt(2,hand(b),te.clone().add(V(0,-.2,0)),.85);torches[0].sp.intensity=0;torches[0].beam.visible=false;
- let cp,look;
- if(t<7){const bk=a.position.clone().sub(te);bk.y=0;bk.normalize();cp=a.position.clone().addScaledVector(bk,6.5).addScaledVector(side,2.2);cp.y=groundY(cp.x,cp.z)+2.4;look=te.clone().add(V(0,.4,0));cam.fov=46;}
- else if(t<14){const u=(t-7)/7;const dir=te.clone().sub(a.position);dir.y=0;dir.normalize();cp=a.position.clone().addScaledVector(dir,-lerp(3.4,2.6,u)).addScaledVector(side,.75);cp.y=a.position.y+1.75;look=te.clone().add(V(0,.1,0));cam.fov=44;}
- else{const u=sm((t-14)/7);cp=te.clone().addScaledVector(out,lerp(7.5,5.2,u)).addScaledVector(side,lerp(3.4,2.2,u));cp.y=Math.max(groundY(cp.x,cp.z),te.y-.9)+1.7;look=te.clone().addScaledVector(out,-1.0).addScaledVector(side,-.6);cam.fov=42;}
+ const gp=(p)=>V(p.x,groundY(p.x,p.z)-SINK,p.z);
+ // continue exactly where the search shot ended (dist 17 / 19.2 / 18.1 from the wreck axis), walk up to the opening
+ const W0=wreckAxis();const S0=[[17,-2.8],[19.2,0],[18.1,2.8]],S1=[[te.distanceTo(W0)+2.0,-.9],[te.distanceTo(W0)+3.6,-2.6],[te.distanceTo(W0)+8.0,3.6]];const TT=[14,16,17];
+ ppl.forEach((pp,i)=>{const k=sm(t/TT[i]);const p=W0.clone().addScaledVector(out,lerp(S0[i][0],S1[i][0],k)).addScaledVector(side,lerp(S0[i][1],S1[i][1],k));pp.visible=true;pp.position.copy(gp(p));pp.lookAt(te.x,pp.position.y,te.z);walk(pp,t*3.6+i*1.9,1-sm((t-TT[i]+1)/1.2));});
+ const a=ppl[0];const sw=Math.sin(t*.8)*.4;
+ const trW=tail.localToWorld(V(-7.55,-.12,.35));const onT=sm((t-5.5)/1.5)*(1-sm((t-15)/2));torchAt(0,hand(ppl[0]),te.clone().addScaledVector(out,-1.4).add(V(sw,-.25+Math.sin(t*.5)*.2,Math.cos(t*.6)*.35)).lerp(trW,onT),1);torchAt(1,hand(ppl[1]),te.clone().add(V(0,-.2,0)),.85);torchAt(2,hand(ppl[2]),te.clone().addScaledVector(out,-.8).add(V(0,-.3,0)),.8);
+ let cp,look;const hgtAt=(p)=>Math.max(groundY(p.x,p.z),a.position.y+SINK,te.y-.4)+1.9;
+ if(t<7){const bk=a.position.clone().sub(te);bk.y=0;bk.normalize();cp=a.position.clone().addScaledVector(bk,6.0).addScaledVector(side,1.6);cp.y=hgtAt(cp)+.3;look=te.clone().add(V(0,.3,0));cam.fov=46;}
+ else if(t<14){const u=(t-7)/7;const dir=te.clone().sub(a.position);dir.y=0;dir.normalize();cp=a.position.clone().addScaledVector(dir,-lerp(3.6,2.8,u)).addScaledVector(side,.9);cp.y=hgtAt(cp);look=te.clone().addScaledVector(out,-.6).lerp(trW,.35*onT);cam.fov=44;}
+ else{const u=sm((t-14)/7);cp=te.clone().addScaledVector(out,lerp(5.6,3.9,u)).addScaledVector(side,lerp(2.4,1.5,u));cp.y=hgtAt(cp)-.3;look=te.clone().addScaledVector(out,-1.1).addScaledVector(side,-.3);cam.fov=42;}
  cam.updateProjectionMatrix();cam.position.copy(cp).add(V(noise(t,2.5,2)*.05,noise(t,2.1,3)*.04,0));cam.lookAt(look);sky.position.copy(cam.position);
- snowAt(t,V(.4,-1.6,.2));setHud({alt:0,showAlt:false,showTm:false});overlays({black:t<.5?1-sm(t/.5):0});};
+ snowAt(t,V(.4,-1.6,.2));setHud({alt:0,showAlt:false,showTm:false});overlays({});};
 window.SHOTS=Object.keys(SH);
 window.renderShot=(id,t,d,v=0)=>{caps.visible=true;skyU.night.value=0;scene.environmentIntensity=.5;NIGHT=0;treeMat.color.set(0x26362e);window.VAR=v;insOff();insEl.style.opacity=1;SL.forEach(L=>L.P.visible=false);jet.add(tail);fallG.quaternion.identity();drift.visible=false;airOff();debris.forEach(x=>x.scale.setScalar(1));mid.children.forEach(c=>{if(c.userData.wing)c.visible=true;});torchesOff();hemi.intensity=1.1;sun.intensity=2.6;snow.color.set(0xeef2f7);pmat.size=.35;$('note').style.opacity=1;pmat.opacity=0;SH[id](t,d);
  cloudGroup.children.forEach((sp,i)=>{const dd=sp.position.distanceTo(cam.position);sp.material.opacity=sp.userData.op*sm((dd-sp.scale.x*.35)/600);});
