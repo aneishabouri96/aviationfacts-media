@@ -72,7 +72,20 @@
       "posts/2026-12-01-great-circle-reel/reel.mp4"
     ],
     "cover": "posts/2026-12-01-great-circle-reel/cover.jpg",
-    "caption": "Why do flight paths look curved on a map? 🌍\n\nBecause the Earth is a sphere. The shortest route between two points is an arc called a great circle, and flat maps stretch the world, especially near the poles. That's why flights between North America and Europe often head far north, towards Greenland.\n\nWhich route surprised you the most on a flight map? 👇\n\n🎨 Illustration: AI-generated\nSources: Flightradar24, Smithsonian National Air and Space Museum\n\n#greatcircle #flightpath #navigation #everwondered #avgeek"
+    "caption": "Why do flight paths look curved on a map? 🌍\n\nBecause the Earth is a sphere. The shortest route between two points is an arc called a great circle, and flat maps stretch the world, especially near the poles. That's why flights between North America and Europe often head far north, towards Greenland.\n\nWhich route surprised you the most on a flight map? 👇\n\n🎨 Illustration: AI-generated\nSources: Flightradar24, Smithsonian National Air and Space Museum\n\n#greatcircle #flightpath #navigation #everwondered #avgeek",
+    "paused": true,
+    "note": "replaced by 2026-12-02-flight-routes-v2-reel (Arian 1.12: use new versions on IG)"
+  },
+  {
+    "id": "2026-12-02-flight-routes-v2-reel",
+    "publish_at": "2026-12-01T23:30:00Z",
+    "type": "reel",
+    "media": [
+      "posts/2026-12-02-flight-routes-v2-reel/reel.mp4"
+    ],
+    "cover": "posts/2026-12-02-flight-routes-v2-reel/cover.jpg",
+    "caption": "Why would a flight from New York to Tokyo fly over Alaska? ✈️🌍\n\nOn a flat map it looks like a huge detour. On a globe it's the shortest route: a great circle, about 1,200 miles shorter than the straight line on the map. Flat maps stretch everything near the poles, so the shortest route looks bent. But shortest isn't always fastest: on some days pilots fly hundreds of miles off that route to ride the jet stream or avoid it.\n\nEver flown over Alaska on the way to Asia? 👇\n\n🎥 Footage: Pexels (free license): Altaf Shah, Christiana Dj, Hoàng Thanh Hòa, Joolsmagools, K, KoolShooters, Melanye CM, Mihaela Claudia Puscas, Muhammad Junaid, Vincuk Konan, Yunus KARA. Maps & globe: own animation, Earth texture NASA Blue Marble (public domain).\nSources: Flightradar24, NOAA, NATS\n\n#greatcircle #flightpath #jetstream #avgeek #aviationfacts",
+    "note": "flight routes Short v2 (YT pZ7OcEP_PE4) with spoken 'Follow for more'; approved by Arian 1.12"
   },
   {
     "id": "story-2026-11-27-teaser-ge9x",
@@ -147,8 +160,9 @@
     "media": [
       "posts/stories/2026-12-01-teaser-greatcircle.jpg"
     ],
-    "note": "approved by Arian 26.11",
-    "after": "2026-12-01-great-circle-reel-v2"
+    "note": "approved by Arian 26.11; paused 1.12: shows old reel cover",
+    "after": "2026-12-01-great-circle-reel-v2",
+    "paused": true
   },
   {
     "id": "2026-11-26-norse-news-reel",
