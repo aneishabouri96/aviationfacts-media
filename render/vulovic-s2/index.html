@@ -103,7 +103,7 @@ const X_IMP=0, Z_IMP=0;
 const treeGeo=(()=>{const gs=[];const tr=new THREE.CylinderGeometry(.25,.35,4,6);tr.translate(0,2,0);gs.push(tr.toNonIndexed());
  [[3.4,6,4.5],[2.8,5.5,7.5],[2.1,5,10.5],[1.3,4.5,13.5]].forEach(([r,h,y])=>{const c=new THREE.ConeGeometry(r,h,9);c.translate(0,y,0);gs.push(c.toNonIndexed());});
  const g=mergeGeometries(gs.map(x=>{x.deleteAttribute('uv');return x;}));g.computeVertexNormals();return g;})();
-const treeMat=new THREE.MeshStandardMaterial({color:0x1b2a22,roughness:.9});
+const treeMat=new THREE.MeshStandardMaterial({color:0x31423a,roughness:.95});
 const NT=16000;const trees=new THREE.InstancedMesh(treeGeo,treeMat,NT);
 {const m=new THREE.Matrix4(),q=new THREE.Quaternion(),sc=new THREE.Vector3(),ps=new THREE.Vector3();
  for(let i=0;i<NT;i++){let x,z;
@@ -147,7 +147,7 @@ function windows(grp,x0,x1){const y=.45,z0=Math.sqrt(R*R-y*y);for(let x=x0;x>x1;
 const TORN=[];
 const inner=new THREE.MeshStandardMaterial({color:0x121417,roughness:1,side:THREE.DoubleSide});
 const metal=new THREE.MeshStandardMaterial({color:0x8a9097,roughness:.45,metalness:.7});
-const seatIn=new THREE.MeshStandardMaterial({color:0x4a2616,roughness:1});
+const seatIn=new THREE.MeshStandardMaterial({color:0x2a1a12,roughness:1});
 const TRIM=.35; // skin ends this far inside the break line; teeth reach past it
 function tornOpen(grp,x,dir,depth){const add=m=>{grp.add(m);TORN.push(m);return m;};const xs=x-dir*TRIM;
  const lg=new THREE.CylinderGeometry(R*.955,R*.955,depth,40,1,true);lg.rotateZ(Math.PI/2);const li=add(new THREE.Mesh(lg,inner));li.position.x=xs-dir*depth/2;
@@ -180,9 +180,26 @@ for(const sg of[1,-1]){const w=new THREE.Mesh(wingGeo(13.2,6.2,1.6,5.4,.32),whit
 tornOpen(mid,5.5,1,3.5);tornOpen(mid,-6.5,-1,3.5);
 // tail x -18.3..-6.5 : engines, T-tail
 tail.add(fusSeg(-18.3,-6.5-TRIM,false,true));windows(tail,-7.4,-11.5);
-for(const sg of[1,-1]){const e=new THREE.Mesh(new THREE.CylinderGeometry(.78,.66,5.2,24),grey);e.rotation.z=Math.PI/2;e.position.set(-11.6,.9,sg*2.75);tail.add(e);
- const ein=new THREE.Mesh(new THREE.CircleGeometry(.7,20),dark);ein.position.set(-9.0,.9,sg*2.75);ein.rotation.y=Math.PI/2;tail.add(ein);
- const py=new THREE.Mesh(new THREE.BoxGeometry(2.4,.25,1.2),white);py.position.set(-11.8,.9,sg*1.9);tail.add(py);}
+// Pratt & Whitney JT8D nacelle (long DC-9 style): lathe profile, intake lip, spinner + fan blades, tapered nozzle with inner cone. axis x, intake at +x
+const nacMat=new THREE.MeshStandardMaterial({color:0xc9ced4,roughness:.32,metalness:.6,side:THREE.DoubleSide});
+const lipMat=new THREE.MeshStandardMaterial({color:0xdfe3e7,roughness:.22,metalness:.75,side:THREE.DoubleSide});
+const fanMat=new THREE.MeshStandardMaterial({color:0x5e646c,roughness:.35,metalness:.8,side:THREE.DoubleSide});
+const ductMat=new THREE.MeshStandardMaterial({color:0x2c3036,roughness:.6,metalness:.4,side:THREE.DoubleSide});
+function jt8d(){const g=new THREE.Group();const lath=(pts,m)=>{const l=new THREE.Mesh(new THREE.LatheGeometry(pts.map(([r,x])=>new THREE.Vector2(r,x)),40),m);l.rotation.z=-Math.PI/2;g.add(l);return l;};
+ lath([[.50,2.15],[.50,2.75],[.52,2.95],[.56,3.04],[.60,3.02],[.63,2.92]],lipMat);
+ lath([[.63,2.92],[.655,2.5],[.665,1.6],[.66,.4],[.64,-.8],[.60,-1.9],[.54,-2.6],[.47,-3.05],[.43,-3.15]],nacMat);
+ lath([[.43,-3.15],[.40,-3.1],[.40,-2.6]],ductMat);
+ lath([[.50,2.15],[.50,1.9]],ductMat);
+ const back=new THREE.Mesh(new THREE.CircleGeometry(.5,32),ductMat);back.position.x=1.95;back.rotation.y=Math.PI/2;g.add(back);
+ const sp=new THREE.Mesh(new THREE.ConeGeometry(.17,.5,24),lipMat);sp.rotation.z=-Math.PI/2;sp.position.x=2.42;g.add(sp);
+ for(let k=0;k<26;k++){const a=k/26*Math.PI*2;const bl=new THREE.Mesh(new THREE.BoxGeometry(.06,.33,.012),fanMat);bl.position.set(2.15,Math.cos(a)*.33,Math.sin(a)*.33);bl.rotation.set(a+0,0,0);bl.rotateY(.55);g.add(bl);}
+ const cone=new THREE.Mesh(new THREE.ConeGeometry(.24,.75,24),ductMat);cone.rotation.z=Math.PI/2;cone.position.x=-3.05;g.add(cone);
+ const ex=new THREE.Mesh(new THREE.CircleGeometry(.40,32),new THREE.MeshStandardMaterial({color:0x15171a,roughness:1}));ex.position.x=-2.62;ex.rotation.y=-Math.PI/2;g.add(ex);
+ return g;}
+for(const sg of[1,-1]){const e=jt8d();e.position.set(-11.3,.75,sg*2.5);e.rotation.y=sg*-.02;tail.add(e);
+ const ps=new THREE.Shape();ps.moveTo(1.4,0);ps.lineTo(-1.6,0);ps.lineTo(-1.2,.9);ps.lineTo(.9,.9);ps.closePath();
+ const py=new THREE.Mesh(new THREE.ExtrudeGeometry(ps,{depth:.2,bevelEnabled:true,bevelSize:.04,bevelThickness:.04,bevelSegments:2}),white);
+ py.rotation.x=sg>0?-Math.PI/2:Math.PI/2;py.position.set(-11.2,.75+(sg>0?.1:-.1)*-1,sg*1.25);py.position.y=.75-.1;tail.add(py);}
 {const vt=new THREE.Mesh(wingGeo(6.4,5.8,3.4,4.6,.34),white);vt.position.set(-12.4,1.2,-.17);tail.add(vt);
  for(const sg of[1,-1]){const h=new THREE.Mesh(wingGeo(5.6,3.0,1.3,2.6,.22),white);h.rotation.x=-Math.PI/2;if(sg<0)h.scale.y=-1;h.position.set(-16.9,7.5,0);tail.add(h);}}
 tornOpen(tail,-6.5,1,4.5);
@@ -307,7 +324,7 @@ SH.cold=(t,d)=>{const g=OFF.cold+t;cloudsUnder(1);fog.color.set(0x9aa3ad);fog.de
  camAt(c,V(15-t*.5,-9,-13),V(0,1,0),.3,t,42);air(fspd(g),1,.2,0xe8f2ff);
  pmat.opacity=.85;pmat.size=.12;snowAt(t,V(0,0,0),30);
  setHud({alt:ALT(g),tm:'16:02',tag:'OUTSIDE AIR',txt:'−50 °C'});overlays({});};
-SH.ground=(t,d)=>{const g=OFF.ground+t;cloudsUnder(1);fog.color.set(0xb7bec7);fog.density=.00006;const c=fallPose(g);
+SH.ground=(t,d)=>{const g=OFF.ground+t;cloudsUnder(1);fog.color.set(0xb7bec7);fog.density=.00011;const c=fallPose(g);
  camAt(c,V(9,23,-7),V(0,-6,0),.35,t,48);air(fspd(g),.8,.1);
  setHud({alt:ALT(g),tm:'16:03',tag:'SRBSKÁ KAMENICE',txt:'CZECHOSLOVAKIA'});overlays({});};
 // wreck: the same tail section lying deep in the snow on the steep slope
@@ -344,20 +361,37 @@ function wreckPose(){resetJet();nose.visible=false;mid.visible=false;debris.forE
 function dusk(k){skyU.mode.value=1;hemi.intensity=lerp(1.1,.16,k);sun.intensity=lerp(2.6,0,k);fog.color.set(new THREE.Color(0xb7bec7).lerp(new THREE.Color(0x1d2633),k));fog.density=lerp(.00025,.012,k);
  r.setClearColor(fog.color);snow.color.set(new THREE.Color(0xeef2f7).lerp(new THREE.Color(0x9aa6b8),k));}
 function torchAt(i,pos,aim,on=1){const T=torches[i];T.sp.position.copy(pos);T.sp.target.position.copy(aim);T.sp.intensity=on*380;T.beam.position.copy(pos);T.beam.lookAt(aim);T.beam.visible=on>0;}
-function torchesOff(){torches.forEach(T=>{T.sp.intensity=0;T.beam.visible=false;});}
+const pplMat=new THREE.MeshStandardMaterial({color:0x0b0d10,roughness:1});
+function mkPerson(){const g=new THREE.Group();const b=(w,h,dd,x,y,z)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,dd),pplMat);m.position.set(x,y,z);g.add(m);return m;};
+ {const tor=new THREE.Mesh(new THREE.CapsuleGeometry(.24,.5,4,12),pplMat);tor.scale.set(1,1,.72);tor.position.set(0,1.2,0);g.add(tor);const coat=new THREE.Mesh(new THREE.CylinderGeometry(.25,.3,.35,14),pplMat);coat.scale.z=.75;coat.position.y=.86;g.add(coat);}const hd=new THREE.Mesh(new THREE.SphereGeometry(.13,12,8),pplMat);hd.position.set(0,1.74,0);g.add(hd);
+ const cap=new THREE.Mesh(new THREE.CylinderGeometry(.14,.15,.12,12),pplMat);cap.position.set(0,1.84,0);g.add(cap);
+ const legs=[];for(const x of[-.12,.12]){const hip=new THREE.Group();hip.position.set(x,.84,0);const l=new THREE.Mesh(new THREE.CapsuleGeometry(.085,.7,4,10),pplMat);l.position.y=-.43;hip.add(l);g.add(hip);legs.push(hip);}
+ const armL=new THREE.Group();armL.position.set(-.3,1.52,0);const al=new THREE.Mesh(new THREE.CapsuleGeometry(.065,.52,4,10),pplMat);al.position.y=-.33;armL.add(al);g.add(armL);
+ const armR=new THREE.Group();armR.position.set(.3,1.52,0);const ar=new THREE.Mesh(new THREE.CapsuleGeometry(.065,.48,4,10),pplMat);ar.position.y=-.31;armR.add(ar);armR.rotation.x=-1.15;g.add(armR);
+ g.userData={legs,armL};g.visible=false;scene.add(g);return g;}
+const ppl=[mkPerson(),mkPerson(),mkPerson()];
+function walk(pp,ph,amp=1){pp.userData.legs[0].rotation.x=Math.sin(ph)*.45*amp;pp.userData.legs[1].rotation.x=-Math.sin(ph)*.45*amp;pp.userData.armL.rotation.x=-Math.sin(ph)*.35*amp;pp.children[0].position.y=1.2+Math.abs(Math.cos(ph))*.04*amp;}
+function hand(pp){pp.updateMatrixWorld(true);return pp.localToWorld(V(.3,1.25,.55));}
+function torchesOff(){ppl.forEach(x=>x.visible=false);torches.forEach(T=>{T.sp.intensity=0;T.beam.visible=false;});}
 SH.search=(t,d)=>{dusk(1);wreckPose();smoke.forEach(x=>x.material.opacity=0);burst.forEach(x=>x.material.opacity=0);pmat.opacity=.9;pmat.size=.12;
- const gx=WX+38-t*1.6,gz=WZ+22-t*.9;
- for(let i=0;i<3;i++){const px=WX+30-t*1.3+i*6-6,pz=WZ+14+i*7-t*.6;const p=V(px,groundY(px,pz)+1.6,pz);
-  const sw=Math.sin(t*.9+i*2)*6;torchAt(i,p,V(WX+sw*.6+(i-1)*5,groundY(WX,WZ)+1,WZ+sw),1);}
- cam.fov=46;cam.updateProjectionMatrix();cam.position.set(gx+noise(t,3,1)*.15,groundY(gx,gz)+4.2+Math.abs(Math.sin(t*3.2))*.06,gz);
- cam.lookAt(WX+6,groundY(WX,WZ)+2.5,WZ+3);sky.position.copy(cam.position);
- snowAt(t,V(.4,-1.6,.2),26);setHud({alt:0,showAlt:false,showTm:false});overlays({black:1-sm(t/1.2)});};
+ fallG.updateMatrixWorld(true);const te=tail.localToWorld(V(-6.5,0,0));const out=V(1,0,0).applyQuaternion(WQ);out.y=0;out.normalize();const side=V(-out.z,0,out.x);
+ const k=t/d;const W0=wreckAxis();
+ ppl.forEach((pp,i)=>{const dist=lerp(30,17,k)+[0,2.2,1.1][i];const p=W0.clone().addScaledVector(out,dist).addScaledVector(side,(i-1)*2.8+Math.sin(t*.4+i)*.3);
+  pp.visible=true;pp.position.set(p.x,groundY(p.x,p.z),p.z);pp.lookAt(W0.x,pp.position.y,W0.z);walk(pp,t*4.2+i*1.9);
+  const h=hand(pp);const sw=Math.sin(t*.9+i*2)*2.5;torchAt(i,h,te.clone().add(V(sw*.6,-.5+Math.sin(t*.7+i)*.4,sw)),1);});
+ const cp=W0.clone().addScaledVector(out,lerp(30,17,k)+8).addScaledVector(side,1.8);
+ cam.fov=44;cam.updateProjectionMatrix();cam.position.set(cp.x+noise(t,3,1)*.12,groundY(cp.x,cp.z)+1.75+Math.abs(Math.sin(t*3.2))*.05,cp.z);
+ cam.lookAt(te.x,te.y+.8,te.z);sky.position.copy(cam.position);
+ snowAt(t,V(.4,-1.6,.2),26);setHud({alt:0,showAlt:false,showTm:false});overlays({black:1-sm(t/1.0)});};
 SH.find=(t,d)=>{dusk(1);wreckPose();smoke.forEach(x=>x.material.opacity=0);burst.forEach(x=>x.material.opacity=0);pmat.opacity=.9;pmat.size=.1;
  fallG.updateMatrixWorld(true);const te=tail.localToWorld(V(-6.5,0,0));const out=V(1,0,0).applyQuaternion(WQ);out.y=0;out.normalize();const side=V(-out.z,0,out.x);
- const k=sm(t/21.3);const p=te.clone().addScaledVector(out,lerp(10,4.2,k)).addScaledVector(side,lerp(8,2.6,k));const cx=p.x,cz=p.z;const camY=Math.max(groundY(cx,cz),te.y-.9)+1.65;
+ const k=sm(t/d);const p=te.clone().addScaledVector(out,lerp(10,4.2,k)).addScaledVector(side,lerp(8,2.6,k));const cx=p.x,cz=p.z;const camY=Math.max(groundY(cx,cz),te.y-.9)+1.65;
  const aim=te.clone().addScaledVector(out,-1.2);
  torchAt(0,V(cx+side.x*.6,groundY(cx,cz)+1.5,cz+side.z*.6),aim.clone().add(V(Math.sin(t*.7)*.6,Math.sin(t*.5)*.3,Math.cos(t*.6)*.5)),1);
  const p2=p.clone().addScaledVector(side,-3.5).addScaledVector(out,1.5);torchAt(1,V(p2.x,groundY(p2.x,p2.z)+1.5,p2.z),te.clone().add(V(0,-.3,0)),.7);torches[2].sp.intensity=0;torches[2].beam.visible=false;
+ {const a=ppl[0],b=ppl[1];const pa_=te.clone().addScaledVector(out,lerp(5.5,2.0,sm(t/(d*.7)))).addScaledVector(side,-.9);a.visible=true;a.position.set(pa_.x,groundY(pa_.x,pa_.z),pa_.z);a.lookAt(te.x,a.position.y,te.z);walk(a,t*3.6,1-sm((t-d*.65)/1));
+  const pb_=te.clone().addScaledVector(out,lerp(8,3.6,sm(t/(d*.85)))).addScaledVector(side,-2.6);b.visible=true;b.position.set(pb_.x,groundY(pb_.x,pb_.z),pb_.z);b.lookAt(te.x,b.position.y,te.z);walk(b,t*3.4+1,1-sm((t-d*.8)/1));
+  torchAt(1,hand(a),te.clone().addScaledVector(out,-1.5).add(V(Math.sin(t*.8)*.4,-.2,Math.cos(t*.6)*.4)),1);torchAt(2,hand(b),te.clone().add(V(0,-.2,0)),.8);}
  cam.fov=40;cam.updateProjectionMatrix();cam.position.set(cx+noise(t,2.5,2)*.08,camY,cz);cam.lookAt(aim.x,aim.y+.2,aim.z);sky.position.copy(cam.position);
  snowAt(t,V(.4,-1.6,.2),22);setHud({alt:0,showAlt:false,showTm:false});overlays({});};
 window.SHOTS=Object.keys(SH);
