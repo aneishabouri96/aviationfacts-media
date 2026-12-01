@@ -19,7 +19,7 @@ canvas{display:block;position:absolute;inset:0}
 #card{position:absolute;left:80px;bottom:250px}
 #card .tag{display:inline-block;background:#FFCC00;color:#111;font-weight:800;font-size:32px;letter-spacing:3px;padding:6px 16px}
 #card .txt{font-weight:800;font-size:84px;line-height:1;margin-top:14px;text-transform:uppercase;text-shadow:0 6px 30px rgba(0,0,0,.8)}
-#small{position:absolute;left:0;right:0;bottom:260px;text-align:center;font-weight:500;font-size:46px;letter-spacing:2px;color:#e8e8e8;text-shadow:0 4px 20px rgba(0,0,0,.9)}
+#small{position:absolute;left:0;right:0;bottom:130px;text-align:center;font-weight:500;font-size:46px;letter-spacing:2px;color:#e8e8e8;text-shadow:0 4px 20px rgba(0,0,0,.9)}
 #note{position:absolute;right:80px;bottom:40px;font-weight:500;font-size:24px;color:#ddd;letter-spacing:2px}
 #cred{position:absolute;right:80px;bottom:72px;font-weight:500;font-size:20px;letter-spacing:1px;color:#cfd3d8;text-shadow:0 2px 8px rgba(0,0,0,.8)}
 #black{position:absolute;inset:0;background:#000;opacity:0;z-index:5}
@@ -88,21 +88,43 @@ sc3.add(new THREE.HemisphereLight(0x8a96a8,0x1a1c20,.55));const dl=new THREE.Dir
  fragmentShader:`varying vec3 p;void main(){float h=clamp(p.y,0.,1.);vec3 c=mix(vec3(.42,.46,.52),vec3(.16,.2,.27),pow(h,.6));gl_FragColor=vec4(c,1.);}`}));sc3.add(sky);}
 const apron=new THREE.Mesh(new THREE.PlaneGeometry(600,600),new THREE.MeshStandardMaterial({color:0x2b2e33,roughness:.55,metalness:.2}));apron.rotation.x=-Math.PI/2;sc3.add(apron);
 const R=1.68,FY=2.75; // fuselage axis height
+function noseR(x){if(x>12.6){const u=cl((x-12.6)/5.6);return Math.max(R*Math.pow(1-Math.pow(u,2.2),.62),.001);}if(x<-12)return R*lerp(1,.2,sm((-12-x)/6.3));return R;}
 // complete, intact DC-9-30 at the gate (nose to -x so the forward left door faces +z)
 const whiteM=new THREE.MeshStandardMaterial({color:0xe9ebee,roughness:.42,metalness:.08,side:THREE.DoubleSide});
 const blueM=new THREE.MeshStandardMaterial({color:0x2c4a7a,roughness:.5});const darkM=new THREE.MeshStandardMaterial({color:0x15181c,roughness:.6});
 const lipM=new THREE.MeshStandardMaterial({color:0xc9ced4,roughness:.3,metalness:.6,side:THREE.DoubleSide});
 const ac=new THREE.Group();sc3.add(ac);
-{const pts=[];const L0=-18.3,L1=18.2;for(let i=0;i<=60;i++){const x=lerp(L0,L1,i/60);let r=R;if(x>14)r=R*Math.sqrt(cl(1-Math.pow((x-14)/4.2,2)));if(x<-12)r=R*lerp(1,.2,sm((-12-x)/6.3));pts.push(new THREE.Vector2(Math.max(r,.001),x));}
+{const pts=[];const L0=-18.3,L1=18.2;for(let i=0;i<=60;i++){const x=lerp(L0,L1,i/60);let r=noseR(x);if(x<-12)r=R*lerp(1,.2,sm((-12-x)/6.3));pts.push(new THREE.Vector2(Math.max(r,.001),x));}
  const f=new THREE.Mesh(new THREE.LatheGeometry(pts,48),whiteM);f.rotation.z=-Math.PI/2;ac.add(f);
  const st=new THREE.Mesh(new THREE.LatheGeometry(pts.map(p=>new THREE.Vector2(p.x*1.004,p.y)),48,Math.PI*.46,Math.PI*.08),blueM);st.rotation.z=-Math.PI/2;ac.add(st);
  const st2=st.clone();st2.rotation.x=Math.PI;st2.rotation.z=-Math.PI/2;ac.add(st2);
- const cw=new THREE.Mesh(new THREE.SphereGeometry(1,20,10,0,Math.PI,0,Math.PI/2),darkM);cw.scale.set(1.1,.5,1.15);cw.position.set(15.9,.75,0);cw.rotation.set(0,Math.PI/2,-.55);ac.add(cw);
+ // cockpit windscreen: 6 dark panes with white frames, sloping back, faint warm glow
+ const paneM=new THREE.MeshStandardMaterial({color:0x0a0d11,roughness:.12,metalness:.4,emissive:0x3a2614,emissiveIntensity:.45,side:THREE.DoubleSide});
+ const patch=(x0,x1,a0,a1,xb0,xb1,off=.012,mat=paneM)=>{xb0=xb0??x0;xb1=xb1??x1;const N=8,pos=[];const P=(x,a,off)=>{const r=noseR(x)+off;return [x,r*Math.cos(a),r*Math.sin(a)];};
+  for(let i=0;i<N;i++)for(let j=0;j<N;j++){const u0=i/N,u1=(i+1)/N,v0=j/N,v1=(j+1)/N;const q=(u,v)=>{const x=lerp(lerp(x0,xb0,v),lerp(x1,xb1,v),u);const a=lerp(a0,a1,v);return P(x,a,off);};
+   const A=q(u0,v0),B=q(u1,v0),C=q(u1,v1),D=q(u0,v1);pos.push(...A,...B,...C,...A,...C,...D);}
+  const g2=new THREE.BufferGeometry();g2.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g2.computeVertexNormals();return new THREE.Mesh(g2,mat);};
+ const frM=new THREE.MeshStandardMaterial({color:0xf2f3f5,roughness:.4,side:THREE.DoubleSide});
+ for(const sg of[1,-1]){ac.add(patch(15.3,16.4,sg*.28,sg*1.42,14.1,14.7));
+  for(const a of[.04,.66,1.08])ac.add(patch(lerp(15.3,14.1,(a-.28)/1.14)-.05,lerp(16.4,14.7,(a-.28)/1.14)+.05,sg*a,sg*(a+.035),undefined,undefined,.02,frM));}
+ ac.add(patch(15.3,16.4,-.04,.04,undefined,undefined,.02,frM));
+ const ckL=new THREE.PointLight(0xffb070,2.5,4,2);ckL.position.set(14.6,.5,0);ac.add(ckL);
  const winM=new THREE.MeshStandardMaterial({color:0xffe6c0,emissive:0xffd9a0,emissiveIntensity:1.1});
- for(let x=11.8;x>-9;x-=.95)for(const sg of[1,-1]){const w=new THREE.Mesh(new THREE.CircleGeometry(.15,16),winM);const y=.45,z0=Math.sqrt(R*R-y*y)+.01;w.position.set(x,y,sg*z0);w.lookAt(x,y*2,sg*z0*2);ac.add(w);}
+ for(let x=12.1;x>-9;x-=.95)for(const sg of[1,-1]){const w=new THREE.Mesh(new THREE.CircleGeometry(.15,16),winM);const y=.45,z0=Math.sqrt(R*R-y*y)+.01;w.position.set(x,y,sg*z0);w.lookAt(x,y*2,sg*z0*2);ac.add(w);}
  // wings
- const ws=new THREE.Shape();ws.moveTo(0,0);ws.lineTo(-5.4,13.2);ws.lineTo(-7.0,13.2);ws.lineTo(-6.2,0);ws.closePath();
- for(const sg of[1,-1]){const w=new THREE.Mesh(new THREE.ExtrudeGeometry(ws,{depth:.3,bevelEnabled:true,bevelThickness:.06,bevelSize:.06,bevelSegments:2}),whiteM);w.rotation.x=-Math.PI/2+sg*.07;if(sg<0)w.scale.y=-1;w.position.set(3.6,-1.15,0);ac.add(w);}
+ function foil(le0,te0,le1,te1,tn,tr0,tr1,f0,f1,mat,N=16){const naca=x=>5*(0.2969*Math.sqrt(x)-0.126*x-0.3516*x*x+0.2843*x*x*x-0.1036*x*x*x*x);
+  const secs=[[le0,te0,tr0],[le1,te1,tr1]].map(([le,te,tr])=>{const C=te.clone().sub(le),L=C.length();const up=[],lo=[];for(let i=0;i<=N;i++){const xc=f0+(f1-f0)*(1-Math.cos(Math.PI*i/N))/2;const P=le.clone().addScaledVector(C,xc);const h=L*tr*Math.max(naca(xc),.004);up.push(P.clone().addScaledVector(tn,h));lo.push(P.clone().addScaledVector(tn,-h));}return {up,lo};});
+  const pos=[];const T=(a,b,c)=>pos.push(a.x,a.y,a.z,b.x,b.y,b.z,c.x,c.y,c.z);const A=secs[0],B=secs[1];
+  for(let i=0;i<N;i++){for(const k of['up','lo']){T(A[k][i],A[k][i+1],B[k][i+1]);T(A[k][i],B[k][i+1],B[k][i]);}T(B.up[i],B.up[i+1],B.lo[i+1]);T(B.up[i],B.lo[i+1],B.lo[i]);}
+  const g3=new THREE.BufferGeometry();g3.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g3.computeVertexNormals();return new THREE.Mesh(g3,mat);}
+ const lineM=new THREE.MeshStandardMaterial({color:0x9aa1aa,roughness:.5,side:THREE.DoubleSide});const Y=new THREE.Vector3(0,1,0);
+ for(const sg of[1,-1]){const V3=(x,y,z)=>new THREE.Vector3(x,y,z*sg);const dih=Math.tan(3*Math.PI/180);
+  const le0=V3(4.2,-1.12,1.05),te0=V3(-2.3,-1.12,1.05),le1=V3(4.2-13.2*.51,-1.12+13.2*dih,14.25),te1=V3(4.2-13.2*.51-1.5,-1.12+13.2*dih,14.25);
+  ac.add(foil(le0,te0,le1,te1,Y,.13,.10,0,1,whiteM));
+  const lup=(f)=>[le0.clone().lerp(te0,f).add(new THREE.Vector3(0,.012,0)),le1.clone().lerp(te1,f).add(new THREE.Vector3(0,.012,0))];
+  for(const f of[.72,.76]){const [a,b]=lup(f);const ln=new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,a.distanceTo(b),4),lineM);ln.position.copy(a).add(b).multiplyScalar(.5);ln.position.y+=.13*6.4*.05;ln.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),b.clone().sub(a).normalize());ac.add(ln);}
+  const tip=new THREE.Mesh(new THREE.SphereGeometry(1,16,8),whiteM);tip.scale.set(.85,.08,.18);tip.position.copy(le1.clone().lerp(te1,.45)).add(V3(0,0,.05));ac.add(tip);}
+ const fair=new THREE.Mesh(new THREE.SphereGeometry(1,28,14),whiteM);fair.scale.set(4.6,.62,1.55);fair.position.set(1.0,-1.22,0);ac.add(fair);
  // gear
  for(const [x,z] of[[13.5,0],[-1.5,2.4],[-1.5,-2.4]]){const lg=new THREE.Mesh(new THREE.CylinderGeometry(.08,.08,FY-.4,8),lipM);lg.position.set(x,-(FY-.4)/2-.2,z*.85);ac.add(lg);for(const dz of[-.18,.18]){const wh=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,.28,18),darkM);wh.rotation.x=Math.PI/2;wh.position.set(x,-FY+.42,z*.85+dz);ac.add(wh);}}
  // JT8D nacelles
@@ -138,7 +160,7 @@ for(const sx of[-.55,.55]){const len=Math.hypot(sill,NST*STEP_D);const rl=new TH
  const sb=new THREE.Mesh(new THREE.BoxGeometry(.05,.3,len),stairM);sb.position.set(DX+sx,sill/2,R+.25+NST*STEP_D/2);sb.rotation.x=Math.atan2(sill,NST*STEP_D);stairs.add(sb);}
 const plat=new THREE.Mesh(new THREE.BoxGeometry(1.1,.06,.6),stairM);plat.position.set(DX,sill,R+.1);stairs.add(plat);
 // man (pure silhouette)
-const pplM=new THREE.MeshBasicMaterial({color:0x06070a});
+const pplM=new THREE.MeshStandardMaterial({color:0x14161a,roughness:.85});
 function mkMan(){const m=new THREE.Group();const tor=new THREE.Mesh(new THREE.CapsuleGeometry(.23,.55,4,12),pplM);tor.scale.z=.7;tor.position.y=1.22;m.add(tor);
  const coat=new THREE.Mesh(new THREE.CylinderGeometry(.24,.3,.4,14),pplM);coat.scale.z=.75;coat.position.y=.84;m.add(coat);
  const hd=new THREE.Mesh(new THREE.SphereGeometry(.12,14,10),pplM);hd.position.y=1.76;m.add(hd);const hat=new THREE.Mesh(new THREE.CylinderGeometry(.16,.17,.06,16),pplM);hat.position.y=1.84;m.add(hat);const hat2=new THREE.Mesh(new THREE.CylinderGeometry(.11,.12,.12,16),pplM);hat2.position.y=1.9;m.add(hat2);
@@ -179,10 +201,10 @@ SH.route=(t,d)=>{const k=sm(t/d);const P=mapBase(lerp(15.2,16.0,k),lerp(54.5,52.
 SH.door=(t,d)=>{photo('media/yu-aht_1971.jpg',t/d,{fit:'contain',scale0:1.0,scale1:1.5,px0:0,px1:420,py0:-20,py1:-40});hud({cred:CRED.yuaht,tag:'COPENHAGEN · 26 JAN 1972'});fx({black:sm((t-4.1)/1.6)});};
 SH.man=(t,d)=>{photosOff();clearG('#000');G.style.display='none';
  // walk down 13 steps between 1.0 s and 11.5 s, then across the apron, never turning round
- const k=cl((t-1.0)/10.5);const si=k*NST;const st=Math.min(si,NST);const z=R+.25+st*STEP_D,y=sill-st*STEP_R;const after=Math.max(0,t-11.5);
- man.position.set(DX,(st>=NST?0:y),z+after*1.1);man.rotation.y=0;const ph=(t-1)*Math.PI*1.9;
+ const k=cl((t-2.0)/6.5);const st=k*NST;const z=R+.25+st*STEP_D,y=sill-st*STEP_R;const after=Math.max(0,t-8.5);
+ const bz=R+.25+NST*STEP_D;const wdx=-8,wdz=13-bz,wl=Math.hypot(wdx,wdz);const wt=Math.min(after*1.2,wl);man.position.set(k<1?DX:DX+wdx/wl*wt,(k>=1?0:y),k<1?z:bz+wdz/wl*wt);man.rotation.y=k<1?0:sm(after/.8)*Math.atan2(wdx,wdz);const ph=(t-1)*Math.PI*1.9;
  man.userData.legs[0].rotation.x=Math.sin(ph)*.35;man.userData.legs[1].rotation.x=-Math.sin(ph)*.35;man.userData.arms[0].rotation.x=-Math.sin(ph)*.25;man.userData.arms[1].rotation.x=.08;
- const kc=sm(t/(d*.75));cam3.position.set(lerp(-31,DX+4.4,kc)+noise(t,.6,1)*.05,lerp(4.2,1.3,kc)+noise(t,.5,2)*.03,lerp(36,11,kc));cam3.lookAt(lerp(-4,DX,kc),lerp(3.0,1.5,kc),lerp(0,R+1.5,kc));cam3.fov=lerp(40,36,kc);cam3.updateProjectionMatrix();
+ const kc=sm(t/5.5);cam3.position.set(lerp(-31,DX-6.5,kc)+noise(t,.6,1)*.05,lerp(4.2,1.45,kc)+noise(t,.5,2)*.03,lerp(36,13.5,kc));cam3.lookAt(lerp(-4,DX-1.6,kc),lerp(3.0,2.1,kc),lerp(0,2.4,kc));cam3.fov=lerp(40,44,kc);cam3.updateProjectionMatrix();
  render3();hud({note:true,tag:t<5?'COPENHAGEN':'',txt:t<5?'BEFORE TAKEOFF':'',small:t>11.5?'Her belief. Never proven.':'',smallOp:sm((t-11.5)/.8)});$('card').style.opacity=t<5?sm(t/.5)*(1-sm((t-4.4)/.6)):1;fx({black:1-sm(t/.8)});};
 // hold: DC-9 side cutaway, hold glows red, then reconstructed note "CALLER CLAIMS RESPONSIBILITY"
 function dc9(x0,y0,s,glow){g.save();g.translate(x0,y0);g.scale(s,s);g.lineJoin='round';
