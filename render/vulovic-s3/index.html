@@ -106,10 +106,11 @@ const ac=new THREE.Group();sc3.add(ac);
    const A=q(u0,v0),B=q(u1,v0),C=q(u1,v1),D=q(u0,v1);pos.push(...A,...B,...C,...A,...C,...D);}
   const g2=new THREE.BufferGeometry();g2.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g2.computeVertexNormals();return new THREE.Mesh(g2,mat);};
  const frM=new THREE.MeshStandardMaterial({color:0xf2f3f5,roughness:.4,side:THREE.DoubleSide});
- // DC-9 layout: 2 front panes, 2 side panes each side, small eyebrow windows above; lower edge near the top of the cabin window line
- for(const sg of[1,-1]){ac.add(patch(15.95,16.75,sg*.18,sg*.95));ac.add(patch(15.15,15.9,sg*.62,sg*1.05));ac.add(patch(15.05,15.65,sg*.4,sg*.55,undefined,undefined,.014));
-  ac.add(patch(15.88,15.98,sg*.18,sg*1.0,undefined,undefined,.02,frM));}
- ac.add(patch(15.95,16.75,-.025,.025,undefined,undefined,.02,frM));
+ // windscreen band right at the nose, sloping back along the sides (DC-9 look), looking forward not up
+ const xa=(a)=>{const v=(a-.35)/(1.3-.35);return [lerp(17.15,16.0,v),lerp(17.78,16.75,v)];};
+ for(const sg of[1,-1]){ac.add(patch(17.15,17.78,sg*.35,sg*1.3,16.0,16.75));
+  for(const a of[.68,1.0]){const [x0,x1]=xa(a);ac.add(patch(x0-.03,x1+.03,sg*a,sg*(a+.03),undefined,undefined,.02,frM));}}
+ for(const sg of[1,-1]){const [x0,x1]=xa(.35);ac.add(patch(x0-.02,x1+.02,sg*.33,sg*.37,undefined,undefined,.02,frM));}
  const ckL=new THREE.PointLight(0xffb070,2.5,4,2);ckL.position.set(14.6,.5,0);ac.add(ckL);
  const winM=new THREE.MeshStandardMaterial({color:0xffe6c0,emissive:0xffd9a0,emissiveIntensity:1.1});
  for(let x=12.0;x>-9;x-=.95)for(const sg of[1,-1]){const w=new THREE.Mesh(new THREE.CircleGeometry(.15,16),winM);const y=.45,z0=Math.sqrt(R*R-y*y)+.01;w.position.set(x,y,sg*z0);w.lookAt(x,y*2,sg*z0*2);ac.add(w);}
