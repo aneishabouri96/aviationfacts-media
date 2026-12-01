@@ -9,3 +9,4 @@
 | europe.json | route, train maps | Natural Earth 1:50m land | Natural Earth | Public domain |
 
 All graphics (roster, maps, cutaway, newspaper-style note, clock) and the 3D stair scene are own reconstructions; the newspaper-style note is not a real front page.
+| countries1972.json | train map | Natural Earth 1:50m admin-0 countries (modern data; ex-Yugoslav republics merged and drawn as one country "YUGOSLAVIA" for 1972) | Natural Earth | Public domain |
