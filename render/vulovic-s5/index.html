@@ -76,10 +76,21 @@ SH.guinness=(t,d)=>{clearG('#0d1015');const z=lerp(1,1.06,t/d);g.setTransform(z,
  g.textAlign='left';g.setTransform(1,0,0,1,0,0);hud({note:true});};
 SH.mccartney=(t,d)=>{photo('media/mccartney_1976.jpg',t/d,{scale0:1.08,scale1:1.18,px0:-40,px1:10,py0:60,py1:40});hud({tag:'PAUL McCARTNEY',cred:CRED.mccartney});};
 SH.hero=(t,d)=>{photo('media/belgrade_1973.jpg',t/d,{scale0:1.35,scale1:1.45,px0:-200,px1:-160,py0:-220,py1:-260,tone:'saturate(.8)'});hud({big:`<div style="${fade(t-.2,.4)};font-size:170px">NATIONAL <span class=y>HERO</span></div>`,cred:CRED.belgrade});};
-SH.protests=(t,d)=>{photo('media/protest_2000.jpg',t/d,{scale0:1.04,scale1:1.14,px0:40,px1:-40});hud({tag:'BELGRADE · PROTESTS AGAINST MILOŠEVIĆ',txt:t>6.4?`<span style="opacity:${sm((t-6.4)/.4)}">SHE LOSES HER JOB</span>`:'',cred:CRED.protest});};
+SH.protests=(t,d)=>{clearG('#0b0e13');const k=t/d;g.save();g.translate(lerp(0,-40,k),0);
+ // dark city skyline + crowd silhouettes with placards (own graphic, no photo)
+ g.fillStyle='#151b24';for(let i=0;i<14;i++){const x=i*150-40,h=180+((i*73)%160);g.fillRect(x,520-h,130,h+40);}
+ g.fillStyle='#1c2430';g.beginPath();g.moveTo(820,380);g.quadraticCurveTo(960,240,1100,380);g.closePath();g.fill();g.fillRect(800,380,320,200);
+ const glow=g.createRadialGradient(960,620,40,960,620,900);glow.addColorStop(0,'rgba(255,190,110,.18)');glow.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=glow;g.fillRect(0,0,2000,1080);
+ for(let row=0;row<4;row++){const y=640+row*120,sc=.8+row*.25;g.fillStyle=['#10151c','#0c1016','#080b10','#050709'][row];
+  for(let i=0;i<26;i++){const hs=Math.sin(i*12.9898+row*78.233)*43758.5453,rr=hs-Math.floor(hs);const x=(i*83+row*41+rr*60)%2100-60;const bob=Math.sin(t*2+i+row)*4;g.save();g.translate(x,y+bob);g.scale(sc,sc);
+   g.beginPath();g.arc(0,-70,22,0,7);g.fill();g.beginPath();g.moveTo(-34,-40);g.quadraticCurveTo(0,-54,34,-40);g.lineTo(42,120);g.lineTo(-42,120);g.closePath();g.fill();
+   if(rr>.78){const tl=(rr-.78)*1.2;g.save();g.rotate(tl-.12);g.fillRect(-3,-170,6,110);g.fillStyle=row<2?'#cfc8b4':'#a9a290';g.fillRect(-38,-206,76,46);g.restore();g.fillStyle=['#10151c','#0c1016','#080b10','#050709'][row];}
+   g.restore();}}
+ g.restore();
+ hud({note:true,tag:'BELGRADE · 1990s · PROTESTS AGAINST MILOŠEVIĆ',txt:t>6.4?`<span style="opacity:${sm((t-6.4)/.4)}">SHE LOSES HER JOB</span>`:''});};
 SH.doubt=(t,d)=>{clearG('#000');hud({big:`<div style="${fade(t,.4)};font-size:240px">33,330 FT${t>3.8?`<span style="color:#e33;opacity:${sm((t-3.8)/.25)};display:inline-block;transform:scale(${lerp(1.6,1,sm((t-3.8)/.25))})">?</span>`:''}</div>`});};
 
 window.renderShot=(id,t,d)=>{photosOff();G.style.display='block';fx();hud({});$('card').style.opacity=1;clearG('#000');SH[id](t,d);};
-Promise.all(['media/yu-aht_1971.jpg','media/mccartney_1976.jpg','media/belgrade_1973.jpg','media/protest_2000.jpg'].map(loadImg).concat([fetch('media/credits.json').then(r=>r.json()).then(j=>Object.assign(CRED,j)),document.fonts.load('800 40px Barlow'),document.fonts.load('700 40px Barlow'),document.fonts.load('500 30px Barlow'),document.fonts.load('700 30px Mono')]))
+Promise.all(['media/yu-aht_1971.jpg','media/mccartney_1976.jpg','media/belgrade_1973.jpg'].map(loadImg).concat([fetch('media/credits.json').then(r=>r.json()).then(j=>Object.assign(CRED,j)),document.fonts.load('800 40px Barlow'),document.fonts.load('700 40px Barlow'),document.fonts.load('500 30px Barlow'),document.fonts.load('700 30px Mono')]))
  .then(()=>{window.ready=true;});
 </script></body></html>
