@@ -1,6 +1,6 @@
 <!doctype html>
 <html><head><meta charset="utf-8">
-<!-- Vulović long video · S1 cold open: cabin POV -> explosion -> pulled out. renderAt(t), t = 0 .. 10.5 s. 1920x1080. -->
+<!-- Vulović long video · S1 cold open: cabin POV -> explosion -> she stays inside the tumbling rear section. renderAt(t), t = 0 .. 12.0 s. 1920x1080. -->
 <style>
 @font-face{font-family:Barlow;src:url(fonts/BarlowCondensed-800.woff);font-weight:800}
 @font-face{font-family:Barlow;src:url(fonts/BarlowCondensed-500.woff);font-weight:500}
@@ -51,21 +51,21 @@ function ctex(w,h,draw,rx=1,ry=rx){const c=document.createElement('canvas');c.wi
 function grain(base,amp){return (g,w,h)=>{g.fillStyle=base;g.fillRect(0,0,w,h);const d=g.getImageData(0,0,w,h);for(let i=0;i<d.data.length;i+=4){const n=(rnd()-.5)*amp;d.data[i]+=n;d.data[i+1]+=n;d.data[i+2]+=n;}g.putImageData(d,0,0);}}
 
 // ---------------- timeline
-const T_BLAST=7.0, T_OUT=8.7, T_END=10.5;
+const T_BLAST=8.8, T_OUT=10.0, T_END=12.0;
 
 // ---------------- sky outside: low winter sun (16:00, January), cloud deck far below
 const SUN=V(-0.88,0.24,0.42).normalize(); // sun low on the LEFT, slightly behind -> light patches on seat backs and aisle
-const skyU={time:{value:0},sun:{value:SUN}};
+const skyU={time:{value:0},sun:{value:SUN},hgt:{value:1}};
 const sky=new THREE.Mesh(new THREE.SphereGeometry(1500,48,24),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,toneMapped:false,uniforms:skyU,
 vertexShader:`varying vec3 vd;void main(){vd=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-fragmentShader:`varying vec3 vd;uniform float time;uniform vec3 sun;
+fragmentShader:`varying vec3 vd;uniform float time;uniform vec3 sun;uniform float hgt;
 float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
 float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<6;i++){s+=a*n(p);p=p*2.03+vec2(1.7,9.2);a*=.5;}return s;}
 void main(){vec3 d=normalize(vd);
  vec3 zen=vec3(.13,.24,.48),hor=vec3(.96,.78,.60);
  vec3 c=mix(hor,zen,pow(clamp(d.y,0.,1.),.5));
- if(d.y<0.){vec2 uv=d.xz/max(-d.y,.02)*1.0+vec2(0.,time*.25);
+ if(d.y<0.){vec2 uv=d.xz/max(-d.y,.02)*hgt+vec2(0.,time*.25);
   float f=fbm(uv*.45),f2=fbm(uv*1.9+3.);float cld=smoothstep(.36,.70,f*.8+f2*.3);
   vec3 low=vec3(.45,.47,.55),cw=mix(vec3(.92,.82,.74),vec3(1.,.93,.86),f2);
   float lit=clamp(dot(normalize(vec3(d.x,.2,d.z)),normalize(vec3(sun.x,.2,sun.z)))*.5+.5,0.,1.);
@@ -193,6 +193,13 @@ const deb=[];{const gs=[new THREE.PlaneGeometry(.12,.17),new THREE.PlaneGeometry
 const puffTex=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');const gr=g.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,'rgba(255,255,255,.7)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,128,128);return new THREE.CanvasTexture(c);})();
 const puffs=[];for(let i=0;i<70;i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:puffTex,transparent:true,depthWrite:false,opacity:0,color:0xf0f2f4}));s.userData={p:V(lerp(-1.3,1.3,rnd()),.4+rnd()*1.6,lerp(CUT,3,rnd())),d:rnd()*.4,sz:.8+rnd()*1.6};scene.add(s);puffs.push(s);}
 
+// ---------------- air rushing past the opening after the section starts to fall (section-local coordinates)
+const STK=[];{const g=new THREE.BoxGeometry(.03,1,.03);const m=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.7,depthWrite:false,fog:false});
+ for(let i=0;i<260;i++){const s=new THREE.Mesh(g,m);s.userData.b=V(rnd(),rnd(),rnd());s.userData.l=.6+rnd()*1.6;s.visible=false;back.add(s);STK.push(s);}}
+const WSP=[];for(let i=0;i<34;i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:puffTex,transparent:true,depthWrite:false,opacity:0,color:0xf4f1ec,fog:false}));s.userData.b=V(rnd(),rnd(),rnd());s.userData.sz=3+rnd()*6;s.visible=false;back.add(s);WSP.push(s);}
+const BOX0=V(-9,-7,CUT-26),BOX1=V(9,9,CUT-.8);const wrap=(v,a,b)=>a+(((v-a)%(b-a))+(b-a))%(b-a);
+const secQ=new THREE.Quaternion(),secQi=new THREE.Quaternion(),upL=new THREE.Vector3();
+
 // ---------------- optional GLB models (downloaded by Arian; drop into ./models/). Loaded if present, else the procedural ones stay.
 const loader=new GLTFLoader();
 async function tryGLB(url){try{const g=await loader.loadAsync(url);return g.scene;}catch(e){return null;}}
@@ -226,13 +233,17 @@ window.renderAt=function(t){
  front.visible=ft<4.5;
  // after T_OUT: camera pulled forward toward the gap and out
  const ot=Math.max(0,t-T_OUT);
- if(ot>0){const k=sm(ot/1.1);cz=lerp(cz,CUT-1.4,k);cy=lerp(cy,1.25,k);cx=lerp(cx,-.15,k);pitch=lerp(pitch,-.15,k);yaw+=k*.15;shake=.03;}
+ // she stays inside the rear section: the section (cabin + camera) tumbles; we express that by rotating the outside world (sky, sun, air) the other way
+ const fall=Math.max(0,tb-.6);   // section starts to drop/tumble shortly after the blast
+ const fk=sm(fall/.9);secQ.setFromEuler(new THREE.Euler(-(fk*(.55+.5*Math.sin(fall*1.9-1.2))+fall*.05),fall*.18,fk*(.55*Math.sin(fall*1.3+.4)),'YXZ'));secQi.copy(secQ).invert();
+ sky.quaternion.copy(secQi);skyU.hgt.value=1/(1+fall*fall*.08);
+ if(ot>0){const k=sm(ot/.9);cy=lerp(cy,1.30,k);cx=lerp(cx,-.26,k);pitch=lerp(pitch,-.11,k);shake=.03+.03*Math.pow(Math.abs(nz(t,1.7,7)),2);}
  cam.position.set(cx+nz(t,31,1)*shake,cy+nz(t,27,2)*shake,cz);
  cam.rotation.set(pitch+nz(t,23,3)*shake*.6,yaw,nz(t,19,4)*shake*.8+(tb>0?sm(tb/1.5)*.06:0),'YXZ');
- cam.fov=58+(ot>0?sm(ot/1.1)*14:0);cam.updateProjectionMatrix();
+ cam.fov=58+(ot>0?sm(ot/1.0)*4:0);cam.updateProjectionMatrix();
  sky.position.copy(cam.position);
  // sun follows so shadows stay in the cabin frame
- sunL.position.copy(V(cam.position.x,0,cam.position.z).add(SUN.clone().multiplyScalar(25)));sunL.target.position.set(cam.position.x,0,cam.position.z-3);
+ sunL.position.copy(V(cam.position.x,0,cam.position.z).add(SUN.clone().applyQuaternion(secQi).multiplyScalar(25)));sunL.target.position.set(cam.position.x,0,cam.position.z-3);
  // blast light + cabin lights flicker/out
  blastL.position.set(0,1.0,CUT-.5);blastL.intensity=tb>0?cl(1-tb*1.8)*60:0;
  const lightsOn=tb<0?1:(tb<.6?(Math.sin(tb*60)>0?.6:0):0);ceilL.forEach(l=>l.intensity=2.2*lightsOn);M.lamp.emissiveIntensity=1.6*lightsOn;
@@ -244,13 +255,20 @@ window.renderAt=function(t){
  // decompression fog
  puffs.forEach(s=>{const u=s.userData;const a=tb-u.d;if(a<0){s.material.opacity=0;return;}s.position.set(u.p.x,u.p.y,u.p.z-a*a*5);const sz=u.sz*(1+a*1.5);s.scale.set(sz,sz,1);s.material.opacity=cl(.14*sm(a/.25)*(1-sm((a-.6)/.5)));});
  fog.color.set(0xe6e9ec);fog.density=tb>0?.010*sm(tb/.3)*(1-sm((tb-.8)/.8))+.003:0;
+ // air rushing upward (world up seen from the section) past the opening
+ upL.set(0,1,0).applyQuaternion(secQi);const ak=sm((fall-.2)/.8);
+ STK.forEach((s,i)=>{s.visible=ak>0;if(!ak)return;const b=s.userData.b,sp=55;
+  const x=wrap(lerp(BOX0.x,BOX1.x,b.x)+upL.x*sp*t,BOX0.x,BOX1.x),y=wrap(lerp(BOX0.y,BOX1.y,b.y)+upL.y*sp*t,BOX0.y,BOX1.y),z=wrap(lerp(BOX0.z,BOX1.z,b.z)+upL.z*sp*t,BOX0.z,BOX1.z);
+  s.position.set(x,y,z);s.quaternion.setFromUnitVectors(V(0,1,0),upL);s.scale.set(1,s.userData.l*ak,1);});
+ WSP.forEach(s=>{s.visible=ak>0;if(!ak)return;const b=s.userData.b,sp=38;
+  const x=wrap(lerp(BOX0.x,BOX1.x,b.x)+upL.x*sp*t,BOX0.x,BOX1.x),y=wrap(lerp(BOX0.y,BOX1.y,b.y)+upL.y*sp*t,BOX0.y,BOX1.y),z=wrap(lerp(BOX0.z,BOX1.z,b.z)+upL.z*sp*t,BOX0.z,BOX1.z);
+  s.position.set(x,y,z);const e=Math.min(y-BOX0.y,BOX1.y-y,z-BOX0.z,BOX1.z-z)/3;s.material.opacity=.45*ak*cl(e);s.scale.set(s.userData.sz,s.userData.sz*.6,1);});
  // overlays
  $('flash').style.opacity=tb>0?cl(1-tb*3.2)*.95:0;
  $('fogov').style.opacity=tb>0?(.22*sm(tb/.15)*(1-sm((tb-.5)/.5))):0;
- if(ot>0)$('fogov').style.opacity=Math.max(+$('fogov').style.opacity,sm((ot-.55)/.75));
- const alt=tb>0?BASE_ALT-tb*tb*35:BASE_ALT+nz(t,.6,0)*8;
- $('alt').textContent=fmt(Math.round(alt/10)*10);$('tm').textContent=t<4.5?'16:00':'16:01';
- $('big').innerHTML=t<3.4?'<span class=y>33,330</span> FT':(t>5.55&&t<T_END?'NO <span class=y>PARACHUTE</span>':'');
+ const alt=tb>0?BASE_ALT-tb*tb*35-fall*fall*260:BASE_ALT+nz(t,.6,0)*8;
+ $('alt').textContent=fmt(Math.round(alt/10)*10);$('tm').textContent=t<6?'16:00':'16:01';
+ $('big').innerHTML=t<3.4?'<span class=y>33,330</span> FT':(t>7.3&&t<=T_END+.1?'NO <span class=y>PARACHUTE</span>':'');
  $('big').style.opacity=t<3.4?cl(1-sm((t-3.0)/.4)):1;
  r.render(scene,cam);
 };
