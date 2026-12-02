@@ -1,349 +1,360 @@
 [
-  {
-    "id": "2026-11-25-a380",
-    "publish_at": "2026-11-24T23:00:00Z",
-    "type": "carousel",
-    "media": [
-      "posts/2026-11-25-a380/01.jpg",
-      "posts/2026-11-25-a380/02.jpg",
-      "posts/2026-11-25-a380/03.jpg",
-      "posts/2026-11-25-a380/04.jpg",
-      "posts/2026-11-25-a380/05.jpg",
-      "posts/2026-11-25-a380/06.jpg"
-    ],
-    "caption": "Two basketball courts. That's how much wing one Airbus A380 has. 🏀\n\nTogether, the A380's wings cover 845 m². An official FIBA basketball court measures 28 × 15 m, or 420 m². So one superjumbo carries two full courts' worth of wing, with 5 m² to spare. Tip to tip, the wingspan is 79.8 m, longer than the aircraft itself.\n\nUpper deck or lower deck: where would you sit? 👇\n\nFacts checked with official sources.\n📷 Julian Herzog / Wikimedia Commons, CC BY 4.0\n\n#a380 #airbusa380 #sizecomparison #avgeek #aviationfacts",
-    "paused": true
-  },
-  {
-    "id": "2026-11-26-horn-island-news-reel-v2",
-    "publish_at": "2026-11-26T19:00:00Z",
-    "type": "reel",
-    "media": [
-      "posts/2026-11-26-horn-island-news-reel/reel.mp4"
-    ],
-    "cover": "posts/2026-11-26-horn-island-news-reel/cover.jpg",
-    "caption": "On Tuesday, 24 November, a single-engine Cessna 210 crashed into the water near Horn Island, Mississippi. All six people on board, four adults and two children, lost their lives.\n\nThe flight had departed New Orleans and was bound for Fort Myers, Florida. The U.S. Coast Guard and local agencies searched for hours before divers located everyone on board.\n\nThe NTSB is investigating, supported by the FAA. A preliminary report usually follows within about 30 days. The cause is not yet known, and we will not speculate.\n\nIn memory of the six people who lost their lives. Our thoughts are with their families and friends.\n\nSources: U.S. Coast Guard, FAA, NTSB (via ABC News, The Washington Post, AVweb).\nPhotos: Cessna 210 (same type, not the accident aircraft) by James from Cheltenham, CC BY-SA 2.0. Horn Island by Zach123abc, CC BY-SA 3.0, and Willy Bearden, CC BY-SA 4.0 (Wikimedia Commons). Map: Natural Earth (public domain).\n\n#aviationnews #ntsb #mississippi"
-  },
-  {
-    "id": "2026-11-27-learjet-reel-v2",
-    "publish_at": "2026-11-27T19:00:00Z",
-    "type": "reel",
-    "media": [
-      "posts/2026-11-27-learjet-reel/reel.mp4"
-    ],
-    "cover": "posts/2026-11-27-learjet-reel/cover.jpg",
-    "caption": "On 1 November 2026, a Learjet 60 flying from Austin, Texas, to North Eleuthera in the Bahamas went down in Greenacres, Florida. All nine people on board lost their lives.\n\nAt 12:47 p.m., at about 35,000 feet near thunderstorms, the crew reported light clear ice and moderate turbulence and asked to climb. According to the NTSB, less than 30 seconds later a radio call reported an overspeed condition and a descent, followed by a mayday. Investigators found the left elevator up to almost four miles from the main site. The cause has not been determined, and we will not speculate.\n\nThe full video, with everything investigators have confirmed so far, is on our YouTube channel.\n\nIn memory of the nine people who lost their lives. Our thoughts are with their families and friends.\n\nPhoto: Learjet 60 (different aircraft) by Alec Wilson, CC BY-SA 2.0, via Wikimedia Commons. Other scenes: AI-generated illustrations.\nSources: NTSB, AP, ABC News, AVweb\n\n#aviationnews #ntsb #learjet"
-  },
-  {
-    "id": "2026-11-28-blackbox-reel-v2",
-    "publish_at": "2026-11-28T19:00:00Z",
-    "type": "reel",
-    "media": [
-      "posts/2026-11-28-blackbox-reel/reel.mp4"
-    ],
-    "cover": "posts/2026-11-28-blackbox-reel/cover.jpg",
-    "caption": "Plot twist: the 'black box' isn't black. 🟠\n\nFlight recorders are painted bright orange so investigators can find them after an accident. Most airliners carry two: a cockpit voice recorder and a flight data recorder. Both are built to survive an impact of 3,400 g and a fire of 1,100 °C for 30 minutes.\n\nDid you know this one? Yes or no below 👇\n\n📷 Recorder photo: Daderot / Wikimedia Commons, CC0 · 🎨 Other scenes: AI-generated illustrations\nSources: NTSB, ATSB\n\n#blackbox #flightrecorder #aviationsafety #mythorfact #avgeek"
-  },
-  {
-    "id": "2026-11-29-ba-record-reel-v2",
-    "publish_at": "2026-11-29T19:00:00Z",
-    "type": "reel",
-    "media": [
-      "posts/2026-11-29-ba-record-reel/reel.mp4"
-    ],
-    "cover": "posts/2026-11-29-ba-record-reel/cover.jpg",
-    "caption": "New York to London in 4 hours 56 minutes. Without Concorde. ✈️💨\n\nOn 9 February 2020, British Airways flight BA112, a Boeing 747-400, rode the jet stream of Storm Ciara across the Atlantic. Ground speed peaked at 825 mph (1,327 km/h) and the jumbo landed almost two hours early. Guinness World Records lists it as the fastest subsonic transatlantic commercial flight.\n\nWould you have wanted to be on board? 👇\n\n🎨 Illustration: AI-generated\nSources: Guinness World Records, NPR, CNN\n\n#boeing747 #britishairways #jetstream #recordbreakers #avgeek"
-  },
-  {
-    "id": "2026-11-30-cabin-lights-reel-v2",
-    "publish_at": "2026-11-30T23:30:00Z",
-    "type": "reel",
-    "media": [
-      "posts/2026-11-30-cabin-lights-reel/reel.mp4"
-    ],
-    "cover": "posts/2026-11-30-cabin-lights-reel/cover.jpg",
-    "caption": "Ever noticed the cabin lights go dim before landing? It's not nap time. 💡\n\nIt's about safety: if there's an emergency, your eyes are already used to the dark. Exit signs and the floor path lighting stand out more, and with the window shades up, you and the crew can see what's happening outside.\n\nDo you keep your shade up for landing? 👇\n\n🎨 Illustration: AI-generated\nSources: Time / Travel + Leisure, Fortune, AFAR\n\n#aviationsafety #cabincrew #flyingtips #everwondered #avgeek"
-  },
-  {
-    "id": "2026-12-01-great-circle-reel-v2",
-    "publish_at": "2026-12-01T23:30:00Z",
-    "type": "reel",
-    "media": [
-      "posts/2026-12-01-great-circle-reel/reel.mp4"
-    ],
-    "cover": "posts/2026-12-01-great-circle-reel/cover.jpg",
-    "caption": "Why do flight paths look curved on a map? 🌍\n\nBecause the Earth is a sphere. The shortest route between two points is an arc called a great circle, and flat maps stretch the world, especially near the poles. That's why flights between North America and Europe often head far north, towards Greenland.\n\nWhich route surprised you the most on a flight map? 👇\n\n🎨 Illustration: AI-generated\nSources: Flightradar24, Smithsonian National Air and Space Museum\n\n#greatcircle #flightpath #navigation #everwondered #avgeek",
-    "paused": true,
-    "note": "replaced by 2026-12-02-flight-routes-v2-reel (Arian 1.12: use new versions on IG)"
-  },
-  {
-    "id": "2026-12-02-flight-routes-v2-reel",
-    "publish_at": "2026-12-01T23:30:00Z",
-    "type": "reel",
-    "media": [
-      "posts/2026-12-02-flight-routes-v2-reel/reel.mp4"
-    ],
-    "cover": "posts/2026-12-02-flight-routes-v2-reel/cover.jpg",
-    "caption": "Why do planes always fly in a curve on the map? ✈️🌍\n\nTake New York to Tokyo: the route goes all the way up over Alaska. On a globe, that curve is the shortest route, a great circle about 1,200 miles shorter than the straight line on a flat map. Flat maps stretch everything near the poles, so the shortest route looks bent. And on some days, pilots fly hundreds of miles off even that route to catch the jet stream.\n\nEver flown over Alaska? Tell us below 👇\n\nFootage: Pexels (Altaf Shah, Christiana Dj, Erik Mclean, Hoàng Thanh Hòa, Joolsmagools, K, KoolShooters, Melanye CM, Mihaela Claudia Puscas, Muhammad Junaid, Vincuk Konan, Yunus KARA, Alireza Akhlaghi). Maps & globe: own animation, Earth texture NASA (public domain). Music: self-made.\nSources: Flightradar24, NOAA, NATS\n\n#aviation #avgeek #greatcircle #aviationfacts #pilotlife",
-    "note": "flight routes reel, new IG opening ('why do planes always fly in a curve'), spoken outro; approved by Arian 1.12 21:18"
-  },
-  {
-    "id": "story-2026-11-27-teaser-ge9x",
-    "publish_at": "2026-11-27T12:30:00Z",
-    "type": "story",
-    "media": [
-      "posts/stories/2026-11-27-teaser-ge9x.jpg"
-    ],
-    "note": "approved by Arian 26.11"
-  },
-  {
-    "id": "story-2026-11-28-remember-erebus",
-    "publish_at": "2026-11-28T08:30:00Z",
-    "type": "story",
-    "media": [
-      "posts/stories/2026-11-28-remember-erebus.jpg"
-    ],
-    "note": "approved by Arian 27.11 (memorial, no CTA)"
-  },
-  {
-    "id": "story-2026-11-28-teaser-blackbox",
-    "publish_at": "2026-11-28T19:30:00Z",
-    "type": "story",
-    "media": [
-      "posts/stories/2026-11-28-teaser-blackbox.jpg"
-    ],
-    "note": "approved by Arian 26.11",
-    "after": "2026-11-28-blackbox-reel-v2"
-  },
-  {
-    "id": "story-2026-11-29-thisday-byrd",
-    "publish_at": "2026-11-29T08:30:00Z",
-    "type": "story",
-    "media": [
-      "posts/stories/2026-11-29-thisday-byrd.jpg"
-    ],
-    "note": "approved by Arian 26.11"
-  },
-  {
-    "id": "story-2026-11-29-teaser-ba",
-    "publish_at": "2026-11-29T19:30:00Z",
-    "type": "story",
-    "media": [
-      "posts/stories/2026-11-29-teaser-ba.jpg"
-    ],
-    "note": "approved by Arian 26.11",
-    "after": "2026-11-29-ba-record-reel-v2"
-  },
-  {
-    "id": "story-2026-11-30-teaser-cabin",
-    "publish_at": "2026-12-01T00:00:00Z",
-    "type": "story",
-    "media": [
-      "posts/stories/2026-11-30-teaser-cabin.jpg"
-    ],
-    "note": "approved by Arian 26.11",
-    "after": "2026-11-30-cabin-lights-reel-v2"
-  },
-  {
-    "id": "story-2026-12-01-thisday-charles",
-    "publish_at": "2026-12-01T14:00:00Z",
-    "type": "story",
-    "media": [
-      "posts/stories/2026-12-01-thisday-charles.jpg"
-    ],
-    "note": "approved by Arian 26.11"
-  },
-  {
-    "id": "story-2026-12-01-teaser-greatcircle",
-    "publish_at": "2026-12-02T00:00:00Z",
-    "type": "story",
-    "media": [
-      "posts/stories/2026-12-01-teaser-greatcircle.jpg"
-    ],
-    "note": "approved by Arian 26.11; paused 1.12: shows old reel cover",
-    "after": "2026-12-01-great-circle-reel-v2",
-    "paused": true
-  },
-  {
-    "id": "2026-11-26-norse-news-reel",
-    "publish_at": "2026-11-26T17:00:00Z",
-    "type": "reel",
-    "media": [
-      "posts/2026-11-26-norse-news-reel/reel.mp4"
-    ],
-    "cover": "posts/2026-11-26-norse-news-reel/cover.jpg",
-    "caption": "Norse Atlantic has grounded every flight. ✈️⏸️\n\nOn Thursday (Nov 26), the Norwegian long-haul airline suspended all flights and said it will file for bankruptcy unless it secures short-term financing urgently. A day earlier it called its finances \"critical\", and its shares fell 85%.\n\nFounded in 2021 to bring back budget flights across the Atlantic, Norse operates 12 Boeing 787 Dreamliners. Talks with investors about a possible takeover are ongoing, but the company says there is no guarantee of a solution.\n\nBooked with Norse? Please follow the airline's official updates. Our thoughts are with the passengers and staff affected.\n\nDo you think low-cost long-haul can ever work? Tell us below. 👇\n\nPhotos (Wikimedia Commons): Bahnfrend, Mike Peel, MarcelX42, Bene Riobó (all CC BY-SA 4.0), Ridiculopathy (CC0).\n\n#NorseAtlantic #AviationNews #Boeing787 #Airlines #AvGeek"
-  },
-  {
-    "id": "story-2026-12-02-profile-a380",
-    "publish_at": "2026-12-02T14:00:00Z",
-    "type": "story",
-    "media": [
-      "posts/stories/2026-12-02-profile-a380.jpg"
-    ],
-    "paused": true,
-    "note": "waiting for Arian's approval"
-  },
-  {
-    "id": "story-2026-12-07-thisday-icao",
-    "publish_at": "2026-12-07T14:00:00Z",
-    "type": "story",
-    "media": [
-      "posts/stories/2026-12-07-thisday-icao.jpg"
-    ],
-    "paused": true,
-    "note": "waiting for Arian's approval"
-  },
-  {
-    "id": "2026-11-27-norse-update-reel",
-    "publish_at": "2026-11-28T12:00:00Z",
-    "type": "reel",
-    "media": [
-      "posts/2026-11-27-norse-update-reel/reel.mp4"
-    ],
-    "cover": "posts/2026-11-27-norse-update-reel/cover.jpg",
-    "caption": "Update: Norse Atlantic's Norwegian airline has filed for bankruptcy. ✈️\n\nOn Friday (Nov 27), the board of Norse Atlantic Airways AS filed at the Agder District Court in Norway, one day after the airline grounded every flight. All Norse flights are cancelled and ticket sales have stopped. Its UK sister airline has also cancelled all flights, while the parent company looks for a solution for the rest of the business.\n\nAffected? Please don't go to the airport. Contact your travel agent, travel insurer or card provider about refunds and alternatives.\n\nOur thoughts are with everyone affected, including the airline's employees.\n\nPhotos (Wikimedia Commons): Bahnfrend, Mike Peel, MarcelX42, Ridiculopathy (CC0), Bene Riobó (long version) — CC BY-SA 4.0 unless noted.\n\n#NorseAtlantic #AviationNews #Airlines #Boeing787 #AvGeek"
-  },
-  {
-    "id": "story-2026-11-28-news-norse",
-    "publish_at": "2026-11-28T18:30:00Z",
-    "type": "story",
-    "media": [
-      "posts/stories/2026-11-28-news-norse.jpg"
-    ],
-    "note": "approved by Arian 28.11"
-  },
-  {
-    "id": "2026-11-28-md11-news-reel",
-    "publish_at": "2026-11-28T17:45:00Z",
-    "type": "reel",
-    "media": [
-      "posts/2026-11-28-md11-news-reel/reel.mp4"
-    ],
-    "cover": "posts/2026-11-28-md11-news-reel/cover.jpg",
-    "caption": "It landed. Then the runway ran out. ✈️\n\nOn Wednesday night (25 Nov), FedEx Flight 910, an MD-11 freighter from Memphis, overran runway 26R at Miami International in rain, with a tailwind reported. It stopped in the grass. Both pilots were unhurt. The NTSB and FAA are investigating.\n\nIt's the second cargo-jet overrun at Miami in under three months, after an Amazon 767 in September.\n\nWhat do you think investigators will focus on? 👇\n\nPhotos: Aeroprints.com (CC BY-SA 3.0), Ken Fielding (CC BY-SA 3.0), BWard 1997 (CC BY-SA 4.0), BriYYZ (CC BY-SA 2.0), symbolic images of FedEx MD-11Fs, not the incident aircraft\nSources: AvWeb, CBS Miami, FreightWaves, Flying, NBC Miami\n\n#fedex #md11 #miami #aviationnews #avgeek",
-    "note": "approved by Arian 28.11 18:43 Berlin: post immediately (news)"
-  },
-  {
-    "id": "2026-11-30-coleman",
-    "publish_at": "2026-11-30T17:00:00Z",
-    "type": "carousel",
-    "media": [
-      "posts/2026-11-30-coleman/01.jpg",
-      "posts/2026-11-30-coleman/02.jpg",
-      "posts/2026-11-30-coleman/03.jpg",
-      "posts/2026-11-30-coleman/04.jpg",
-      "posts/2026-11-30-coleman/05.jpg",
-      "posts/2026-11-30-coleman/06.jpg"
-    ],
-    "caption": "No American flight school would accept her. So Bessie Coleman learned French, crossed the Atlantic and earned her pilot's licence in France. 👩‍✈️\n\nOn 15 June 1921 the Fédération Aéronautique Internationale issued her licence, making her the first African American woman to hold one. Back in the US she became a celebrated air-show pilot and dreamed of opening a flight school for Black aviators.\n\nWho is your aviation hero?\n\n📷 Public domain, via Wikimedia Commons\n\n#bessiecoleman #womeninaviation #aviationhistory #blackhistory #facesofflight"
-  },
-  {
-    "id": "2026-12-01-gimli",
-    "publish_at": "2026-12-01T17:00:00Z",
-    "type": "carousel",
-    "media": [
-      "posts/2026-12-01-gimli/01.jpg",
-      "posts/2026-12-01-gimli/02.jpg",
-      "posts/2026-12-01-gimli/03.jpg",
-      "posts/2026-12-01-gimli/04.jpg",
-      "posts/2026-12-01-gimli/05.jpg",
-      "posts/2026-12-01-gimli/06.jpg"
-    ],
-    "caption": "23 July 1983: Air Canada Flight 143, a brand-new Boeing 767, ran out of fuel at 41,000 feet. ⛽\n\nDuring Canada's switch to the metric system, the fuel load had been calculated in pounds instead of kilograms. Captain Bob Pearson, an experienced glider pilot, and First Officer Maurice Quintal glided the airliner to a former air force base at Gimli, Manitoba. All 69 people on board survived.\n\nHave you heard of the Gimli Glider before?\n\n📷 Andrew Thomas / Wikimedia Commons, CC BY-SA 2.0\n\n#gimliglider #aircanada #boeing767 #aviationhistory #avgeek"
-  },
-  {
-    "id": "2026-12-02-gibraltar",
-    "publish_at": "2026-12-02T17:00:00Z",
-    "type": "carousel",
-    "media": [
-      "posts/2026-12-02-gibraltar/01.jpg",
-      "posts/2026-12-02-gibraltar/02.jpg",
-      "posts/2026-12-02-gibraltar/03.jpg",
-      "posts/2026-12-02-gibraltar/04.jpg",
-      "posts/2026-12-02-gibraltar/05.jpg",
-      "posts/2026-12-02-gibraltar/06.jpg"
-    ],
-    "caption": "For decades, cars in Gibraltar had to stop for planes. 🛬🚗\n\nGibraltar's main road, Winston Churchill Avenue, crossed the runway at ground level, and barriers closed it for every take-off and landing. There's simply no room to spare: the runway stretches right across the narrow strip of land between the Rock and Spain. Since 31 March 2023, cars use a new tunnel road, the Kingsway. But pedestrians, cyclists and scooter riders can still cross the runway when no plane is coming.\n\nWould you walk across a runway? 👇\n\n📸 Photo: Andrew Griffith (CC BY 2.0) via Wikimedia Commons\nSources: HM Government of Gibraltar, HM Government of Gibraltar, MercoPress, Euro Weekly News\n\n#gibraltar #airport #airportstories #travel #avgeek"
-  },
-  {
-    "id": "2026-12-03-klm",
-    "publish_at": "2026-12-03T17:00:00Z",
-    "type": "image",
-    "media": [
-      "posts/2026-12-03-klm/01.jpg"
-    ],
-    "caption": "The oldest airline still flying under its original name? KLM, founded on 7 October 1919. 🇳🇱\n\nIts first flight, on 17 May 1920, carried two passengers from London to Amsterdam. More than a century later, the name has never changed.\n\nWhich airline would you love to see us feature next?\n\n📷 SDASM Archives, public domain, via Wikimedia Commons\n\n#klm #airlinehistory #oldestairline #aviationhistory #avgeek"
-  },
-  {
-    "id": "2026-12-04-panam",
-    "publish_at": "2026-12-04T17:00:00Z",
-    "type": "carousel",
-    "media": [
-      "posts/2026-12-04-panam/01.jpg",
-      "posts/2026-12-04-panam/02.jpg",
-      "posts/2026-12-04-panam/03.jpg",
-      "posts/2026-12-04-panam/04.jpg",
-      "posts/2026-12-04-panam/05.jpg"
-    ],
-    "caption": "4 December 1991: Pan Am, the airline of the Jet Age, stopped flying. 🌍\n\nIts final flight, Clipper Goodwill, a Boeing 727, flew from Bridgetown, Barbados to Miami. Pan Am had put the Boeing 747 into service in 1970 and opened up many of the world's long-haul routes.\n\nDid you, or someone in your family, ever fly Pan Am?\n\n📷 Kambui / Wikimedia Commons, CC BY 2.0\n\n#panam #panamerican #airlinehistory #thisdayinaviation #aviationhistory"
-  },
-  {
-    "id": "2026-12-05-flight19",
-    "publish_at": "2026-12-05T17:00:00Z",
-    "type": "carousel",
-    "media": [
-      "posts/2026-12-05-flight19/01.jpg",
-      "posts/2026-12-05-flight19/02.jpg",
-      "posts/2026-12-05-flight19/03.jpg",
-      "posts/2026-12-05-flight19/04.jpg",
-      "posts/2026-12-05-flight19/05.jpg",
-      "posts/2026-12-05-flight19/06.jpg"
-    ],
-    "caption": "81 years ago today, five US Navy TBM Avenger torpedo bombers took off from Fort Lauderdale on a training flight and never returned.\n\nFlight 19 carried 14 airmen. A PBM Mariner flying boat sent to search for them was also lost, with 13 men on board. Investigators believed the flight became disoriented and ran out of fuel over the Atlantic; the Navy's final report listed the cause as unknown. The legend of the 'Bermuda Triangle' grew from this day.\n\nWe remember the 27 men lost on 5 December 1945.\n\n📷 U.S. Navy, public domain\n\n#flight19 #usnavy #navalaviation #remembrance #aviationhistory"
-  },
-  {
-    "id": "2026-12-03-door-ig-new",
-    "publish_at": "2026-12-03T23:30:00Z",
-    "type": "reel",
-    "media": [
-      "posts/2026-12-03-door-ig-new/reel.mp4"
-    ],
-    "cover": "posts/2026-12-03-door-ig-new/cover.jpg",
-    "caption": "Could a passenger open an airplane door mid-flight? 🚪✈️\n\nAt cruise, the cabin holds about 8 psi more pressure than the thin air outside. And airliner doors are plugs: bigger than the hole they fill, so they have to move inward before they can open. Against that pressure, a typical door is pressed into its frame with roughly 24,000 lb (about 11 tonnes). Nobody can pull that.\n\nWould you sit in the exit row? 👇\n\nSources: Live Science, AirlineRatings, 14 CFR 25.841, Airways Magazine.\nPhotos: Christopher Doyle (CC BY-SA 2.0, A320 door 2L); Unsplash: Alexander Lunyov, Artiom Vallat, jerry chen, Alexander Schimmeck, Se. Tsuchiya, Ivy Lu, Annie Spratt.\n\n#aviation #avgeek #airplane #flying #aviationfacts",
-    "note": "approved by Arian 29.11 17:59 Berlin (decision card): new no-question-in-hook format, IG keeps spoken outro"
-  },
-  {
-    "id": "2026-12-04-windows-ig-new",
-    "publish_at": "2026-12-04T23:30:00Z",
-    "type": "reel",
-    "media": [
-      "posts/2026-12-04-windows-ig-new/reel.mp4"
-    ],
-    "cover": "posts/2026-12-04-windows-ig-new/cover.jpg",
-    "caption": "Why are airplane windows never square? 🪟✈️\n\nIn 1954 two de Havilland Comets, the world's first jet airliners, broke apart in flight: off Elba in January and off Naples in April. 56 people lost their lives. Engineers sank a whole Comet in a water tank at Farnborough and pressurised it again and again until the metal tore open at the corner of an opening. Sharp corners concentrate stress; rounded windows spread it out.\n\nHad you ever noticed the round corners? 👇\n\nSources: FAA Lessons Learned (Comet G-ALYP / G-ALYY), Smithsonian Magazine.\nImages: Ethan Sykes (CC0); HawkeyeUK (CC BY-SA 2.0); Completeaerogeek (CC BY-SA 4.0); FAA (public domain); Alan Wilson (CC BY-SA 2.0); HMSO accident report (CC BY-SA 4.0); Krelnik (CC BY-SA 3.0); Angelo DeSantis (CC BY 2.0).\n\n#aviationhistory #avgeek #dehavillandcomet #aviation #aviationfacts",
-    "note": "approved by Arian 29.11 17:59 Berlin (decision card): new no-question-in-hook format, IG keeps spoken outro"
-  },
-  {
-    "id": "2026-12-02-boarding-ig",
-    "publish_at": "2026-12-02T23:30:00Z",
-    "type": "reel",
-    "media": [
-      "posts/2026-12-02-boarding-ig/reel.mp4"
-    ],
-    "cover": "posts/2026-12-02-boarding-ig/cover.jpg",
-    "caption": "Why do we ALWAYS board planes on the left? ✈️\n\nIt's not a law, and the doors on the right open too. The ground crew works the right side, and the captain sits on the left. But the real reason is older than airplanes: early airlines borrowed captain, crew, cabin and galley from ships. Ships steered with an oar on the right, the \"steering board\", so they tied up on the left. The port side. 🚢\n\nWindow or aisle? Tell us below 👇\n\nFollow @aviationfacts_daily for a new aviation story every day.\n\nFootage: Pexels (free license). Photos: U.S. Army Signal Corps, U.S. Naval History and Heritage Command (public domain); Australian National Maritime Museum; Wolfmann (CC BY-SA 4.0).\n\n#aviation #avgeek #boarding #aviationfacts #travel",
-    "note": "approved by Arian 30.11 22:28"
-  },
-  {
-    "id": "2026-12-11-window-3d-ig",
-    "publish_at": "2026-12-10T23:30:00Z",
-    "type": "reel",
-    "media": [
-      "posts/2026-12-11-window-3d-ig/reel.mp4"
-    ],
-    "cover": "posts/2026-12-11-window-3d-ig/cover.jpg",
-    "caption": "Your plane window cracks at 35,000 ft. Now what? 🪟✈️\n\nAt cruise, the cabin is pressurised. If a window fails completely, air rushes out, oxygen masks drop, and in a rapid decompression you have only about 15–30 seconds of useful consciousness, so the pilots descend to 10,000 ft. It happened on Southwest 1380 in 2018, when engine debris broke a window. But a cabin window has more than one pane: the outer and the middle pane can each hold the pressure on their own. The tiny hole in the middle pane lets the outer pane carry the load, so the middle one stays unloaded as a backup. It also stops the window from fogging up.\n\nWindow or aisle seat now? 👇\n\nSources: NTSB (Southwest 1380), FAA (time of useful consciousness), Fortune, GlobalAir, AFAR. Photos: socal.spotter (CC BY-SA 2.0); NTSB (public domain). 3D animation: Aviation Facts Daily.\n\n#aviation #avgeek #aviationfacts #planewindow #aviationsafety",
-    "note": "3D window v10 (YT RMaKTFYnEDw 8.12) + spoken IG outro; approved by Arian 1.12 21:35"
-  }
+ {
+  "id": "2026-11-25-a380",
+  "publish_at": "2026-11-24T23:00:00Z",
+  "type": "carousel",
+  "media": [
+   "posts/2026-11-25-a380/01.jpg",
+   "posts/2026-11-25-a380/02.jpg",
+   "posts/2026-11-25-a380/03.jpg",
+   "posts/2026-11-25-a380/04.jpg",
+   "posts/2026-11-25-a380/05.jpg",
+   "posts/2026-11-25-a380/06.jpg"
+  ],
+  "caption": "Two basketball courts. That's how much wing one Airbus A380 has. 🏀\n\nTogether, the A380's wings cover 845 m². An official FIBA basketball court measures 28 × 15 m, or 420 m². So one superjumbo carries two full courts' worth of wing, with 5 m² to spare. Tip to tip, the wingspan is 79.8 m, longer than the aircraft itself.\n\nUpper deck or lower deck: where would you sit? 👇\n\nFacts checked with official sources.\n📷 Julian Herzog / Wikimedia Commons, CC BY 4.0\n\n#a380 #airbusa380 #sizecomparison #avgeek #aviationfacts",
+  "paused": true
+ },
+ {
+  "id": "2026-11-26-horn-island-news-reel-v2",
+  "publish_at": "2026-11-26T19:00:00Z",
+  "type": "reel",
+  "media": [
+   "posts/2026-11-26-horn-island-news-reel/reel.mp4"
+  ],
+  "cover": "posts/2026-11-26-horn-island-news-reel/cover.jpg",
+  "caption": "On Tuesday, 24 November, a single-engine Cessna 210 crashed into the water near Horn Island, Mississippi. All six people on board, four adults and two children, lost their lives.\n\nThe flight had departed New Orleans and was bound for Fort Myers, Florida. The U.S. Coast Guard and local agencies searched for hours before divers located everyone on board.\n\nThe NTSB is investigating, supported by the FAA. A preliminary report usually follows within about 30 days. The cause is not yet known, and we will not speculate.\n\nIn memory of the six people who lost their lives. Our thoughts are with their families and friends.\n\nSources: U.S. Coast Guard, FAA, NTSB (via ABC News, The Washington Post, AVweb).\nPhotos: Cessna 210 (same type, not the accident aircraft) by James from Cheltenham, CC BY-SA 2.0. Horn Island by Zach123abc, CC BY-SA 3.0, and Willy Bearden, CC BY-SA 4.0 (Wikimedia Commons). Map: Natural Earth (public domain).\n\n#aviationnews #ntsb #mississippi"
+ },
+ {
+  "id": "2026-11-27-learjet-reel-v2",
+  "publish_at": "2026-11-27T19:00:00Z",
+  "type": "reel",
+  "media": [
+   "posts/2026-11-27-learjet-reel/reel.mp4"
+  ],
+  "cover": "posts/2026-11-27-learjet-reel/cover.jpg",
+  "caption": "On 1 November 2026, a Learjet 60 flying from Austin, Texas, to North Eleuthera in the Bahamas went down in Greenacres, Florida. All nine people on board lost their lives.\n\nAt 12:47 p.m., at about 35,000 feet near thunderstorms, the crew reported light clear ice and moderate turbulence and asked to climb. According to the NTSB, less than 30 seconds later a radio call reported an overspeed condition and a descent, followed by a mayday. Investigators found the left elevator up to almost four miles from the main site. The cause has not been determined, and we will not speculate.\n\nThe full video, with everything investigators have confirmed so far, is on our YouTube channel.\n\nIn memory of the nine people who lost their lives. Our thoughts are with their families and friends.\n\nPhoto: Learjet 60 (different aircraft) by Alec Wilson, CC BY-SA 2.0, via Wikimedia Commons. Other scenes: AI-generated illustrations.\nSources: NTSB, AP, ABC News, AVweb\n\n#aviationnews #ntsb #learjet"
+ },
+ {
+  "id": "2026-11-28-blackbox-reel-v2",
+  "publish_at": "2026-11-28T19:00:00Z",
+  "type": "reel",
+  "media": [
+   "posts/2026-11-28-blackbox-reel/reel.mp4"
+  ],
+  "cover": "posts/2026-11-28-blackbox-reel/cover.jpg",
+  "caption": "Plot twist: the 'black box' isn't black. 🟠\n\nFlight recorders are painted bright orange so investigators can find them after an accident. Most airliners carry two: a cockpit voice recorder and a flight data recorder. Both are built to survive an impact of 3,400 g and a fire of 1,100 °C for 30 minutes.\n\nDid you know this one? Yes or no below 👇\n\n📷 Recorder photo: Daderot / Wikimedia Commons, CC0 · 🎨 Other scenes: AI-generated illustrations\nSources: NTSB, ATSB\n\n#blackbox #flightrecorder #aviationsafety #mythorfact #avgeek"
+ },
+ {
+  "id": "2026-11-29-ba-record-reel-v2",
+  "publish_at": "2026-11-29T19:00:00Z",
+  "type": "reel",
+  "media": [
+   "posts/2026-11-29-ba-record-reel/reel.mp4"
+  ],
+  "cover": "posts/2026-11-29-ba-record-reel/cover.jpg",
+  "caption": "New York to London in 4 hours 56 minutes. Without Concorde. ✈️💨\n\nOn 9 February 2020, British Airways flight BA112, a Boeing 747-400, rode the jet stream of Storm Ciara across the Atlantic. Ground speed peaked at 825 mph (1,327 km/h) and the jumbo landed almost two hours early. Guinness World Records lists it as the fastest subsonic transatlantic commercial flight.\n\nWould you have wanted to be on board? 👇\n\n🎨 Illustration: AI-generated\nSources: Guinness World Records, NPR, CNN\n\n#boeing747 #britishairways #jetstream #recordbreakers #avgeek"
+ },
+ {
+  "id": "2026-11-30-cabin-lights-reel-v2",
+  "publish_at": "2026-11-30T23:30:00Z",
+  "type": "reel",
+  "media": [
+   "posts/2026-11-30-cabin-lights-reel/reel.mp4"
+  ],
+  "cover": "posts/2026-11-30-cabin-lights-reel/cover.jpg",
+  "caption": "Ever noticed the cabin lights go dim before landing? It's not nap time. 💡\n\nIt's about safety: if there's an emergency, your eyes are already used to the dark. Exit signs and the floor path lighting stand out more, and with the window shades up, you and the crew can see what's happening outside.\n\nDo you keep your shade up for landing? 👇\n\n🎨 Illustration: AI-generated\nSources: Time / Travel + Leisure, Fortune, AFAR\n\n#aviationsafety #cabincrew #flyingtips #everwondered #avgeek"
+ },
+ {
+  "id": "2026-12-01-great-circle-reel-v2",
+  "publish_at": "2026-12-01T23:30:00Z",
+  "type": "reel",
+  "media": [
+   "posts/2026-12-01-great-circle-reel/reel.mp4"
+  ],
+  "cover": "posts/2026-12-01-great-circle-reel/cover.jpg",
+  "caption": "Why do flight paths look curved on a map? 🌍\n\nBecause the Earth is a sphere. The shortest route between two points is an arc called a great circle, and flat maps stretch the world, especially near the poles. That's why flights between North America and Europe often head far north, towards Greenland.\n\nWhich route surprised you the most on a flight map? 👇\n\n🎨 Illustration: AI-generated\nSources: Flightradar24, Smithsonian National Air and Space Museum\n\n#greatcircle #flightpath #navigation #everwondered #avgeek",
+  "paused": true,
+  "note": "replaced by 2026-12-02-flight-routes-v2-reel (Arian 1.12: use new versions on IG)"
+ },
+ {
+  "id": "2026-12-02-flight-routes-v2-reel",
+  "publish_at": "2026-12-01T23:30:00Z",
+  "type": "reel",
+  "media": [
+   "posts/2026-12-02-flight-routes-v2-reel/reel.mp4"
+  ],
+  "cover": "posts/2026-12-02-flight-routes-v2-reel/cover.jpg",
+  "caption": "Why do planes always fly in a curve on the map? ✈️🌍\n\nTake New York to Tokyo: the route goes all the way up over Alaska. On a globe, that curve is the shortest route, a great circle about 1,200 miles shorter than the straight line on a flat map. Flat maps stretch everything near the poles, so the shortest route looks bent. And on some days, pilots fly hundreds of miles off even that route to catch the jet stream.\n\nEver flown over Alaska? Tell us below 👇\n\nFootage: Pexels (Altaf Shah, Christiana Dj, Erik Mclean, Hoàng Thanh Hòa, Joolsmagools, K, KoolShooters, Melanye CM, Mihaela Claudia Puscas, Muhammad Junaid, Vincuk Konan, Yunus KARA, Alireza Akhlaghi). Maps & globe: own animation, Earth texture NASA (public domain). Music: self-made.\nSources: Flightradar24, NOAA, NATS\n\n#aviation #avgeek #greatcircle #aviationfacts #pilotlife",
+  "note": "flight routes reel, new IG opening ('why do planes always fly in a curve'), spoken outro; approved by Arian 1.12 21:18"
+ },
+ {
+  "id": "story-2026-11-27-teaser-ge9x",
+  "publish_at": "2026-11-27T12:30:00Z",
+  "type": "story",
+  "media": [
+   "posts/stories/2026-11-27-teaser-ge9x.jpg"
+  ],
+  "note": "approved by Arian 26.11"
+ },
+ {
+  "id": "story-2026-11-28-remember-erebus",
+  "publish_at": "2026-11-28T08:30:00Z",
+  "type": "story",
+  "media": [
+   "posts/stories/2026-11-28-remember-erebus.jpg"
+  ],
+  "note": "approved by Arian 27.11 (memorial, no CTA)"
+ },
+ {
+  "id": "story-2026-11-28-teaser-blackbox",
+  "publish_at": "2026-11-28T19:30:00Z",
+  "type": "story",
+  "media": [
+   "posts/stories/2026-11-28-teaser-blackbox.jpg"
+  ],
+  "note": "approved by Arian 26.11",
+  "after": "2026-11-28-blackbox-reel-v2"
+ },
+ {
+  "id": "story-2026-11-29-thisday-byrd",
+  "publish_at": "2026-11-29T08:30:00Z",
+  "type": "story",
+  "media": [
+   "posts/stories/2026-11-29-thisday-byrd.jpg"
+  ],
+  "note": "approved by Arian 26.11"
+ },
+ {
+  "id": "story-2026-11-29-teaser-ba",
+  "publish_at": "2026-11-29T19:30:00Z",
+  "type": "story",
+  "media": [
+   "posts/stories/2026-11-29-teaser-ba.jpg"
+  ],
+  "note": "approved by Arian 26.11",
+  "after": "2026-11-29-ba-record-reel-v2"
+ },
+ {
+  "id": "story-2026-11-30-teaser-cabin",
+  "publish_at": "2026-12-01T00:00:00Z",
+  "type": "story",
+  "media": [
+   "posts/stories/2026-11-30-teaser-cabin.jpg"
+  ],
+  "note": "approved by Arian 26.11",
+  "after": "2026-11-30-cabin-lights-reel-v2"
+ },
+ {
+  "id": "story-2026-12-01-thisday-charles",
+  "publish_at": "2026-12-01T14:00:00Z",
+  "type": "story",
+  "media": [
+   "posts/stories/2026-12-01-thisday-charles.jpg"
+  ],
+  "note": "approved by Arian 26.11"
+ },
+ {
+  "id": "story-2026-12-01-teaser-greatcircle",
+  "publish_at": "2026-12-02T00:00:00Z",
+  "type": "story",
+  "media": [
+   "posts/stories/2026-12-01-teaser-greatcircle.jpg"
+  ],
+  "note": "approved by Arian 26.11; paused 1.12: shows old reel cover",
+  "after": "2026-12-01-great-circle-reel-v2",
+  "paused": true
+ },
+ {
+  "id": "2026-11-26-norse-news-reel",
+  "publish_at": "2026-11-26T17:00:00Z",
+  "type": "reel",
+  "media": [
+   "posts/2026-11-26-norse-news-reel/reel.mp4"
+  ],
+  "cover": "posts/2026-11-26-norse-news-reel/cover.jpg",
+  "caption": "Norse Atlantic has grounded every flight. ✈️⏸️\n\nOn Thursday (Nov 26), the Norwegian long-haul airline suspended all flights and said it will file for bankruptcy unless it secures short-term financing urgently. A day earlier it called its finances \"critical\", and its shares fell 85%.\n\nFounded in 2021 to bring back budget flights across the Atlantic, Norse operates 12 Boeing 787 Dreamliners. Talks with investors about a possible takeover are ongoing, but the company says there is no guarantee of a solution.\n\nBooked with Norse? Please follow the airline's official updates. Our thoughts are with the passengers and staff affected.\n\nDo you think low-cost long-haul can ever work? Tell us below. 👇\n\nPhotos (Wikimedia Commons): Bahnfrend, Mike Peel, MarcelX42, Bene Riobó (all CC BY-SA 4.0), Ridiculopathy (CC0).\n\n#NorseAtlantic #AviationNews #Boeing787 #Airlines #AvGeek"
+ },
+ {
+  "id": "story-2026-12-02-profile-a380",
+  "publish_at": "2026-12-02T14:00:00Z",
+  "type": "story",
+  "media": [
+   "posts/stories/2026-12-02-profile-a380.jpg"
+  ],
+  "paused": true,
+  "note": "waiting for Arian's approval"
+ },
+ {
+  "id": "story-2026-12-07-thisday-icao",
+  "publish_at": "2026-12-07T14:00:00Z",
+  "type": "story",
+  "media": [
+   "posts/stories/2026-12-07-thisday-icao.jpg"
+  ],
+  "paused": true,
+  "note": "waiting for Arian's approval"
+ },
+ {
+  "id": "2026-11-27-norse-update-reel",
+  "publish_at": "2026-11-28T12:00:00Z",
+  "type": "reel",
+  "media": [
+   "posts/2026-11-27-norse-update-reel/reel.mp4"
+  ],
+  "cover": "posts/2026-11-27-norse-update-reel/cover.jpg",
+  "caption": "Update: Norse Atlantic's Norwegian airline has filed for bankruptcy. ✈️\n\nOn Friday (Nov 27), the board of Norse Atlantic Airways AS filed at the Agder District Court in Norway, one day after the airline grounded every flight. All Norse flights are cancelled and ticket sales have stopped. Its UK sister airline has also cancelled all flights, while the parent company looks for a solution for the rest of the business.\n\nAffected? Please don't go to the airport. Contact your travel agent, travel insurer or card provider about refunds and alternatives.\n\nOur thoughts are with everyone affected, including the airline's employees.\n\nPhotos (Wikimedia Commons): Bahnfrend, Mike Peel, MarcelX42, Ridiculopathy (CC0), Bene Riobó (long version) — CC BY-SA 4.0 unless noted.\n\n#NorseAtlantic #AviationNews #Airlines #Boeing787 #AvGeek"
+ },
+ {
+  "id": "story-2026-11-28-news-norse",
+  "publish_at": "2026-11-28T18:30:00Z",
+  "type": "story",
+  "media": [
+   "posts/stories/2026-11-28-news-norse.jpg"
+  ],
+  "note": "approved by Arian 28.11"
+ },
+ {
+  "id": "2026-11-28-md11-news-reel",
+  "publish_at": "2026-11-28T17:45:00Z",
+  "type": "reel",
+  "media": [
+   "posts/2026-11-28-md11-news-reel/reel.mp4"
+  ],
+  "cover": "posts/2026-11-28-md11-news-reel/cover.jpg",
+  "caption": "It landed. Then the runway ran out. ✈️\n\nOn Wednesday night (25 Nov), FedEx Flight 910, an MD-11 freighter from Memphis, overran runway 26R at Miami International in rain, with a tailwind reported. It stopped in the grass. Both pilots were unhurt. The NTSB and FAA are investigating.\n\nIt's the second cargo-jet overrun at Miami in under three months, after an Amazon 767 in September.\n\nWhat do you think investigators will focus on? 👇\n\nPhotos: Aeroprints.com (CC BY-SA 3.0), Ken Fielding (CC BY-SA 3.0), BWard 1997 (CC BY-SA 4.0), BriYYZ (CC BY-SA 2.0), symbolic images of FedEx MD-11Fs, not the incident aircraft\nSources: AvWeb, CBS Miami, FreightWaves, Flying, NBC Miami\n\n#fedex #md11 #miami #aviationnews #avgeek",
+  "note": "approved by Arian 28.11 18:43 Berlin: post immediately (news)"
+ },
+ {
+  "id": "2026-11-30-coleman",
+  "publish_at": "2026-11-30T17:00:00Z",
+  "type": "carousel",
+  "media": [
+   "posts/2026-11-30-coleman/01.jpg",
+   "posts/2026-11-30-coleman/02.jpg",
+   "posts/2026-11-30-coleman/03.jpg",
+   "posts/2026-11-30-coleman/04.jpg",
+   "posts/2026-11-30-coleman/05.jpg",
+   "posts/2026-11-30-coleman/06.jpg"
+  ],
+  "caption": "No American flight school would accept her. So Bessie Coleman learned French, crossed the Atlantic and earned her pilot's licence in France. 👩‍✈️\n\nOn 15 June 1921 the Fédération Aéronautique Internationale issued her licence, making her the first African American woman to hold one. Back in the US she became a celebrated air-show pilot and dreamed of opening a flight school for Black aviators.\n\nWho is your aviation hero?\n\n📷 Public domain, via Wikimedia Commons\n\n#bessiecoleman #womeninaviation #aviationhistory #blackhistory #facesofflight"
+ },
+ {
+  "id": "2026-12-01-gimli",
+  "publish_at": "2026-12-01T17:00:00Z",
+  "type": "carousel",
+  "media": [
+   "posts/2026-12-01-gimli/01.jpg",
+   "posts/2026-12-01-gimli/02.jpg",
+   "posts/2026-12-01-gimli/03.jpg",
+   "posts/2026-12-01-gimli/04.jpg",
+   "posts/2026-12-01-gimli/05.jpg",
+   "posts/2026-12-01-gimli/06.jpg"
+  ],
+  "caption": "23 July 1983: Air Canada Flight 143, a brand-new Boeing 767, ran out of fuel at 41,000 feet. ⛽\n\nDuring Canada's switch to the metric system, the fuel load had been calculated in pounds instead of kilograms. Captain Bob Pearson, an experienced glider pilot, and First Officer Maurice Quintal glided the airliner to a former air force base at Gimli, Manitoba. All 69 people on board survived.\n\nHave you heard of the Gimli Glider before?\n\n📷 Andrew Thomas / Wikimedia Commons, CC BY-SA 2.0\n\n#gimliglider #aircanada #boeing767 #aviationhistory #avgeek"
+ },
+ {
+  "id": "2026-12-02-gibraltar",
+  "publish_at": "2026-12-02T17:00:00Z",
+  "type": "carousel",
+  "media": [
+   "posts/2026-12-02-gibraltar/01.jpg",
+   "posts/2026-12-02-gibraltar/02.jpg",
+   "posts/2026-12-02-gibraltar/03.jpg",
+   "posts/2026-12-02-gibraltar/04.jpg",
+   "posts/2026-12-02-gibraltar/05.jpg",
+   "posts/2026-12-02-gibraltar/06.jpg"
+  ],
+  "caption": "For decades, cars in Gibraltar had to stop for planes. 🛬🚗\n\nGibraltar's main road, Winston Churchill Avenue, crossed the runway at ground level, and barriers closed it for every take-off and landing. There's simply no room to spare: the runway stretches right across the narrow strip of land between the Rock and Spain. Since 31 March 2023, cars use a new tunnel road, the Kingsway. But pedestrians, cyclists and scooter riders can still cross the runway when no plane is coming.\n\nWould you walk across a runway? 👇\n\n📸 Photo: Andrew Griffith (CC BY 2.0) via Wikimedia Commons\nSources: HM Government of Gibraltar, HM Government of Gibraltar, MercoPress, Euro Weekly News\n\n#gibraltar #airport #airportstories #travel #avgeek"
+ },
+ {
+  "id": "2026-12-03-klm",
+  "publish_at": "2026-12-03T17:00:00Z",
+  "type": "image",
+  "media": [
+   "posts/2026-12-03-klm/01.jpg"
+  ],
+  "caption": "The oldest airline still flying under its original name? KLM, founded on 7 October 1919. 🇳🇱\n\nIts first flight, on 17 May 1920, carried two passengers from London to Amsterdam. More than a century later, the name has never changed.\n\nWhich airline would you love to see us feature next?\n\n📷 SDASM Archives, public domain, via Wikimedia Commons\n\n#klm #airlinehistory #oldestairline #aviationhistory #avgeek"
+ },
+ {
+  "id": "2026-12-04-panam",
+  "publish_at": "2026-12-04T17:00:00Z",
+  "type": "carousel",
+  "media": [
+   "posts/2026-12-04-panam/01.jpg",
+   "posts/2026-12-04-panam/02.jpg",
+   "posts/2026-12-04-panam/03.jpg",
+   "posts/2026-12-04-panam/04.jpg",
+   "posts/2026-12-04-panam/05.jpg"
+  ],
+  "caption": "4 December 1991: Pan Am, the airline of the Jet Age, stopped flying. 🌍\n\nIts final flight, Clipper Goodwill, a Boeing 727, flew from Bridgetown, Barbados to Miami. Pan Am had put the Boeing 747 into service in 1970 and opened up many of the world's long-haul routes.\n\nDid you, or someone in your family, ever fly Pan Am?\n\n📷 Kambui / Wikimedia Commons, CC BY 2.0\n\n#panam #panamerican #airlinehistory #thisdayinaviation #aviationhistory"
+ },
+ {
+  "id": "2026-12-05-flight19",
+  "publish_at": "2026-12-05T17:00:00Z",
+  "type": "carousel",
+  "media": [
+   "posts/2026-12-05-flight19/01.jpg",
+   "posts/2026-12-05-flight19/02.jpg",
+   "posts/2026-12-05-flight19/03.jpg",
+   "posts/2026-12-05-flight19/04.jpg",
+   "posts/2026-12-05-flight19/05.jpg",
+   "posts/2026-12-05-flight19/06.jpg"
+  ],
+  "caption": "81 years ago today, five US Navy TBM Avenger torpedo bombers took off from Fort Lauderdale on a training flight and never returned.\n\nFlight 19 carried 14 airmen. A PBM Mariner flying boat sent to search for them was also lost, with 13 men on board. Investigators believed the flight became disoriented and ran out of fuel over the Atlantic; the Navy's final report listed the cause as unknown. The legend of the 'Bermuda Triangle' grew from this day.\n\nWe remember the 27 men lost on 5 December 1945.\n\n📷 U.S. Navy, public domain\n\n#flight19 #usnavy #navalaviation #remembrance #aviationhistory"
+ },
+ {
+  "id": "2026-12-03-door-ig-new",
+  "publish_at": "2026-12-03T23:30:00Z",
+  "type": "reel",
+  "media": [
+   "posts/2026-12-03-door-ig-new/reel.mp4"
+  ],
+  "cover": "posts/2026-12-03-door-ig-new/cover.jpg",
+  "caption": "Could a passenger open an airplane door mid-flight? 🚪✈️\n\nAt cruise, the cabin holds about 8 psi more pressure than the thin air outside. And airliner doors are plugs: bigger than the hole they fill, so they have to move inward before they can open. Against that pressure, a typical door is pressed into its frame with roughly 24,000 lb (about 11 tonnes). Nobody can pull that.\n\nWould you sit in the exit row? 👇\n\nSources: Live Science, AirlineRatings, 14 CFR 25.841, Airways Magazine.\nPhotos: Christopher Doyle (CC BY-SA 2.0, A320 door 2L); Unsplash: Alexander Lunyov, Artiom Vallat, jerry chen, Alexander Schimmeck, Se. Tsuchiya, Ivy Lu, Annie Spratt.\n\n#aviation #avgeek #airplane #flying #aviationfacts",
+  "note": "approved by Arian 29.11 17:59 Berlin (decision card): new no-question-in-hook format, IG keeps spoken outro"
+ },
+ {
+  "id": "2026-12-04-windows-ig-new",
+  "publish_at": "2026-12-04T23:30:00Z",
+  "type": "reel",
+  "media": [
+   "posts/2026-12-04-windows-ig-new/reel.mp4"
+  ],
+  "cover": "posts/2026-12-04-windows-ig-new/cover.jpg",
+  "caption": "Why are airplane windows never square? 🪟✈️\n\nIn 1954 two de Havilland Comets, the world's first jet airliners, broke apart in flight: off Elba in January and off Naples in April. 56 people lost their lives. Engineers sank a whole Comet in a water tank at Farnborough and pressurised it again and again until the metal tore open at the corner of an opening. Sharp corners concentrate stress; rounded windows spread it out.\n\nHad you ever noticed the round corners? 👇\n\nSources: FAA Lessons Learned (Comet G-ALYP / G-ALYY), Smithsonian Magazine.\nImages: Ethan Sykes (CC0); HawkeyeUK (CC BY-SA 2.0); Completeaerogeek (CC BY-SA 4.0); FAA (public domain); Alan Wilson (CC BY-SA 2.0); HMSO accident report (CC BY-SA 4.0); Krelnik (CC BY-SA 3.0); Angelo DeSantis (CC BY 2.0).\n\n#aviationhistory #avgeek #dehavillandcomet #aviation #aviationfacts",
+  "note": "approved by Arian 29.11 17:59 Berlin (decision card): new no-question-in-hook format, IG keeps spoken outro"
+ },
+ {
+  "id": "2026-12-02-boarding-ig",
+  "publish_at": "2026-12-02T23:30:00Z",
+  "type": "reel",
+  "media": [
+   "posts/2026-12-02-boarding-ig/reel.mp4"
+  ],
+  "cover": "posts/2026-12-02-boarding-ig/cover.jpg",
+  "caption": "Why do we ALWAYS board planes on the left? ✈️\n\nIt's not a law, and the doors on the right open too. The ground crew works the right side, and the captain sits on the left. But the real reason is older than airplanes: early airlines borrowed captain, crew, cabin and galley from ships. Ships steered with an oar on the right, the \"steering board\", so they tied up on the left. The port side. 🚢\n\nWindow or aisle? Tell us below 👇\n\nFollow @aviationfacts_daily for a new aviation story every day.\n\nFootage: Pexels (free license). Photos: U.S. Army Signal Corps, U.S. Naval History and Heritage Command (public domain); Australian National Maritime Museum; Wolfmann (CC BY-SA 4.0).\n\n#aviation #avgeek #boarding #aviationfacts #travel",
+  "note": "approved by Arian 30.11 22:28"
+ },
+ {
+  "id": "2026-12-11-window-3d-ig",
+  "publish_at": "2026-12-10T23:30:00Z",
+  "type": "reel",
+  "media": [
+   "posts/2026-12-11-window-3d-ig/reel.mp4"
+  ],
+  "cover": "posts/2026-12-11-window-3d-ig/cover.jpg",
+  "caption": "Your plane window cracks at 35,000 ft. Now what? 🪟✈️\n\nAt cruise, the cabin is pressurised. If a window fails completely, air rushes out, oxygen masks drop, and in a rapid decompression you have only about 15–30 seconds of useful consciousness, so the pilots descend to 10,000 ft. It happened on Southwest 1380 in 2018, when engine debris broke a window. But a cabin window has more than one pane: the outer and the middle pane can each hold the pressure on their own. The tiny hole in the middle pane lets the outer pane carry the load, so the middle one stays unloaded as a backup. It also stops the window from fogging up.\n\nWindow or aisle seat now? 👇\n\nSources: NTSB (Southwest 1380), FAA (time of useful consciousness), Fortune, GlobalAir, AFAR. Photos: socal.spotter (CC BY-SA 2.0); NTSB (public domain). 3D animation: Aviation Facts Daily.\n\n#aviation #avgeek #aviationfacts #planewindow #aviationsafety",
+  "note": "3D window v10 (YT RMaKTFYnEDw 8.12) + spoken IG outro; approved by Arian 1.12 21:35"
+ },
+ {
+  "id": "2026-12-05-concorde-speed-ig",
+  "publish_at": "2026-12-05T23:30:00Z",
+  "type": "reel",
+  "media": [
+   "posts/2026-12-05-concorde-speed-ig/reel.mp4"
+  ],
+  "cover": "posts/2026-12-05-concorde-speed-ig/cover.jpg",
+  "caption": "At Mach 2, Concorde's engines made just 8% of its thrust. So what pushed it? ✈️\n\nNot the altitude, not the wing, and not the afterburners: those were switched off above Mach 1.7. The secret was the air intake. Moving ramps turned the incoming air into shock waves and slowed it from Mach 2 to about Mach 0.5 within a few meters. That squeezed air pushed forward on the intake and made about 63% of the thrust at cruise.\n\nWould you have flown it? Tell us below 👇\n\nFollow @aviationfacts_daily for a new aviation story every day.\n\nFootage: Kauko Helavuo (CC BY 3.0, Wikimedia Commons); U.S. Air National Guard (public domain); Pexels (free license). Photos: Eduard Marmet (CC BY-SA 3.0), M McBey (CC BY 2.0), simon butler (CC BY 2.0), Kurkoe (CC BY-SA 3.0), Ad Meskens (CC BY-SA 3.0). Intake animation: own illustration.\n\n#concorde #aviation #avgeek #aviationfacts #supersonic",
+  "note": "approved by Arian 02.12 01:27"
+ }
 ]
