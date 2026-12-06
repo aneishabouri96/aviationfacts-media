@@ -268,12 +268,13 @@
   },
   {
     "id": "2026-12-03-klm",
-    "publish_at": "2026-12-07T17:00:00Z",
+    "publish_at": "2026-12-10T17:00:00Z",
     "type": "image",
     "media": [
       "posts/2026-12-03-klm/01.jpg"
     ],
-    "caption": "The oldest airline still flying under its original name? KLM, founded on 7 October 1919. 🇳🇱\n\nIts first flight, on 17 May 1920, carried two passengers from London to Amsterdam. More than a century later, the name has never changed.\n\nWhich airline would you love to see us feature next?\n\n📷 SDASM Archives, public domain, via Wikimedia Commons\n\n#klm #airlinehistory #oldestairline #aviationhistory #avgeek"
+    "caption": "The oldest airline still flying under its original name? KLM, founded on 7 October 1919. 🇳🇱\n\nIts first flight, on 17 May 1920, carried two passengers from London to Amsterdam. More than a century later, the name has never changed.\n\nWhich airline would you love to see us feature next?\n\n📷 SDASM Archives, public domain, via Wikimedia Commons\n\n#klm #airlinehistory #oldestairline #aviationhistory #avgeek",
+    "note": "; moved to Thu 10.12. 18:00 so ICAO day gets 7.12. (6.12.)"
   },
   {
     "id": "2026-12-04-panam",
@@ -357,5 +358,35 @@
     "caption": "At Mach 2, Concorde's engines made just 8% of its thrust. So what pushed it? ✈️\n\nNot the altitude, not the wing, and not the afterburners: those were switched off above Mach 1.7. The secret was the air intake. Moving ramps turned the incoming air into shock waves and slowed it from Mach 2 to about Mach 0.5 within a few meters. That squeezed air pushed forward on the intake and made about 63% of the thrust at cruise.\n\nWould you have flown it? Tell us below 👇\n\nFollow @aviationfacts_daily for a new aviation story every day.\n\nFootage: Kauko Helavuo (CC BY 3.0, Wikimedia Commons); U.S. Air National Guard (public domain); Pexels (free license). Photos: Eduard Marmet (CC BY-SA 3.0), M McBey (CC BY 2.0), simon butler (CC BY 2.0), Kurkoe (CC BY-SA 3.0), Ad Meskens (CC BY-SA 3.0). Intake animation: own illustration.\n\n#concorde #aviation #avgeek #aviationfacts #supersonic",
     "note": "approved by Arian 02.12 01:27; moved to Mon 7.12. 00:30 Berlin (6.12. slot missed, PR #16 not merged); PAUSED 6.12. 23:45: old version with misleading 8% claim, v3 (thread Build Concorde speed reel) replaces it",
     "paused": true
+  },
+  {
+    "id": "2026-12-07-icao-day",
+    "publish_at": "2026-12-07T17:00:00Z",
+    "type": "carousel",
+    "media": [
+      "posts/2026-12-07-icao-day/01.jpg",
+      "posts/2026-12-07-icao-day/02.jpg",
+      "posts/2026-12-07-icao-day/03.jpg",
+      "posts/2026-12-07-icao-day/04.jpg",
+      "posts/2026-12-07-icao-day/05.jpg",
+      "posts/2026-12-07-icao-day/06.jpg"
+    ],
+    "caption": "82 years ago today, the sky got its rulebook. ✈️📜\n\nOn 7 December 1944, while World War II was still raging, delegates from 54 nations met in Chicago and signed the Convention on International Civil Aviation. It created ICAO, which came into being on 4 April 1947. Today its 19 annexes hold more than 12,000 standards, from pilot licences to accident investigation, and 193 countries are members. That's why pilots, airports and air traffic control around the world work to the same basic standards.\n\nWhere did your last international flight take you? 👇\n\n📸 Photo: Charles from Port Chester, NY (CC BY 2.0) via Wikimedia Commons\nSources: ICAO, United Nations, FAA, Swiss FOCA\n\n#thisdayinaviation #icao #aviationhistory #aviation #avgeek",
+    "note": "approved by Arian 6.12. 23:58"
+  },
+  {
+    "id": "2026-12-11-snow-helsinki",
+    "publish_at": "2026-12-11T17:00:00Z",
+    "type": "carousel",
+    "media": [
+      "posts/2026-12-11-snow-helsinki/01.jpg",
+      "posts/2026-12-11-snow-helsinki/02.jpg",
+      "posts/2026-12-11-snow-helsinki/03.jpg",
+      "posts/2026-12-11-snow-helsinki/04.jpg",
+      "posts/2026-12-11-snow-helsinki/05.jpg",
+      "posts/2026-12-11-snow-helsinki/06.jpg"
+    ],
+    "caption": "A runway cleared of snow in 11 minutes. ❄️🚜\n\nThat's the average at Helsinki Airport. Its winter crews use around 200 machines: sweeper-blowers, snow blowers, wheel loaders and anti-skid sprayers. The trick is formation driving: huge sweeper-blowers move side by side in a staggered line, so one pass clears a wide strip. The result: Helsinki rarely closes for snow. The last time, in 2003, lasted about 30 minutes.\n\nHow does your home airport handle snow? 👇\n\n📸 Photo: John Murphy (CC BY-SA 2.0) via Wikimedia Commons\nSources: Finavia, Euronews, Monocle, NPR\n\n#snow #airport #winterops #everwondered #avgeek",
+    "note": "approved by Arian 6.12. 23:58"
   }
 ]
