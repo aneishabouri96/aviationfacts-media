@@ -355,6 +355,7 @@
     ],
     "cover": "posts/2026-12-05-concorde-speed-ig/cover.jpg",
     "caption": "At Mach 2, Concorde's engines made just 8% of its thrust. So what pushed it? ✈️\n\nNot the altitude, not the wing, and not the afterburners: those were switched off above Mach 1.7. The secret was the air intake. Moving ramps turned the incoming air into shock waves and slowed it from Mach 2 to about Mach 0.5 within a few meters. That squeezed air pushed forward on the intake and made about 63% of the thrust at cruise.\n\nWould you have flown it? Tell us below 👇\n\nFollow @aviationfacts_daily for a new aviation story every day.\n\nFootage: Kauko Helavuo (CC BY 3.0, Wikimedia Commons); U.S. Air National Guard (public domain); Pexels (free license). Photos: Eduard Marmet (CC BY-SA 3.0), M McBey (CC BY 2.0), simon butler (CC BY 2.0), Kurkoe (CC BY-SA 3.0), Ad Meskens (CC BY-SA 3.0). Intake animation: own illustration.\n\n#concorde #aviation #avgeek #aviationfacts #supersonic",
-    "note": "approved by Arian 02.12 01:27; moved to Mon 7.12. 00:30 Berlin (6.12. slot missed, PR #16 not merged)"
+    "note": "approved by Arian 02.12 01:27; moved to Mon 7.12. 00:30 Berlin (6.12. slot missed, PR #16 not merged); PAUSED 6.12. 23:45: old version with misleading 8% claim, v3 (thread Build Concorde speed reel) replaces it",
+    "paused": true
   }
 ]
