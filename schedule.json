@@ -268,8 +268,7 @@
   },
   {
     "id": "2026-12-03-klm",
-    "paused": true,
-    "publish_at": "2026-12-03T17:00:00Z",
+    "publish_at": "2026-12-07T17:00:00Z",
     "type": "image",
     "media": [
       "posts/2026-12-03-klm/01.jpg"
@@ -278,8 +277,7 @@
   },
   {
     "id": "2026-12-04-panam",
-    "paused": true,
-    "publish_at": "2026-12-04T17:00:00Z",
+    "publish_at": "2026-12-08T17:00:00Z",
     "type": "carousel",
     "media": [
       "posts/2026-12-04-panam/01.jpg",
@@ -292,8 +290,7 @@
   },
   {
     "id": "2026-12-05-flight19",
-    "paused": true,
-    "publish_at": "2026-12-05T17:00:00Z",
+    "publish_at": "2026-12-09T17:00:00Z",
     "type": "carousel",
     "media": [
       "posts/2026-12-05-flight19/01.jpg",
@@ -303,12 +300,11 @@
       "posts/2026-12-05-flight19/05.jpg",
       "posts/2026-12-05-flight19/06.jpg"
     ],
-    "caption": "81 years ago today, five US Navy TBM Avenger torpedo bombers took off from Fort Lauderdale on a training flight and never returned.\n\nFlight 19 carried 14 airmen. A PBM Mariner flying boat sent to search for them was also lost, with 13 men on board. Investigators believed the flight became disoriented and ran out of fuel over the Atlantic; the Navy's final report listed the cause as unknown. The legend of the 'Bermuda Triangle' grew from this day.\n\nWe remember the 27 men lost on 5 December 1945.\n\n📷 U.S. Navy, public domain\n\n#flight19 #usnavy #navalaviation #remembrance #aviationhistory"
+    "caption": "On 5 December 1945, five US Navy TBM Avenger torpedo bombers took off from Fort Lauderdale on a training flight and never returned.\n\nFlight 19 carried 14 airmen. A PBM Mariner flying boat sent to search for them was also lost, with 13 men on board. Investigators believed the flight became disoriented and ran out of fuel over the Atlantic; the Navy's final report listed the cause as unknown. The legend of the 'Bermuda Triangle' grew from this day.\n\nWe remember the 27 men lost on 5 December 1945.\n\n📷 U.S. Navy, public domain\n\n#flight19 #usnavy #navalaviation #remembrance #aviationhistory"
   },
   {
     "id": "2026-12-03-door-ig-new",
-    "paused": true,
-    "publish_at": "2026-12-03T23:30:00Z",
+    "publish_at": "2026-12-07T23:30:00Z",
     "type": "reel",
     "media": [
       "posts/2026-12-03-door-ig-new/reel.mp4"
@@ -319,8 +315,7 @@
   },
   {
     "id": "2026-12-04-windows-ig-new",
-    "paused": true,
-    "publish_at": "2026-12-04T23:30:00Z",
+    "publish_at": "2026-12-08T23:30:00Z",
     "type": "reel",
     "media": [
       "posts/2026-12-04-windows-ig-new/reel.mp4"
