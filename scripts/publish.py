@@ -53,7 +53,14 @@ def call(method, path, **params):
 
 
 def resolve_ig_user():
-    """Find the Instagram business account linked to the Facebook page(s) the token can see."""
+    """Find the Instagram business account: via a Page token directly, or via the pages a user token can see."""
+    # A never-expiring Page token sees the page itself as "me" (no me/accounts edge).
+    try:
+        ig = call("GET", "me", fields="instagram_business_account{id,username}").get("instagram_business_account")
+        if ig and ig.get("username") == "aviationfacts_daily":
+            return ig["id"], 1
+    except RuntimeError:
+        pass
     pages = call("GET", "me/accounts", fields="instagram_business_account{id,username}").get("data", [])
     for pg in pages:
         ig = pg.get("instagram_business_account")
