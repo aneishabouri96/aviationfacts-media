@@ -268,6 +268,7 @@
   },
   {
     "id": "2026-12-03-klm",
+    "paused": true,
     "publish_at": "2026-12-03T17:00:00Z",
     "type": "image",
     "media": [
@@ -277,6 +278,7 @@
   },
   {
     "id": "2026-12-04-panam",
+    "paused": true,
     "publish_at": "2026-12-04T17:00:00Z",
     "type": "carousel",
     "media": [
@@ -290,6 +292,7 @@
   },
   {
     "id": "2026-12-05-flight19",
+    "paused": true,
     "publish_at": "2026-12-05T17:00:00Z",
     "type": "carousel",
     "media": [
@@ -304,6 +307,7 @@
   },
   {
     "id": "2026-12-03-door-ig-new",
+    "paused": true,
     "publish_at": "2026-12-03T23:30:00Z",
     "type": "reel",
     "media": [
@@ -315,6 +319,7 @@
   },
   {
     "id": "2026-12-04-windows-ig-new",
+    "paused": true,
     "publish_at": "2026-12-04T23:30:00Z",
     "type": "reel",
     "media": [
