@@ -8,7 +8,7 @@ npx playwright install chromium >/dev/null 2>&1 || true
 for d in s1 s2 ext; do [ -e $d/node_modules ] || ln -s ../node_modules $d/node_modules; done
 mkdir -p out
 FPS=30
-(cd s1  && node shot.js video ../out/s1.mp4 $FPS 11.0)
+(cd s1  && node shot.js video ../out/s1.mp4 $FPS 14.5)
 (cd s2  && node shot.js video ../out/s2.mp4 $FPS 61.5)
 (cd ext && Q="?shot=crew"   node shot.js video ../out/x1.mp4 $FPS 9.4)
 (cd ext && Q="?shot=sideL"  node shot.js video ../out/x2.mp4 $FPS 4.8)

@@ -54,7 +54,7 @@ function ctex(w,h,draw,rx=1,ry=rx){const c=document.createElement('canvas');c.wi
 function grain(base,amp){return (g,w,h)=>{g.fillStyle=base;g.fillRect(0,0,w,h);const d=g.getImageData(0,0,w,h);for(let i=0;i<d.data.length;i+=4){const n=(rnd()-.5)*amp;d.data[i]+=n;d.data[i+1]+=n;d.data[i+2]+=n;}g.putImageData(d,0,0);}}
 
 // ---------------- timeline
-const T_RIP=0.55, T_END=11;
+const T_RIP=4.0, T_END=14.5;
 
 // ---------------- sky: early-afternoon tropical sun high, deep blue ocean + scattered cumulus far below
 const SUN=V(0.35,0.86,-0.36).normalize();

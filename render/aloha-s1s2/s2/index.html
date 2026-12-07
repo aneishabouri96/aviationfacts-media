@@ -43,7 +43,7 @@ svg text{font-family:Barlow}
  <svg id="deck" width="1920" height="1080" style="position:absolute;inset:0"></svg>
  <div class="card" id="Fcap" style="top:auto;bottom:250px;left:70px"><div class="k">CAPTAIN</div><div class="v" style="font-size:52px">SCHORNSTHEIMER</div></div>
  <div class="card" id="Ffo" style="top:auto;bottom:250px;left:auto;right:70px;border-left:none;border-right:8px solid #FFCC00;text-align:right"><div class="k">FIRST OFFICER · FLYING</div><div class="v" style="font-size:52px">TOMPKINS</div></div>
- <div class="card" id="Fjs" style="top:60px;left:50%;transform:translateX(-50%);text-align:center;border-left:none;border-top:8px solid #FFCC00"><div class="k">THE JUMPSEAT · BEHIND THE PILOTS</div><div class="v" style="font-size:46px">AN AIR TRAFFIC CONTROLLER, JUST RIDING ALONG</div></div>
+ <div class="card" id="Fjs" style="top:60px;left:50%;transform:translateX(-50%);text-align:center;border-left:none;border-top:8px solid #FFCC00"><div class="k">THE VIEW FROM</div><div class="v">THE JUMPSEAT · BEHIND THE PILOTS</div></div>
  <div class="credit">Boeing 737-200 flight deck (museum aircraft) · Photo: Bill Larkins / Wikimedia Commons (CC BY-SA 2.0)</div></div>
 
 <script>
@@ -85,7 +85,7 @@ const render={
   const c=$('Acard');c.style.opacity=sm(t/.5);c.style.transform=`translateX(${(1-sm(t/.6))*-40}px)`;},
  B(t,D){const im=$('Bimg');const s=1.12+t/D*.08;im.style.width='1920px';im.style.transform=`translate(-50%,-50%) scale(${s}) translateX(${lerp(30,-30,t/D)}px)`;
   const c=$('Bcard');c.style.opacity=sm((t-.6)/.4);},
- C(t,D){const im=$('Cimg');im.style.width='2000px';im.style.transform=`translate(-50%,-50%) scale(${1.0+t/D*.08}) translate(${lerp(-40,40,t/D)}px,${lerp(10,-10,t/D)}px)`;},
+ C(t,D){const im=$('Cimg');im.style.width='1920px';im.style.transform=`translate(-50%,-50%) scale(${1.05+sm(t/D)*.05}) translate(41px,-15px)`;},
  D(t,D){const im=$('Dimg');im.style.height='1300px';im.style.transform=`translate(-78%,-46%) scale(${1.0+t/D*.06})`;$('Dcard').style.opacity=sm((t-.5)/.4);},
  E(t,D){const view=[-156.9,20.75,215];const svg=$('map2');const P=drawMap(svg,view);
   const hnl=dot(svg,P,'HNL','HONOLULU',-22,-26,'end'),ito=dot(svg,P,'ITO','HILO',22,50),ogg=P(AP.OGG),lih=P([-159.339,21.976]);
