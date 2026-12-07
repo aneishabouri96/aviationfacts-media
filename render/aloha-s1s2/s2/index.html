@@ -1,0 +1,111 @@
+<!doctype html><html><head><meta charset="utf-8">
+<!-- Aloha 243 · S2 graphics/photo shots. renderAt(t) on the S2 timeline (0..~62 s). 3D exterior shots are separate renders (ext/), inserted in the edit. -->
+<style>
+@font-face{font-family:Barlow;src:url(fonts/BarlowCondensed-800.woff);font-weight:800}
+@font-face{font-family:Barlow;src:url(fonts/BarlowCondensed-500.woff);font-weight:500}
+@font-face{font-family:Mono;src:url(fonts/JetBrainsMono-700.woff);font-weight:700}
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#0b1622;font-family:Barlow;color:#fff}
+.shot{position:absolute;inset:0;opacity:0;overflow:hidden}
+.ph{position:absolute;left:50%;top:50%;transform-origin:50% 50%;will-change:transform}
+.credit{position:absolute;left:80px;bottom:36px;font-weight:500;font-size:22px;letter-spacing:2px;color:#d8d8d8;text-shadow:0 2px 8px rgba(0,0,0,.9)}
+.card{position:absolute;left:80px;top:70px;background:rgba(17,17,17,.82);padding:18px 28px 16px;border-left:8px solid #FFCC00}
+.card .k{font-weight:500;font-size:26px;letter-spacing:4px;color:#FFCC00}
+.card .v{font-weight:800;font-size:64px;line-height:1;text-transform:uppercase}
+.vig{position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 55%,rgba(0,0,0,.5) 100%)}
+.grain{position:absolute;inset:0;opacity:.07;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/></filter><rect width='200' height='200' filter='url(%23n)'/></svg>")}
+svg text{font-family:Barlow}
+</style></head><body>
+
+<!-- A: map Hilo -> Honolulu (L03) -->
+<div class="shot" id="A"><svg id="map" width="1920" height="1080"></svg>
+ <div class="card" id="Acard"><div class="k">APRIL 28, 1988</div><div class="v">ALOHA FLIGHT 243</div></div></div>
+
+<!-- B: archive photo of N73711 itself (1973) (L04) -->
+<div class="shot" id="B"><img class="ph" id="Bimg" src="img/01.jpg"><div class="vig"></div><div class="grain"></div>
+ <div class="card" id="Bcard" style="top:auto;bottom:110px"><div class="k">THIS AIRCRAFT · 1973</div><div class="v">N73711</div></div>
+ <div class="credit">Photo: Charles O'Rear / EPA Documerica (public domain)</div></div>
+
+<!-- C: sister ship in the 1980s livery (L04 second half) -->
+<div class="shot" id="C"><img class="ph" id="Cimg" src="img/02.jpg"><div class="vig"></div><div class="grain"></div>
+ <div class="credit">Aloha Airlines 737-200, 1985 · Photo: Clint Groves / Wikimedia Commons (GFDL 1.2)</div></div>
+
+<!-- D: Queen Liliuokalani (L06) -->
+<div class="shot" id="D" style="background:#120f0b"><img class="ph" id="Dimg" src="img/04.jpg"><div class="vig"></div>
+ <div class="card" id="Dcard" style="left:auto;right:80px;border-left:none;border-right:8px solid #FFCC00;text-align:right"><div class="k">THE AIRCRAFT'S NAME</div><div class="v">QUEEN<br>LILIʻUOKALANI</div></div>
+ <div class="credit">Liliʻuokalani, c. 1891 · James J. Williams (public domain)</div></div>
+
+<!-- E: map, three round trips today (L07) -->
+<div class="shot" id="E"><svg id="map2" width="1920" height="1080"></svg>
+ <div class="card"><div class="k">ALREADY TODAY</div><div class="v"><span id="Ecount">0</span> ROUND TRIPS</div></div></div>
+
+<!-- F: flight deck seat diagram (L08) -->
+<div class="shot" id="F"><img class="ph" id="Fimg" src="img/c1.jpg"><div class="vig"></div><div class="grain"></div>
+ <svg id="deck" width="1920" height="1080" style="position:absolute;inset:0"></svg>
+ <div class="card" id="Fcap" style="top:auto;bottom:250px;left:70px"><div class="k">CAPTAIN</div><div class="v" style="font-size:52px">SCHORNSTHEIMER</div></div>
+ <div class="card" id="Ffo" style="top:auto;bottom:250px;left:auto;right:70px;border-left:none;border-right:8px solid #FFCC00;text-align:right"><div class="k">FIRST OFFICER · FLYING</div><div class="v" style="font-size:52px">TOMPKINS</div></div>
+ <div class="card" id="Fjs" style="top:60px;left:50%;transform:translateX(-50%);text-align:center;border-left:none;border-top:8px solid #FFCC00"><div class="k">THE JUMPSEAT · BEHIND THE PILOTS</div><div class="v" style="font-size:46px">AN AIR TRAFFIC CONTROLLER, JUST RIDING ALONG</div></div>
+ <div class="credit">Boeing 737-200 flight deck (museum aircraft) · Photo: Bill Larkins / Wikimedia Commons (CC BY-SA 2.0)</div></div>
+
+<script>
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),sm=x=>{x=cl(x);return x*x*(3-2*x)},lerp=(a,b,t)=>a+(b-a)*t,$=id=>document.getElementById(id);
+const NS='http://www.w3.org/2000/svg';function el(tag,at,p){const e=document.createElementNS(NS,tag);for(const k in at)e.setAttribute(k,at[k]);(p||document.body).appendChild(e);return e;}
+// ---------- timeline (seconds within S2) — matches VO lines L03..L10
+const SH=[['A',0,10.4],['B',10.4,14.6],['C',14.6,18.2],['X1',18.2,27.6],['D',27.6,34.4],['E',34.4,40.6],['F',40.6,47.0],['X2',47.0,51.8],['X3',51.8,61.5]];
+// X* = 3D shots rendered elsewhere (exterior / cabin)
+// ---------- map projection (equirectangular, lat-corrected)
+let geo=null;const AP={ITO:[-155.0485,19.7214],HNL:[-157.9225,21.3187],OGG:[-156.4305,20.8986],LIH:[-159.339,21.976]};
+function proj(view){const [lon0,lat0,sc]=view;const k=Math.cos(lat0*Math.PI/180);return ([lon,lat])=>[960+(lon-lon0)*sc*k,540-(lat-lat0)*sc];}
+function drawMap(svg,view){svg.innerHTML='';const P=proj(view);
+ const defs=el('defs',{},svg);const g=el('radialGradient',{id:'sea'+svg.id,cx:'50%',cy:'45%',r:'75%'},defs);el('stop',{offset:'0',['stop-color']:'#123a5c'},g);el('stop',{offset:'1',['stop-color']:'#061524'},g);
+ el('rect',{width:1920,height:1080,fill:`url(#sea${svg.id})`},svg);
+ // faint lat/lon grid
+ for(let lon=-161;lon<=-153;lon+=1){const a=P([lon,17]),b=P([lon,23.5]);el('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:'rgba(255,255,255,.06)','stroke-width':2},svg);}
+ for(let lat=18;lat<=23;lat+=1){const a=P([-162,lat]),b=P([-152,lat]);el('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:'rgba(255,255,255,.06)','stroke-width':2},svg);}
+ for(const ring of geo){const d=ring.map((p,i)=>(i?'L':'M')+P(p).map(v=>v.toFixed(1)).join(',')).join('')+'Z';
+  el('path',{d,fill:'#2b3a33',stroke:'#7f9a86','stroke-width':2.5,'stroke-linejoin':'round',filter:'url(#sh)'},svg);}
+ return P;}
+function dot(svg,P,code,label,dx=18,dy=-18,anchor='start'){const [x,y]=P(AP[code]);el('circle',{cx:x,cy:y,r:11,fill:'#FFCC00',stroke:'#111','stroke-width':4},svg);
+ const t=el('text',{x:x+dx,y:y+dy,fill:'#fff','font-size':46,'font-weight':800,'text-anchor':anchor,'letter-spacing':2,style:'paint-order:stroke;stroke:#0a1622;stroke-width:8px'},svg);t.textContent=label;return [x,y];}
+function arc(svg,a,b,bend,prog,w=7,col='#FFCC00'){const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;const nx=-(b[1]-a[1]),ny=b[0]-a[0];const L=Math.hypot(nx,ny);const c=[mx+nx/L*bend,my+ny/L*bend];
+ const path=el('path',{d:`M${a[0]},${a[1]} Q${c[0]},${c[1]} ${b[0]},${b[1]}`,fill:'none',stroke:col,'stroke-width':w,'stroke-linecap':'round'},svg);
+ const len=path.getTotalLength();path.setAttribute('stroke-dasharray',len);path.setAttribute('stroke-dashoffset',len*(1-prog));
+ return {path,len,c};}
+function planeIcon(svg,x,y,ang,s=1){const g=el('g',{transform:`translate(${x},${y}) rotate(${ang}) scale(${s})`},svg);
+ el('path',{d:'M26,0 L6,-3 L-4,-22 L-10,-22 L-4,-3 L-16,-2 L-22,-9 L-26,-9 L-22,0 L-26,9 L-22,9 L-16,2 L-4,3 L-10,22 L-4,22 L6,3 Z',fill:'#fff',stroke:'#111','stroke-width':2},g);}
+fetch('hawaii.json').then(r=>r.json()).then(j=>{geo=j;window.ready=true;});
+
+window.renderAt=function(t){
+ for(const [id,a,b] of SH){const e=$(id);if(!e)continue;const vis=t>=a&&t<b;e.style.opacity=vis?1:0;if(vis)render[id](t-a,b-a);}
+};
+const render={
+ A(t,D){ // zoom from whole chain to Big Island/Oahu, draw route Hilo->Honolulu
+  const z=sm(t/D);const view=[lerp(-157.3,-156.6,z),lerp(20.3,20.55,z),lerp(150,205,z)];
+  const svg=$('map');const P=drawMap(svg,view);const ito=dot(svg,P,'ITO','HILO',22,50),hnl=dot(svg,P,'HNL','HONOLULU',-22,-26,'end');
+  const pr=sm((t-1.2)/6.5);const r=arc(svg,ito,hnl,-60,pr);if(pr>0&&pr<1){const p=r.path.getPointAtLength(r.len*pr),q=r.path.getPointAtLength(Math.min(r.len,r.len*pr+2));planeIcon(svg,p.x,p.y,Math.atan2(q.y-p.y,q.x-p.x)*180/Math.PI,1.6);}
+  const c=$('Acard');c.style.opacity=sm(t/.5);c.style.transform=`translateX(${(1-sm(t/.6))*-40}px)`;},
+ B(t,D){const im=$('Bimg');const s=1.12+t/D*.08;im.style.width='1920px';im.style.transform=`translate(-50%,-50%) scale(${s}) translateX(${lerp(30,-30,t/D)}px)`;
+  const c=$('Bcard');c.style.opacity=sm((t-.6)/.4);},
+ C(t,D){const im=$('Cimg');im.style.width='2000px';im.style.transform=`translate(-50%,-50%) scale(${1.0+t/D*.08}) translate(${lerp(-40,40,t/D)}px,${lerp(10,-10,t/D)}px)`;},
+ D(t,D){const im=$('Dimg');im.style.height='1300px';im.style.transform=`translate(-78%,-46%) scale(${1.0+t/D*.06})`;$('Dcard').style.opacity=sm((t-.5)/.4);},
+ E(t,D){const view=[-156.9,20.75,215];const svg=$('map2');const P=drawMap(svg,view);
+  const hnl=dot(svg,P,'HNL','HONOLULU',-22,-26,'end'),ito=dot(svg,P,'ITO','HILO',22,50),ogg=P(AP.OGG),lih=P([-159.339,21.976]);
+  
+  // three round trips as counter icons (no specific routes shown)
+  let n=0;for(let k=0;k<3;k++){const a=sm((t-.6-k*1.3)/.5);if(a>0){n=k+1;const x=420+k*200,y=965;const g=el('g',{opacity:a,transform:`translate(${x},${y}) scale(${.8+.2*a})`},svg);
+   el('rect',{x:-80,y:-60,width:160,height:120,rx:14,fill:'rgba(17,17,17,.85)',stroke:'#FFCC00','stroke-width':4},g);
+   planeIcon(g,-22,-8,0,1.1);planeIcon(g,22,8,180,1.1);}}
+$('Ecount').textContent=n;},
+ F(t,D){const k=t/D,sc=1.0+.07*sm(k),py=lerp(40,-10,sm(k));const im=$('Fimg');im.style.width='1920px';im.style.transform=`translate(-50%,-50%) translateY(${py}px) scale(${sc})`;
+  const P=(x,y)=>[960+(x-960)*sc,540+(y-720)*sc+py];   // image px (1920x1440) -> screen
+  const svg=$('deck');svg.innerHTML='';
+  const tag=(id,ix,iy,cx,cy,delay)=>{const a=sm((t-delay)/.6);$(id).style.opacity=a;if(a<=0)return;const [x,y]=P(ix,iy);
+   el('line',{x1:cx,y1:cy,x2:lerp(cx,x,a),y2:lerp(cy,y,a),stroke:'#FFCC00','stroke-width':4},svg);if(a>.9)el('circle',{cx:x,cy:y,r:12,fill:'#FFCC00',stroke:'#111','stroke-width':4},svg);};
+  tag('Fcap',260,1060,300,830,.3);tag('Ffo',1650,1180,1620,830,1.1);
+  const j=sm((t-2.4)/.6);$('Fjs').style.opacity=j;
+ },
+};
+// map shadow filter
+document.addEventListener('DOMContentLoaded',()=>{});
+</script>
+<svg width="0" height="0" style="position:absolute"><defs><filter id="sh" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#000" flood-opacity=".55"/></filter></defs></svg>
+</body></html>

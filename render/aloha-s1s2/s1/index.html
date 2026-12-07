@@ -1,0 +1,313 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- Aloha 243 long video · S1 cold open: seated cabin POV (737-200, 1988) -> roof tears away ahead -> open sky. renderAt(t), t = 0 .. 11 s. 1920x1080. -->
+<style>
+@font-face{font-family:Barlow;src:url(fonts/BarlowCondensed-800.woff);font-weight:800}
+@font-face{font-family:Barlow;src:url(fonts/BarlowCondensed-500.woff);font-weight:500}
+@font-face{font-family:Mono;src:url(fonts/JetBrainsMono-700.woff);font-weight:700}
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+canvas{display:block;position:absolute;inset:0}
+#vig{position:absolute;inset:0;z-index:3;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 55%,rgba(0,0,0,.45) 100%)}
+#fogov{position:absolute;inset:-20%;z-index:4;opacity:0;background:radial-gradient(circle at 50% 40%,rgba(255,255,255,.95) 0,rgba(240,244,248,.8) 30%,rgba(230,236,242,.4) 60%,rgba(230,236,242,0) 80%);filter:blur(30px)}
+#hud{position:absolute;inset:0;z-index:6;font-family:Barlow;color:#fff;pointer-events:none}
+.box{position:absolute;text-shadow:0 4px 24px rgba(0,0,0,.75)}
+.lbl{font-weight:500;font-size:26px;letter-spacing:4px;color:#FFCC00}
+.val{font-family:Mono;font-weight:700;font-size:64px;line-height:1}
+.unit{font-weight:500;font-size:26px}
+#altbox{right:80px;top:60px;text-align:right}
+#big{position:absolute;left:0;right:0;top:44%;transform:translateY(-50%);text-align:center;font-weight:800;font-size:200px;line-height:.9;text-transform:uppercase;text-shadow:0 8px 44px rgba(0,0,0,.85),0 0 6px rgba(0,0,0,.6)}
+#big .y{color:#FFCC00}
+#note{position:absolute;right:80px;bottom:40px;font-weight:500;font-size:24px;color:#ddd;letter-spacing:3px;text-shadow:0 2px 10px rgba(0,0,0,.8)}
+</style></head><body>
+<div id="vig"></div><div id="fogov"></div>
+<div id="hud">
+ <div class="box" id="altbox"><div class="lbl">ALTITUDE</div><div class="val" id="alt">24,000</div><div class="unit">FT</div></div>
+ <div id="big"></div>
+ <div id="note">RECONSTRUCTION</div>
+</div>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {BokehPass} from 'three/addons/postprocessing/BokehPass.js';
+import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+import {loadPeople} from './persons.js';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+
+const W=1920,H=1080;
+const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
+r.setSize(W,H);r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=1.0;r.outputColorSpace=THREE.SRGBColorSpace;
+r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;
+document.body.prepend(r.domElement);
+const scene=new THREE.Scene();
+const pm=new THREE.PMREMGenerator(r);scene.environment=pm.fromScene(new RoomEnvironment(),.04).texture;scene.environmentIntensity=.35;
+const fog=new THREE.FogExp2(0xdfe3e8,0.0);scene.fog=fog;
+const cam=new THREE.PerspectiveCamera(62,W/H,0.03,4000);
+let S=7;const rnd=()=>{S=(S*16807)%2147483647;return S/2147483647};
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),sm=x=>{x=cl(x);return x*x*(3-2*x)},lerp=(a,b,t)=>a+(b-a)*t;
+const V=(x,y,z)=>new THREE.Vector3(x,y,z),$=id=>document.getElementById(id);
+const nz=(t,f,ph)=>Math.sin(t*f+ph)*.6+Math.sin(t*f*2.3+ph*1.7)*.3+Math.sin(t*f*5.1+ph*.3)*.1;
+function ctex(w,h,draw,rx=1,ry=rx){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry);t.anisotropy=8;return t}
+function grain(base,amp){return (g,w,h)=>{g.fillStyle=base;g.fillRect(0,0,w,h);const d=g.getImageData(0,0,w,h);for(let i=0;i<d.data.length;i+=4){const n=(rnd()-.5)*amp;d.data[i]+=n;d.data[i+1]+=n;d.data[i+2]+=n;}g.putImageData(d,0,0);}}
+
+// ---------------- timeline
+const T_RIP=0.55, T_END=11;
+
+// ---------------- sky: early-afternoon tropical sun high, deep blue ocean + scattered cumulus far below
+const SUN=V(0.35,0.86,-0.36).normalize();
+const skyU={time:{value:0},sun:{value:SUN}};
+const sky=new THREE.Mesh(new THREE.SphereGeometry(2000,48,24),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,toneMapped:false,uniforms:skyU,
+vertexShader:`varying vec3 vd;void main(){vd=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+fragmentShader:`varying vec3 vd;uniform float time;uniform vec3 sun;
+float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<6;i++){s+=a*n(p);p=p*2.03+vec2(1.7,9.2);a*=.5;}return s;}
+void main(){vec3 d=normalize(vd);
+ vec3 zen=vec3(.03,.13,.42),hor=vec3(.36,.58,.86);
+ vec3 c=mix(hor,zen,pow(clamp(d.y,0.,1.),.30));
+ if(d.y<0.){vec2 uv=d.xz/max(-d.y,.02)+vec2(0.,time*.35);
+  float f=fbm(uv*.6),f2=fbm(uv*2.4+3.);float cld=smoothstep(.55,.78,f*.85+f2*.25);
+  vec3 ocean=mix(vec3(.02,.13,.30),vec3(.05,.24,.42),f2);vec3 cw=mix(vec3(.85,.88,.92),vec3(1.),f2);
+  vec3 cc=mix(ocean,cw,cld);c=mix(cc,hor,exp(d.y*9.));}
+ float sd=max(dot(d,sun),0.);c+=vec3(1.,.95,.85)*(pow(sd,900.)*8.+pow(sd,16.)*.35+pow(sd,3.)*.10);
+ gl_FragColor=vec4(c,1.);}`}));
+scene.add(sky);
+
+// ---------------- lights
+const hemi=new THREE.HemisphereLight(0xe8eef6,0x9a8e80,.42);scene.add(hemi);
+const sunL=new THREE.DirectionalLight(0xfff2dc,0.0);sunL.castShadow=true;
+sunL.shadow.mapSize.set(4096,4096);sunL.shadow.bias=-0.0004;sunL.shadow.normalBias=.02;
+Object.assign(sunL.shadow.camera,{left:-8,right:8,top:8,bottom:-8,near:.5,far:60});
+scene.add(sunL);scene.add(sunL.target);
+const winL=new THREE.DirectionalLight(0xfff4e6,1.3);winL.position.set(8,3,-2);scene.add(winL); // daylight through windows before the rip
+const ceilL=[];for(let i=0;i<6;i++){const p=new THREE.PointLight(0xfff1dc,2.0,6,1.6);p.position.set(0,2.0,2-i*2.6);scene.add(p);ceilL.push(p);}
+
+// ---------------- materials (late-80s look: beige sidewalls, dark blue fabric seats, white headrest covers)
+const M={
+ wall:new THREE.MeshStandardMaterial({map:ctex(512,512,grain('#e6e0d2',8),2),roughness:.8,side:THREE.DoubleSide}),
+ trim:new THREE.MeshStandardMaterial({color:0xcfc6b6,roughness:.6,side:THREE.DoubleSide}),
+ ceil:new THREE.MeshStandardMaterial({color:0xf0ece4,roughness:.85,side:THREE.DoubleSide}),
+ bin:new THREE.MeshStandardMaterial({color:0xe4ddcf,roughness:.6}),
+ lamp:new THREE.MeshStandardMaterial({color:0xffffff,emissive:0xfff2dc,emissiveIntensity:1.5}),
+ carpet:new THREE.MeshStandardMaterial({map:ctex(256,256,(g,w,h)=>{grain('#5a3a2c',26)(g,w,h);g.globalAlpha=.15;g.fillStyle='#c08850';for(let y=0;y<h;y+=32)for(let x=(y/32%2)*16;x<w;x+=32)g.fillRect(x,y,6,6);},3,12),roughness:1}),
+ floor:new THREE.MeshStandardMaterial({color:0x3a3a3c,roughness:.9}),
+ seat:new THREE.MeshStandardMaterial({map:ctex(256,256,(g,w,h)=>{grain('#2a3f66',30)(g,w,h);g.globalAlpha=.18;g.strokeStyle='#15233d';g.lineWidth=2;for(let i=0;i<w;i+=8){g.beginPath();g.moveTo(i,0);g.lineTo(i,h);g.stroke();}},2),roughness:.95}),
+ cover:new THREE.MeshStandardMaterial({color:0xf4f1ea,roughness:.9}),
+ frame:new THREE.MeshStandardMaterial({color:0x5c5850,roughness:.5,metalness:.3}),
+ glass:new THREE.MeshPhysicalMaterial({color:0xdbeaf2,transparent:true,opacity:.12,roughness:.05,depthWrite:false,side:THREE.DoubleSide}),
+ torn:new THREE.MeshStandardMaterial({color:0xa9adb3,emissive:0x2a2d31,roughness:.45,metalness:.6,side:THREE.DoubleSide}),
+ skinOut:new THREE.MeshStandardMaterial({color:0xe9ecef,roughness:.35,metalness:.5,side:THREE.DoubleSide}),
+ insul:new THREE.MeshStandardMaterial({color:0xcbb98f,emissive:0x3a3326,roughness:1,side:THREE.DoubleSide}),
+ frameRib:new THREE.MeshStandardMaterial({color:0x9aa0a6,roughness:.4,metalness:.75}),
+ paper:new THREE.MeshStandardMaterial({color:0xf2efe8,roughness:.9,side:THREE.DoubleSide}),
+ hair:[0x1d1611,0x3b2a1e,0x6b5a48,0xb9b2a6,0x2a2420].map(c=>new THREE.MeshStandardMaterial({color:c,roughness:.9})),
+ shirt:[0x6d8fb3,0xe0d6c4,0x8a3b3b,0x3f5d4a,0xd9a441,0xf0f0f0,0x2f3a52].map(c=>new THREE.MeshStandardMaterial({color:c,roughness:.95})),
+ skinTone:[0xe0b89a,0xc6946e,0x8d5a3b,0xf0c9ad].map(c=>new THREE.MeshStandardMaterial({color:c,roughness:.7})),
+};
+
+// ---------------- cabin (737-200: 6 abreast 3+3, ~3.5 m wide). Floor y=0, axis along z, forward = -z.
+const Z0=5, Z1=-8.2, PITCH=0.508, WALLX=1.70, WY=1.05, WW=.24, WH=.34, WR=.10;
+const HOLE0=1.55, HOLE1=-4.2; // roof missing between these z (ahead of the camera)
+const roof=[];                  // parts that tear away: {obj, z, side}
+function addMesh(m,z,tear,side=0){m.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});scene.add(m);if(tear)roof.push({o:m,z,side,p0:m.position.clone(),r0:m.rotation.clone(),k:rnd()});return m;}
+function rr(w,h,rad,cx=0,cy=0){const s=new THREE.Shape(),x=cx-w/2,y=cy-h/2;s.moveTo(x+rad,y);s.lineTo(x+w-rad,y);s.quadraticCurveTo(x+w,y,x+w,y+rad);s.lineTo(x+w,y+h-rad);s.quadraticCurveTo(x+w,y+h,x+w-rad,y+h);s.lineTo(x+rad,y+h);s.quadraticCurveTo(x,y+h,x,y+h-rad);s.lineTo(x,y+rad);s.quadraticCurveTo(x,y,x+rad,y);return s;}
+const rrPath=(...a)=>{const p=new THREE.Path();p.curves=rr(...a).curves;return p;};
+// lower sidewall panel with window (stays), upper sidewall strip (tears in hole zone)
+const panelGeo=(()=>{const s=new THREE.Shape();s.moveTo(-PITCH/2,0);s.lineTo(PITCH/2,0);s.lineTo(PITCH/2,1.36);s.lineTo(-PITCH/2,1.36);s.closePath();s.holes.push(rrPath(WW,WH,WR,0,WY));
+ return new THREE.ExtrudeGeometry(s,{depth:.08,bevelEnabled:false,curveSegments:14});})();
+const upWallGeo=new THREE.BoxGeometry(.08,.30,PITCH);
+const reveal=(()=>{const s=rr(WW+.07,WH+.07,WR+.03);s.holes.push(rrPath(WW,WH,WR));return new THREE.ExtrudeGeometry(s,{depth:.015,bevelEnabled:true,bevelSize:.008,bevelThickness:.008,bevelSegments:2,curveSegments:14});})();
+const paneG=new THREE.ShapeGeometry(rr(WW,WH,WR),14);
+const upper=(()=>{const pts=[];const N=24;for(let i=0;i<=N;i++){const a=lerp(.22,Math.PI-.22,i/N);pts.push([Math.cos(a)*1.72,1.38+Math.sin(a)*.86]);}
+ const pos=[],idx=[];pts.forEach(([x,y])=>{pos.push(x,y,PITCH/2,x,y,-PITCH/2);});for(let i=0;i<N;i++){const a=i*2;idx.push(a,a+1,a+2,a+1,a+3,a+2);}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();return g;})();
+const outerSkin=(()=>{const pts=[];const N=28;for(let i=0;i<=N;i++){const a=lerp(.12,Math.PI-.12,i/N);pts.push([Math.cos(a)*1.98,.45+Math.sin(a)*1.95]);}
+ const pos=[],idx=[];pts.forEach(([x,y])=>{pos.push(x,y,PITCH/2,x,y,-PITCH/2);});for(let i=0;i<N;i++){const a=i*2;idx.push(a,a+1,a+2,a+1,a+3,a+2);}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();return g;})();
+const lampG=new THREE.BoxGeometry(.10,.02,PITCH*.92);
+const binG=new RoundedBoxGeometry(.56,.36,PITCH*.995,2,.03);
+for(let z=Z0;z>Z1;z-=PITCH){
+ const inHole=z<HOLE0&&z>HOLE1;
+ for(const sg of[-1,1]){
+  const p=new THREE.Mesh(panelGeo,M.wall);p.rotation.y=sg*Math.PI/2;p.position.set(sg*(WALLX+.04),0,z);p.rotation.z=sg*-.05;addMesh(p,z,false);
+  const rv=new THREE.Mesh(reveal,M.trim);rv.rotation.y=sg*Math.PI/2;rv.position.set(sg*(WALLX-.01-0.05*WY),WY,z);addMesh(rv,z,false);
+  for(const dx of[.03,.08]){const g=new THREE.Mesh(paneG,M.glass);g.rotation.y=sg*Math.PI/2;g.position.set(sg*(WALLX+dx),WY,z);scene.add(g);}
+  const uw=new THREE.Mesh(upWallGeo,M.wall);uw.position.set(sg*(WALLX-.05),1.5,z);addMesh(uw,z,inHole,sg);
+  const b=new THREE.Mesh(binG,M.bin);b.position.set(sg*1.30,1.92,z);b.rotation.z=sg*.18;addMesh(b,z,inHole,sg);
+ }
+ const u=new THREE.Mesh(upper,M.ceil);u.position.set(0,0,z);addMesh(u,z,inHole,0);
+ const os=new THREE.Mesh(outerSkin,M.skinOut);os.position.set(0,0,z);addMesh(os,z,inHole,0);
+ const l=new THREE.Mesh(lampG,M.lamp);l.position.set(0,2.23,z);addMesh(l,z,inHole,0);
+ const fl=new THREE.Mesh(new THREE.BoxGeometry(3.5,.04,PITCH),M.floor);fl.position.set(0,-.02,z);addMesh(fl,z,false);
+ const cp=new THREE.Mesh(new THREE.PlaneGeometry(.52,PITCH),M.carpet);cp.rotation.x=-Math.PI/2;cp.position.set(0,.002,z);addMesh(cp,z,false);
+}
+// ---- cabin detail pass: bin doors (seams, latches, lower lip), PSU strip per row (reading lights, gaspers, call button), window shades, sign panels
+{const dark=new THREE.MeshStandardMaterial({color:0x3b3833,roughness:.8});
+ const latchM=new THREE.MeshStandardMaterial({color:0xb9b1a2,roughness:.4,metalness:.2});
+ const psuM=new THREE.MeshStandardMaterial({color:0xd9d2c4,emissive:0x2a2721,roughness:.55});
+ const rl=new THREE.MeshStandardMaterial({color:0xfff6e0,emissive:0xffe9b8,emissiveIntensity:.25,roughness:.3});
+ const grill=new THREE.MeshStandardMaterial({color:0x8d877c,roughness:.5,metalness:.4});
+ const shadeM=new THREE.MeshStandardMaterial({color:0xece6d8,roughness:.8,side:THREE.DoubleSide});
+ const signM=new THREE.MeshStandardMaterial({map:ctex(256,64,(g,w,h)=>{g.fillStyle='#1d1b18';g.fillRect(0,0,w,h);g.fillStyle='#e8e1cf';g.font='bold 26px sans-serif';g.textAlign='center';g.fillText('NO SMOKING  ·  FASTEN SEAT BELT',w/2,42);},1,1),emissive:0x332a18,roughness:.5});
+ const seamG=new THREE.BoxGeometry(.012,.33,.008), latchG=new RoundedBoxGeometry(.016,.05,.14,2,.006), lipG=new RoundedBoxGeometry(.05,.035,PITCH,2,.012);
+ let bi=0;
+ for(let z=Z0;z>Z1;z-=PITCH,bi++){const inHole=z<HOLE0&&z>HOLE1;
+  for(const sg of[-1,1]){
+   const g=new THREE.Group();g.position.set(sg*1.30,1.92,z);g.rotation.z=sg*.18;
+   const fx=-sg*.283;
+   if(bi%2===0){const sm=new THREE.Mesh(seamG,dark);sm.position.set(fx,0,PITCH/2);g.add(sm);}
+   else{const la=new THREE.Mesh(latchG,latchM);la.position.set(fx-sg*.004,.11,PITCH/2);g.add(la);}
+   const lip=new THREE.Mesh(lipG,M.trim);lip.position.set(fx+sg*.02,-.18,0);g.add(lip);
+   addMesh(g,z,inHole,sg);
+   // window shade: random positions (some half down, most up) - on the lower panel, stays
+   if(rnd()<.35){const f=.15+rnd()*.6;const sh=new THREE.Mesh(new THREE.PlaneGeometry(WW+.01,WH*f),shadeM);sh.rotation.y=sg*Math.PI/2;sh.position.set(sg*(WALLX+.015),WY+WH/2-WH*f/2,z);scene.add(sh);
+    const ed=new THREE.Mesh(new THREE.BoxGeometry(.012,.012,WW*.6),latchM);ed.position.set(sg*(WALLX+.005),WY+WH/2-WH*f,z);scene.add(ed);}
+  }}
+ // PSU strip under each bin row, one unit per seat row
+ for(let z=3.6+.25,r=0;z>Z1+1.2;z-=.81,r++){const inHole=z<HOLE0&&z>HOLE1;
+  for(const sg of[-1,1]){const g0=new THREE.Group();g0.position.set(sg*1.30,1.92,z);g0.rotation.z=sg*.18;const g=new THREE.Group();g.position.set(-sg*.10,-.195,0);g0.add(g);
+   const base=new THREE.Mesh(new THREE.BoxGeometry(.30,.02,.81*.98),psuM);g.add(base);
+   for(let k=0;k<3;k++){const zz=-.12+k*.12;
+    const lt=new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,.012,14),rl);lt.position.set(-sg*.05,-.018,zz);g.add(lt);
+    const gs=new THREE.Mesh(new THREE.CylinderGeometry(.016,.022,.02,12),grill);gs.position.set(sg*.06,-.022,zz);g.add(gs);}
+   const cb=new THREE.Mesh(new THREE.CylinderGeometry(.009,.009,.01,10),new THREE.MeshStandardMaterial({color:0x8a8f99,roughness:.4}));cb.position.set(-sg*.12,-.017,.16);g.add(cb);
+   const vent=new THREE.Mesh(new THREE.BoxGeometry(.16,.004,.06),dark);vent.position.set(0,-.016,.28);g.add(vent);
+   if(r%3===0){const sn=new THREE.Mesh(new THREE.PlaneGeometry(.22,.055),signM);sn.rotation.x=Math.PI/2;sn.position.set(0,-.017,-.30);sn.rotation.z=0;g.add(sn);}
+   addMesh(g0,z,inHole,sg);}}
+ // carpet edge trims along aisle
+ for(const sx of[-.27,.27]){const t=new THREE.Mesh(new THREE.BoxGeometry(.02,.008,Z0-Z1),latchM);t.position.set(sx,.004,(Z0+Z1)/2);scene.add(t);}
+ // forward bulkhead: textured panel + blue curtain in the doorway + lit exit sign
+ const crt=new THREE.MeshStandardMaterial({color:0x26406e,roughness:.95,side:THREE.DoubleSide});
+ const cg=new THREE.PlaneGeometry(.62,1.32,40,4);const P=cg.attributes.position;for(let k=0;k<P.count;k++){const x=P.getX(k);P.setZ(k,Math.sin(x*48)*.025);if(x>.08)P.setX(k,.08+(x-.08)*.25);}cg.computeVertexNormals();
+ const cu=new THREE.Mesh(cg,crt);cu.position.set(-.08,.66,Z1+.58);addMesh(cu,Z1,false);
+ const ex=new THREE.Mesh(new THREE.PlaneGeometry(.34,.11),new THREE.MeshStandardMaterial({map:ctex(256,80,(g,w,h)=>{g.fillStyle='#b8261e';g.fillRect(0,0,w,h);g.fillStyle='#fff';g.font='bold 54px sans-serif';g.textAlign='center';g.fillText('EXIT',w/2,60);},1,1),emissive:0xffffff,emissiveIntensity:.6,emissiveMap:null}));
+ ex.material.emissiveMap=ex.material.map;ex.position.set(0,1.42,Z1+.66);addMesh(ex,Z1,false);
+ for(const sx of[-1.25,1.25]){const pnl=new THREE.Mesh(new RoundedBoxGeometry(.95,1.25,.02,2,.02),M.wall);pnl.position.set(sx,.7,Z1+.66);addMesh(pnl,Z1,false);}
+}
+// frames (ribs) visible in hole after rip: short stubs on both sides
+const ribs=[];if(0)for(let z=HOLE0-.2;z>HOLE1;z-=.51){for(const sg of[-1,1]){if(rnd()<.6)continue;const h=.12+rnd()*.25;const rb=new THREE.Mesh(new THREE.BoxGeometry(.05,h,.04),M.frameRib);rb.position.set(sg*(WALLX+.02),1.36+h/2-.05,z);rb.rotation.z=sg*(.05+rnd()*.25);rb.visible=false;scene.add(rb);ribs.push(rb);}}
+// front bulkhead
+{const bs=new THREE.Shape();bs.moveTo(-1.9,0);bs.lineTo(1.9,0);bs.lineTo(1.9,1.45);bs.lineTo(-1.9,1.45);bs.closePath();bs.holes.push(rrPath(.62,1.3,.06,0,.66));
+ const fw=new THREE.Mesh(new THREE.ExtrudeGeometry(bs,{depth:.05,bevelEnabled:false}),M.trim);fw.position.set(0,0,Z1+.6);addMesh(fw,Z1,false);
+ const top=new THREE.Mesh(new THREE.BoxGeometry(3.6,.9,.05),M.trim);top.position.set(0,1.9,Z1+.62);addMesh(top,Z1,false);}
+// rear bulkhead behind camera
+{const rear=new THREE.Mesh(new THREE.PlaneGeometry(3.8,2.6),M.trim);rear.position.set(0,1.2,Z0+.2);rear.rotation.y=Math.PI;addMesh(rear,Z0,false);}
+
+// ---------------- seats 3+3, aisle at x=0
+const cushG=new RoundedBoxGeometry(.44,.13,.47,3,.045), backG=new RoundedBoxGeometry(.44,.68,.12,3,.05), coverG=new RoundedBoxGeometry(.40,.22,.13,2,.03), armG=new RoundedBoxGeometry(.05,.07,.42,2,.02), legG=new THREE.BoxGeometry(.03,.38,.03);
+const SX=[-1.36,-.90,-.44,.44,.90,1.36];
+// seats: photoreal blue fabric economy seat with white headrest cover ("Seat" by shah_max, Sketchfab, CC BY) - filled in after load
+const seatSlots=[];
+function seat(x,z){const g=new THREE.Group();g.position.set(x,0,z);seatSlots.push(g);return addMesh(g,z,false);}
+async function loadSeat(){const gl=await new Promise((ok,no)=>new GLTFLoader().load('models/seat/s1.glb',ok,undefined,no));const m=gl.scene;m.updateMatrixWorld(true);
+ const b=new THREE.Box3().setFromObject(m),sz=b.getSize(new THREE.Vector3()),c=b.getCenter(new THREE.Vector3());const k=1.08/sz.y;
+ const inner=new THREE.Group();m.position.set(-c.x,-b.min.y,-c.z);inner.add(m);inner.scale.set(k*.98,k*1.04,k*.95);inner.rotation.y=Math.PI;
+ m.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material.roughness=Math.max(o.material.roughness??.8,.7);}}});
+ const w=new THREE.Group();w.add(inner);w.position.z=.02;return w;}
+// seated passengers: head + hair + shoulders (seen from behind)
+const heads=[];
+const paxSlots=[];
+function pax(x,z,rw=0,cl=0){const g=new THREE.Group();g.userData.rw=rw;g.userData.cl=cl;g.position.set(x+(rnd()-.5)*.04,0,z-.07);g.rotation.y=(rnd()-.5)*.3;g.userData.v=paxSlots.length;paxSlots.push(g);heads.push({g,ph:rnd()*6});return addMesh(g,z,false);}
+// real photogrammetry passenger (MAX 2.0 by vrcityphoto, CC BY) in clothing/hair variants
+const VAR=[[0xffffff,0,1],[0x9fb8d8,0,1],[0x9a9488,0,1],[0xc9d8c0,0,1],[0xa8b4c4,0,1],[0xb8b8c8,0,1]];
+function variantMat(src,shirt,cap,keepCap,neck=-9,tee=0x2f3a52){const m=src.clone();m.customProgramCacheKey=()=>'paxvar2';m.roughness=.85;m.metalness=0;m.onBeforeCompile=sh=>{m.userData.uN=m.userData.uN||{value:neck};sh.uniforms.uNeck=m.userData.uN;sh.uniforms.uTee={value:new THREE.Color(tee)};
+ sh.vertexShader='varying float vWY;\n'+sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n vWY=transformed.y;');sh.uniforms.uShirt={value:new THREE.Color(shirt)};sh.uniforms.uCap={value:new THREE.Color(cap)};sh.uniforms.uKeep={value:keepCap};
+ sh.fragmentShader='uniform vec3 uShirt;uniform vec3 uCap;uniform float uKeep;uniform float uNeck;uniform vec3 uTee;varying float vWY;\n'+sh.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+ {vec3 c=diffuseColor.rgb;float mx=max(c.r,max(c.g,c.b)),mn=min(c.r,min(c.g,c.b));float l=dot(c,vec3(.3,.59,.11));
+  float shirt=smoothstep(.25,.45,l)*(1.-smoothstep(.10,.22,mx-mn));diffuseColor.rgb=mix(c,c*uShirt*1.05,shirt);
+  float capm=(1.-uKeep)*smoothstep(.02,.08,c.b-c.r)*step(c.b,.6);diffuseColor.rgb=mix(diffuseColor.rgb,uCap*(.5+l*1.6),capm);
+  float tm=1.-smoothstep(uNeck-.02,uNeck+.02,vWY);diffuseColor.rgb=mix(diffuseColor.rgb,uTee*(.55+l*.9),tm);}`);};return m;}
+const ROWP=.81;let row=0;
+for(let z=3.6;z>Z1+1.2;z-=ROWP,row++){SX.forEach((x,i)=>{if(row===0&&i===3)return;seat(x,z);if(row>0&&!(row===1&&(i===3||i===1||i===2))&&!(row===2&&i===2))pax(x,z-.02,row,i);});}
+
+// torn edges along the hole: bent, curled skin petals (aluminium outside, primer-green inside) + broken stringers
+const tornParts=[];
+const primer=new THREE.MeshStandardMaterial({color:0x7d8578,roughness:.6,metalness:.3,side:THREE.DoubleSide});
+function petal(pos,dirOut,along,w,h,curl,mat){ // plane w x h, bent outward by curl (radians over its height)
+ const g=new THREE.PlaneGeometry(w,h,6,10);const P=g.attributes.position;
+ for(let k=0;k<P.count;k++){const x=P.getX(k),y=P.getY(k)+h/2;const a=curl*(y/h);const R=h/Math.max(.001,Math.abs(curl));
+  const yy=Math.abs(curl)<1e-3?y:Math.sin(a)*R*Math.sign(curl), zz=Math.abs(curl)<1e-3?0:(1-Math.cos(a))*R;
+  const jag=(Math.sin(x*37+k)*.5+.5)*.0; P.setXYZ(k,x+(Math.sin(y*23+x*11)*.01),yy,zz+Math.sin(x*29)*.006);} 
+ // ragged top edge: pull top row vertices randomly
+ for(let k=0;k<P.count;k++){if(k>=P.count-7){P.setY(k,P.getY(k)-rnd()*h*.35);}}
+ g.computeVertexNormals();
+ const m=new THREE.Mesh(g,[mat][0]);
+ // orient: local Y -> along "up out of the edge", local Z -> dirOut, local X -> along edge
+ const X=along.clone().normalize(),Zv=dirOut.clone().normalize(),Y=new THREE.Vector3().crossVectors(Zv,X).normalize();
+ const Mx=new THREE.Matrix4().makeBasis(X,Y,Zv);m.quaternion.setFromRotationMatrix(Mx);m.position.copy(pos);
+ m.castShadow=true;m.visible=false;scene.add(m);tornParts.push(m);
+ const back=m.clone();back.material=primer;back.position.addScaledVector(Zv,-.004);back.visible=false;scene.add(back);tornParts.push(back);}
+// side edges (left lower than right, like the real damage)
+for(let z=HOLE0-.05;z>HOLE1;z-=.22){for(const sg of[-1,1]){const y=(sg<0?1.12:1.30)+(rnd()-.5)*.1;
+ petal(V(sg*(WALLX+.06),y,z-.11),V(sg*.9,.25,0),V(0,0,-1),.24+rnd()*.06,.10+rnd()*.22,sg*(.6+rnd()*1.6),M.skinOut);}}
+// rear and front rims across the top (arc)
+function rimArc(zr,dir){for(let i=0;i<30;i++){const a=lerp(.2,Math.PI-.2,(i+.5)/30);const x=Math.cos(a)*1.9,y=1.32+Math.sin(a)*.9;
+ const tang=V(-Math.sin(a),Math.cos(a),0),out=V(0,0,dir);petal(V(x,y,zr),V(Math.cos(a)*.4,Math.sin(a)*.4,dir),tang,.22+rnd()*.06,.08+rnd()*.2,(.5+rnd()*1.4),M.skinOut);}}
+rimArc(HOLE0,-1);rimArc(HOLE1,1);
+// broken stringers sticking out along the sides
+for(let i=0;i<10;i++){const sg=i%2?1:-1;const st=new THREE.Mesh(new THREE.BoxGeometry(.03,.03,.5+rnd()*.7),M.frameRib);const z=lerp(HOLE0,HOLE1,rnd());st.position.set(sg*(WALLX+.05),1.22+rnd()*.2,z);st.rotation.set((rnd()-.5)*.3,sg*(.1+rnd()*.3),0);st.visible=false;scene.add(st);tornParts.push(st);}
+
+// ---------------- debris that blows up and out (paper, napkins, insulation bits, headrest covers)
+const deb=[];{const gs=[new THREE.PlaneGeometry(.12,.17),new THREE.PlaneGeometry(.10,.10),new THREE.PlaneGeometry(.18,.08),new THREE.PlaneGeometry(.22,.12)];
+ for(let i=0;i<260;i++){const k=i%4;const m=new THREE.Mesh(gs[k],k==3?M.insul:(k==2?M.cover:M.paper));
+  const z=lerp(1.5,HOLE1+1,rnd());m.userData={p0:V(lerp(-1.5,1.5,rnd()),.5+rnd()*1.2,z),delay:Math.abs(z-HOLE0)*.03+rnd()*.5,spin:V(rnd()*14,rnd()*14,rnd()*14),drift:V((rnd()-.5)*2.2,0,(rnd()-.2)*2.5)};
+  m.visible=false;m.castShadow=true;scene.add(m);deb.push(m);}}
+const puffTex=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');const gr=g.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,'rgba(255,255,255,.7)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,128,128);return new THREE.CanvasTexture(c);})();
+const puffs=[];for(let i=0;i<80;i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:puffTex,transparent:true,depthWrite:false,opacity:0,color:0xf0f2f4}));s.userData={p:V(lerp(-1.6,1.6,rnd()),.5+rnd()*1.7,lerp(2,HOLE1,rnd())),d:rnd()*.35,sz:.8+rnd()*1.6};scene.add(s);puffs.push(s);}
+const comp=new EffectComposer(r,new THREE.WebGLRenderTarget(r.domElement.width,r.domElement.height,{samples:4,type:THREE.HalfFloatType}));comp.addPass(new RenderPass(scene,cam));const bokeh=new BokehPass(scene,cam,{focus:4.0,aperture:0.0005,maxblur:0.0025});comp.addPass(bokeh);comp.addPass(new OutputPass());
+{const S=await loadSeat();seatSlots.forEach(g=>g.add(S.clone(true)));}
+{const T=await loadPeople();
+ const TEES=[0x2c3e66,0x7a2e2e,0xc9a24a,0x2f6b66,0xe8e2d4,0x4a4f57,0x8a6a4a,0x5b7fa8,0x3d5a3a];const AS={};const pick=(rw,cl,n)=>{const bad=new Set();for(const [dr,dc] of [[0,-1],[0,1],[-1,0],[-1,-1],[-1,1],[-2,0],[0,-2],[0,2]]){const q=AS[(rw+dr)+','+(cl+dc)];if(q!==undefined)bad.add(q);}
+ const nn=rw<3?6:n;let o=[...Array(nn).keys()].filter(k=>!bad.has(k)&&!(rw===1&&k===0));if(!o.length)o=[...Array(nn).keys()];const k=o[Math.floor(rnd()*o.length)];AS[rw+','+cl]=k;return k;};
+ paxSlots.forEach((g,i)=>{const {rw,cl}=g.userData;const v=VAR[(rw*5+cl*2+1)%VAR.length];const ti=pick(rw,cl,T.length);const c=T[ti].clone(true);c.traverse(o=>{if(o.isMesh){o.material=variantMat(o.material,v[0],v[1],1,T[ti].userData.neck,TEES[(rw*3+cl*5)%TEES.length]);if(o.material.map)o.material.map.anisotropy=8;o.castShadow=true;o.receiveShadow=true;}});
+  const k=.94+((i*37)%13)/100;c.scale.set((rw+cl)%2?-k:k,k,k);g.add(c);g.updateMatrixWorld(true);
+  c.traverse(o=>{if(o.isMesh&&o.material.userData&&T[ti].userData.neck>-9){const e=o.matrixWorld.elements;o.material.userData.uN={value:(T[ti].userData.neck-e[13])/e[5]};}});});}
+window.ready=true;
+
+// ---------------- render one frame at time t
+const fmt=n=>Math.round(n).toLocaleString('en-US');
+window.renderAt=function(t){
+ skyU.time.value=t;
+ const tr=t-T_RIP;
+ // camera: seated, aisle seat right block row ~ (x=.44), eye 1.18 m; looking forward-left down the aisle
+ let cx=.40, cy=1.24, cz=3.62;
+ let shake=tr>0?(cl(1-tr*.35)*.045+.014):.0015;
+ let yaw=.06+nz(t,.5,1)*.01, pitch=-.03;
+ // after the rip: the head tilts up toward the open sky, then settles
+ if(tr>0){pitch+= sm((tr-1.2)/2.2)*.30 - sm((tr-5.5)/2.5)*.12; yaw+= sm((tr-1.2)/2.2)*.10;}
+ cam.position.set(cx+nz(t,31,1)*shake,cy+nz(t,27,2)*shake,cz+nz(t,17,5)*shake*.5);
+ cam.rotation.set(pitch+nz(t,23,3)*shake*.5,yaw,nz(t,19,4)*shake*.7+(tr>0?nz(t,1.3,2)*.02:0),'YXZ');
+ cam.updateProjectionMatrix();sky.position.copy(cam.position);
+ // roof parts peel: rear rim first (closest), wave runs forward fast; pieces lift up and fly back over the cabin
+ roof.forEach(p=>{const d=tr-(Math.abs(p.z-HOLE0)*.012+p.k*.05);
+  if(d<=0){p.o.position.copy(p.p0);p.o.rotation.copy(p.r0);p.o.visible=true;return;}
+  const up=d*d*9+d*3, back=d*d*14;
+  p.o.position.set(p.p0.x+p.side*d*d*3+(p.k-.5)*d*2,p.p0.y+up,p.p0.z+back);
+  p.o.rotation.set(p.r0.x-d*(2+p.k*4),p.r0.y+(p.k-.5)*d*3,p.r0.z+p.side*d*(1.5+p.k*2));
+  p.o.visible=d<1.6;});
+ tornParts.forEach(m=>m.visible=tr>0.05);ribs.forEach(m=>m.visible=tr>0.05);
+ // light: sun floods the cabin after the rip
+ sunL.position.copy(V(cam.position.x,0,cam.position.z).add(SUN.clone().multiplyScalar(25)));sunL.target.position.set(cam.position.x,0,cam.position.z-3);
+ sunL.intensity=tr>0?4.6*sm(tr/.4):0;winL.intensity=tr>0?1.3*(1-sm(tr/.5)):1.3;
+ const lightsOn=tr<0?1:(tr<.5?(Math.sin(tr*70)>0?.6:0):0);ceilL.forEach(l=>l.intensity=2.0*lightsOn);M.lamp.emissiveIntensity=1.5*lightsOn;
+ hemi.intensity=.42+(tr>0?sm(tr/.5)*2.0:0);scene.environmentIntensity=.35+(tr>0?sm(tr/.5)*.5:0);
+ // passengers: heads jolt, then press down/forward against the wind
+ heads.forEach(h=>{const j=tr>0?cl(1-tr*.5):0;h.g.rotation.x=-(tr>0?sm(tr/.4)*.12:0)+nz(t,13,h.ph)*.03*j;h.g.position.y=tr>0?-sm(tr/.6)*.05:0;});
+ // debris
+ deb.forEach(m=>{const u=m.userData;const a=tr-.1-u.delay;if(a<0){m.visible=false;return;}m.visible=true;
+  m.position.set(u.p0.x+u.drift.x*a,u.p0.y+a*a*7+a*1.5,u.p0.z+u.drift.z*a+a*a*3);
+  m.rotation.set(u.spin.x*a,u.spin.y*a,u.spin.z*a);if(m.position.y>9||m.position.distanceTo(cam.position)<.6)m.visible=false;});
+ puffs.forEach(s=>{const u=s.userData;const a=tr-u.d;if(a<0){s.material.opacity=0;return;}s.position.set(u.p.x,u.p.y+a*a*6,u.p.z+a*2);const sz=u.sz*(1+a*1.5);s.scale.set(sz,sz,1);s.material.opacity=cl(.16*sm(a/.2)*(1-sm((a-.5)/.5)));});
+ fog.color.set(0xe6e9ec);fog.density=tr>0?.012*sm(tr/.25)*(1-sm((tr-.7)/.7))+.002:0;
+ $('fogov').style.opacity=tr>0?(.55*sm(tr/.08)*(1-sm((tr-.2)/.6))):0;
+ const alt=tr>0?24000-Math.max(0,tr-2.5)*tr*28:24000+nz(t,.6,0)*6;
+ $('alt').textContent=fmt(Math.round(alt/10)*10);
+ // big text: hook words land right after the rip
+ const bt=tr>0.7&&tr<4.6;$('big').innerHTML=bt?'HALF THE ROOF.<br><span class=y>GONE.</span>':'';
+ $('big').style.opacity=bt?cl(sm((tr-.7)/.15)*(1-sm((tr-4.3)/.3))):0;
+ comp.render();
+};
+</script></body></html>

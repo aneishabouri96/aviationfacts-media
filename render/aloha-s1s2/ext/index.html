@@ -1,0 +1,127 @@
+<!doctype html><html><head><meta charset="utf-8">
+<!-- Aloha 243 · exterior cruise shot (737-200 CC0 model, neutral livery). renderAt(t). -->
+<style>html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#000}canvas{position:absolute;inset:0}
+@font-face{font-family:Barlow;src:url(fonts/BarlowCondensed-500.woff);font-weight:500}
+#note{position:absolute;right:80px;bottom:40px;font:500 24px Barlow;color:#ddd;letter-spacing:3px;text-shadow:0 2px 10px rgba(0,0,0,.8)}@font-face{font-family:Lobster;src:url(fonts/Lobster.ttf)}
+</style></head><body><div id="note">RECONSTRUCTION</div>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';const lerp=(a,b,t)=>a+(b-a)*t,cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),sm=x=>{x=cl(x);return x*x*(3-2*x)};import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setSize(1920,1080);r.toneMapping=THREE.ACESFilmicToneMapping;r.outputColorSpace=THREE.SRGBColorSpace;document.body.prepend(r.domElement);
+const scene=new THREE.Scene();const pm=new THREE.PMREMGenerator(r);scene.environment=pm.fromScene(new RoomEnvironment(),.04).texture;scene.environmentIntensity=.5;
+const cam=new THREE.PerspectiveCamera(35,1920/1080,.5,30000);
+const SUN=new THREE.Vector3(.35,.86,-.36).normalize();const U={time:{value:0},sun:{value:SUN},camP:{value:new THREE.Vector3()},steps:{value:160}};
+// Volumetric trade-wind cumulus below the aircraft (camera at ~24,000 ft = 7300 m; 1 scene unit = 1 m; cloud slab 600-2400 m)
+const sky=new THREE.Mesh(new THREE.SphereGeometry(20000,64,32),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,toneMapped:false,uniforms:U,
+vertexShader:`varying vec3 vd;void main(){vd=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+fragmentShader:`varying vec3 vd;uniform float time;uniform vec3 sun;uniform vec3 camP;uniform int steps;
+float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
+float fbm2(vec2 p){float s=0.,a=.5;for(int i=0;i<6;i++){s+=a*n2(p);p=p*2.03+vec2(1.7,9.2);a*=.5;}return s;}
+float h3(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+vec3 hv(vec3 p){p=vec3(dot(p,vec3(127.1,311.7,74.7)),dot(p,vec3(269.5,183.3,246.1)),dot(p,vec3(113.5,271.9,124.6)));return fract(sin(p)*43758.5453);}
+float wor(vec3 x){vec3 i=floor(x),f=fract(x);float m=1.;for(int a=-1;a<=1;a++)for(int b=-1;b<=1;b++)for(int c=-1;c<=1;c++){vec3 g=vec3(a,b,c);vec3 r=g+hv(i+g)-f;m=min(m,dot(r,r));}return 1.-sqrt(m);}
+float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*f*(f*(f*6.-15.)+10.);
+ return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
+const float ALT=7300.,CB=600.,CT=2400.;
+float cov(vec2 xz){return fbm2(xz*.00011)*.75+fbm2(xz*.00042+7.)*.35;}            // where clouds are (2D map)
+float dens(vec3 p,bool hi){float hgt=(p.y-CB)/(CT-CB);if(hgt<0.||hgt>1.)return 0.;
+ float c=cov(p.xz);float top=smoothstep(.60,.86,c);if(top<=0.)return 0.;         // cell coverage -> local cloud top height
+ float prof=smoothstep(0.,.06,hgt)*(1.-smoothstep(top*.85,top,hgt));if(prof<=0.)return 0.;
+ vec3 q=p*.0021;float b=wor(q)*.65+wor(q*2.3+5.)*.35;float d=prof*(.35+.65*b)-.42-(1.-n3(q*.5))*.1;if(!hi)return clamp(d*2.,0.,1.);
+ d-=(1.-wor(q*5.1))*.10*(1.-hgt*.5);return clamp(d*1.8,0.,1.);}
+void main(){vec3 d=normalize(vd);vec3 zen=vec3(.03,.13,.42),hor=vec3(.50,.68,.88);vec3 c=mix(hor,zen,pow(clamp(d.y,0.,1.),.35));
+ float sd=max(dot(d,sun),0.);
+ if(d.y>0.){vec2 uv=d.xz/max(d.y,.05);float ci=smoothstep(.55,.85,fbm2(vec2(uv.x*.6,uv.y*2.2)+vec2(time*.004,0.)));c=mix(c,vec3(.85,.9,.97),ci*.22*smoothstep(.02,.25,d.y));} // faint cirrus
+ else{vec3 o=vec3(camP.x,ALT+camP.y,camP.z-time*230.);       // flying along +z at ~230 m/s -> world moves aft
+  // ocean
+  float tO=(o.y)/max(-d.y,1e-4);vec2 oxz=o.xz+d.xz*tO;float w=fbm2(oxz*.0009);vec3 ocean=mix(vec3(.010,.085,.22),vec3(.025,.16,.32),w);
+  vec3 rf=reflect(d,vec3(0,1,0));vec2 shp=oxz+sun.xz/sun.y*1500.;ocean*=1.-.45*smoothstep(.6,.8,cov(shp));ocean+=vec3(1.,.95,.85)*pow(max(dot(rf,sun),0.),60.)*.35;
+  // clouds: march the slab
+  float t0=(o.y-CT)/-d.y,t1=(o.y-CB)/-d.y;float tmax=min(t1,160000.);vec3 col=vec3(0.);float T=1.;
+  if(t0<tmax){float dt=(tmax-t0)/float(steps);float jit=h2(gl_FragCoord.xy);float t=t0+dt*jit;
+   for(int i=0;i<256;i++){if(i>=steps||T<.02)break;vec3 p=o+d*t;float de=dens(p,t<22000.);
+    if(de>.002){float ls=0.;for(int k=1;k<=4;k++){ls+=dens(p+sun*float(k*k)*70.,false);}float L=exp(-ls*2.6);
+     float hg=(p.y-CB)/(CT-CB);vec3 amb=mix(vec3(.22,.28,.38),vec3(.55,.63,.76),hg);
+     vec3 lc=amb+vec3(1.15,1.08,.98)*L*(.85+.6*pow(sd,6.))*(1.-exp(-de*6.));      // powder: dark cores, bright rims
+     float a=1.-exp(-de*dt*.008);col+=T*a*lc;T*=1.-a;}
+    t+=dt;}}
+  c=ocean*T+col;
+  float dist=min(t0,tO);float haze=1.-exp(-dist/70000.);c=mix(c,hor*.97,haze);
+  c=mix(c,hor*.95,1.-smoothstep(.0,.06,-d.y));}
+ c+=vec3(1.,.95,.85)*(pow(sd,900.)*8.+pow(sd,16.)*.3);gl_FragColor=vec4(c,1.);}`}));scene.add(sky);
+{const es=new THREE.Scene();const sk2=sky.clone();sk2.scale.setScalar(.01);es.add(sk2);U.steps.value=40;window._env=pm.fromScene(es,0,1,400).texture;U.steps.value=160;scene.environment=window._env;scene.environmentIntensity=.6;}
+scene.add(new THREE.HemisphereLight(0xcfe0f5,0x2a4a6a,.8));const sunL=new THREE.DirectionalLight(0xfff2dc,3.2);sunL.position.copy(SUN).multiplyScalar(100);scene.add(sunL);
+const plane=new THREE.Group();scene.add(plane);
+const white=new THREE.CanvasTexture((()=>{const c=document.createElement('canvas');c.width=c.height=8;const g=c.getContext('2d');g.fillStyle='#f2f3f4';g.fillRect(0,0,8,8);return c})());white.colorSpace=THREE.SRGBColorSpace;
+// ---- Aloha 1980s livery (procedural, in aircraft space: nose +z, y up) ----
+const uInv={value:new THREE.Matrix4()};
+const atlasC=document.createElement('canvas');atlasC.width=2048;atlasC.height=768;const atlas=new THREE.CanvasTexture(atlasC);atlas.colorSpace=THREE.SRGBColorSpace;atlas.anisotropy=8;
+function drawAtlas(){const g=atlasC.getContext('2d');g.clearRect(0,0,2048,768);g.textAlign='center';g.textBaseline='middle';
+ g.fillStyle='#c8202a';g.font='210px Lobster';g.fillText('Aloha',1024,128);              // row 0: fin title
+ g.font='170px Lobster';g.fillText('Aloha',900,384);                                      // row 1: forward fuselage title
+ g.save();g.translate(1440,384);g.fillStyle='#c8202a';for(let i=0;i<5;i++){g.rotate(Math.PI*2/5);g.beginPath();g.ellipse(0,-34,18,34,0,0,Math.PI*2);g.fill();}g.fillStyle='#f2b51e';g.beginPath();g.arc(0,0,14,0,7);g.fill();g.restore(); // plumeria
+ g.fillStyle='#2a2d33';g.font='bold 150px "Liberation Sans"';g.fillText('N73711',1024,640); // row 2: registration
+ atlas.needsUpdate=true;}
+const liveryGLSL=`
+uniform sampler2D uAtlas;varying vec3 vMP;
+float h2w(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float n2w(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2w(i),h2w(i+vec2(1,0)),f.x),mix(h2w(i+vec2(0,1)),h2w(i+vec2(1,1)),f.x),f.y);}
+float band(float v,float a,float b){float w=fwidth(v)*1.2+1e-4;return smoothstep(a-w,a+w,v)-smoothstep(b-w,b+w,v);}
+vec4 txt(vec2 p,vec2 C,vec2 dz,float W,float H,float row,float s){ // p=(z,y); dz=reading dir in (screenH,y); s=side
+ vec2 q=vec2(-s*(p.x-C.x),p.y-C.y);vec2 d=normalize(vec2(-s*dz.x,dz.y));if(d.x<0.)d=-d;vec2 n=vec2(-d.y,d.x);
+ float a=dot(q,d)/W+.5,b=dot(q,n)/H+.5;if(a<0.||a>1.||b<0.||b>1.)return vec4(0.);vec4 tt=texture2D(uAtlas,vec2(a,(2.-row+b)/3.));return tt;}
+vec3 aloha(vec3 base,vec3 P){
+ vec3 Y=pow(vec3(.96,.70,.10),vec3(2.2)),O=pow(vec3(.90,.30,.13),vec3(2.2)),R=pow(vec3(.86,.42,.10),vec3(2.2));vec3 c=base;float s=P.x>=0.?1.:-1.;
+ bool fin=abs(P.x)<.75&&P.y>.35;
+ // one continuous cheatline: window line -> rounded bend -> along the fin leading edge; tapers to the nose under the windscreen
+ float kn=smoothstep(11.,15.2,P.z);float Y0=-2.04-1.06*pow(kn,1.3);float fN=1.-.78*kn;
+ float a=(P.y-Y0)/fN;float b=dot(vec2(P.z,P.y)-vec2(-13.25,1.145),vec2(.976,.219));
+ const float RB=4.0;vec2 q=vec2(RB-a,RB-b);float v=RB-(length(max(q,0.))+min(max(q.x,q.y),0.));
+ float m=1.-smoothstep(14.9,15.2,P.z);
+ c=mix(c,Y,band(v,.62,.70)*m);c=mix(c,O,band(v,.10,.62)*m);c=mix(c,Y,band(v,-.38,.10)*m);c=mix(c,R,band(v,-.56,-.46)*m);
+ if(fin){vec4 t=txt(P.zy,vec2(-11.85,2.75),vec2(.45,-.89),16.,2.0,0.,s);c=mix(c,t.rgb,t.a);}
+ else{c=mix(c,vec3(.70,.73,.76),smoothstep(-3.55,-3.75,P.y)*(1.-smoothstep(13.,14.5,P.z)));    // bare-metal belly
+   if(abs(P.x)>.35){vec4 t=txt(P.zy,vec2(10.3,-0.90),vec2(1.,0.),6.4,.8,1.,s);c=mix(c,t.rgb,t.a);
+     t=txt(P.zy,vec2(-4.6,-3.05),vec2(1.,0.),4.0,.5,2.,s);c=mix(c,t.rgb,t.a);}}
+ // ---- skin structure: circumferential butt joints, lap seams, doors, rivet rows, light weathering ----
+ if(!fin){float ln=0.;float fw=max(fwidth(P.z),fwidth(P.y));float lw=max(.012,fw*.8);
+  float zz=P.z+0.37;float cj=abs(fract(zz/2.55)-.5)*2.55;ln=max(ln,1.-smoothstep(lw*.5,lw*1.5,cj));        // butt joints
+  for(int k=0;k<3;k++){float yy=k==0?-0.92:(k==1?-3.05:-1.33);ln=max(ln,(1.-smoothstep(lw*.5,lw*1.5,abs(P.y-yy)))*.7);} // lap seams
+  // doors (L1/R1 fwd, L2/R2 aft) and overwing exits: rounded-rect outlines
+  vec4 D[3];D[0]=vec4(11.58,-2.33,.44,.93);D[1]=vec4(-9.2,-2.33,.40,.90);D[2]=vec4(-.05,-1.90,.26,.50);
+  for(int k=0;k<3;k++){vec2 q=abs(vec2(P.z,P.y)-D[k].xy)-D[k].zw+.08;float sdf=length(max(q,0.))+min(max(q.x,q.y),0.)-.08;ln=max(ln,1.-smoothstep(lw*.5,lw*1.6,abs(sdf)));}
+  float rv=(1.-smoothstep(.0,.25,abs(fract(zz/0.11)-.5)*2.))*(1.-smoothstep(lw,lw*2.,min(abs(P.y+.80),abs(P.y+3.17))))*step(fw,.02);
+  float fade=1.-smoothstep(.015,.05,fw);c*=1.-(ln*.42+rv*.18)*fade;
+  float g=n2w(P.zy*1.3)*.6+n2w(P.zy*6.)*.4;c*=.955+.045*g;                                                          // uneven paint
+  c*=1.-.10*smoothstep(-2.9,-4.3,P.y)*(.6+.4*n2w(vec2(P.z*.25,P.y*3.)));                                           // grime on the lower fuselage
+  c*=1.-.06*smoothstep(.6,1.,n2w(vec2(P.z*.9,P.y*.15)))*smoothstep(-1.5,-2.9,P.y);                                   // faint streaks below the windows
+ }
+ return c;}`;
+function livery(mm){mm.onBeforeCompile=sh=>{sh.uniforms.uInv=uInv;sh.uniforms.uAtlas={value:atlas};
+ sh.vertexShader='uniform mat4 uInv;varying vec3 vMP;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvMP=(uInv*modelMatrix*vec4(position,1.)).xyz;');
+ sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\n'+liveryGLSL).replace('#include <map_fragment>','#include <map_fragment>\ndiffuseColor.rgb=aloha(diffuseColor.rgb,vMP);');};mm.needsUpdate=true;}
+document.fonts.load('210px Lobster').then(drawAtlas);
+new GLTFLoader().load('models/b737.glb',g=>{const m=g.scene;const b=new THREE.Box3().setFromObject(m),s=new THREE.Vector3(),c=new THREE.Vector3();b.getSize(s);b.getCenter(c);m.position.sub(c);
+ window.dims=[s.x,s.y,s.z];
+ m.traverse(o=>{if(o.isMesh){const mm=o.material;const nm=(mm.name||'');
+   if(/^b737_paint_(top|side|bottom)$/.test(nm)){mm.map=white;mm.color.set(0xffffff);mm.metalness=.2;mm.roughness=.33;livery(mm);}
+   if(/nac_paint/.test(nm)){mm.map=null;mm.color.set(0xd9dce0);mm.metalness=.85;mm.roughness=.22;}   // polished aluminium nacelles (photo 1985)
+   if(/wing_paint/.test(nm)){mm.map=null;mm.color.set(0xc9ccd0);mm.metalness=.4;mm.roughness=.4;} mm.needsUpdate=true;}});
+ window.M=m;m.traverse(o=>{if(o.isMesh&&/^(eal_1|aerial_atc)$/.test(o.name))o.visible=false;});plane.add(m);
+ document.fonts.ready.then(()=>{drawAtlas();window.ready=true;});});
+// gear retracted? hide gear meshes by name later if needed
+window.renderAt=t=>{U.time.value=t;
+ const L=Math.max(...window.dims);// model nose direction: +z assumed; check frames confirm
+ const SHOT=new URLSearchParams(location.search).get('shot')||'cruise';
+ if(SHOT==='crew'){ // slow push toward the cockpit windows, front-left, plane gently bobbing
+  const k=t/9.4;plane.position.set(0,Math.sin(t*.7)*.15,0);plane.rotation.set(Math.sin(t*.5)*.006,0,Math.sin(t*.6)*.01);
+  cam.fov=lerp(32,25,k);cam.position.set(-L*.45+k*L*.04,L*.05,L*.70-k*L*.04);cam.lookAt(0,L*.025,L*.40);}
+ else if(SHOT==='climb'){ // chase from below-left: nose-up climb leveling off at the end
+  const k=t/9.7;const pitch=lerp(.16,0,sm((k-.55)/.45));plane.rotation.set(-pitch,0,0);plane.position.set(0,0,0);
+  cam.fov=34;const a=-2.3+k*.35;cam.position.set(Math.cos(a)*L*1.4,-L*.10+k*L*.12,Math.sin(a)*L*1.4);cam.lookAt(0,0,0);}
+ else if(SHOT==='sideL'||SHOT==='sideR'){const sg=SHOT==='sideL'?-1:1;plane.rotation.set(0,0,0);cam.fov=30;cam.position.set(sg*L*1.9,L*.05,-L*.05);cam.lookAt(0,-L*.03,-L*.05);}
+ else {const ang=-0.55+t*.03;const R=L*1.25;cam.fov=35;cam.position.set(Math.cos(ang)*R,L*0.10,Math.sin(ang)*R);cam.lookAt(0,0,0);}
+ cam.updateProjectionMatrix();
+ sky.position.copy(cam.position);U.camP.value.copy(cam.position);plane.updateMatrixWorld(true);uInv.value.copy(plane.matrixWorld).invert();r.render(scene,cam);};
+</script></body></html>
