@@ -1,0 +1,12 @@
+S3 "The moment" - credits / licences (v2)
+- Boeing 737-200 3D model: "Boeing 737-200 - European Aviation G-CEAH" (airmuseums.co.uk, via Sketchfab), CC0 1.0 (public domain). Repainted procedurally in the Aloha 1980s livery (ext/ code). File: models/b737.glb (same as 3d/aussen). Note: the model's own README says it was "created in Blender with AI assistance".
+- Shot C (cockpitpov/) reuses the S1 assets unchanged (credit in video description, CC BY 4.0, all Sketchfab):
+  Seat: "Seat" by shah_max (8336f7cd7d1d438182d349e8e7bdb085)
+  Passenger scans: MAX 2.0 - vrcityphoto (e0487bcda9be4c1e9dcf7b8c15f994f9); 31 Female sitting with Phone - wellentiniuss877 (06d904e1d6f14869a5ffcfeca5de419b);
+  41 Sitting Person 01 - MarcXR0 (ca855b6cb7234b2093938c064a8eff67); 46 Crossed-Leg Casual Portrait - restore50 (2e16e2bf959f4887b2a87cffbff033dc);
+  47 Contemplative Stillness - restore50 (03e34d9cfd9e4c76a26da93d094a6be8); r1 Casual Seated Portrait - restore50 (0c66bb02c67f4c138614f733155b1c4f);
+  r2 Seated Man With Soda Can - restore50 (0ee1652f789d4d1b8b9c4f7694f1b0fe); r3 Portrait of a Professional Woman - restore50 (73bc1113ddcf4520888052e24c2bb6b7);
+  r5 Seated Elderly Man - restore50 (e978d46c58554476b95c2fcdda012c35); r6 Seated In Summer Light - restore50 (85d2d66c3606440a872e34e6e681b926);
+  r7 Seated Man With A Can - restore50 (dca169efcaec4558a40c5e249eedc3aa). (List and licence as in 3d/s1-kabine/README.md.)
+- Everything else is procedural/own work: crack shader (rivet rows, flaking, bulge), skin flaps, rivet/paint particles, the one-piece roof lid + 2 fragments, bent edge petals, debris, vapour, exterior cabin interior with stylised proxies (seen small from outside only), cockpit bulkhead/door/fittings, seat-map graphic. No photos, no third-party images.
+- Fonts: Barlow Condensed (SIL OFL), Lobster (SIL OFL) - same files as S1/S2/ext.

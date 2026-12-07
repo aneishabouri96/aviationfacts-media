@@ -1,0 +1,5 @@
+S6 landing 3D shots - credits / licences
+- Boeing 737-200 3D model: "Boeing 737-200 - European Aviation G-CEAH" (airmuseums.co.uk, via Sketchfab), CC0 1.0 (public domain). Repainted procedurally in the Aloha 1980s livery (code from ext/ and s3/). File: models/b737.glb (same file as 3d/aussen and S3). Note: the model's own README says it was "created in Blender with AI assistance".
+- Roof opening, torn edges, bent skin petals, cabin interior and passenger proxies: own procedural code, reused from S3.
+- Terrain, ocean, runway markings, mountains (West Maui, Haleakala), clouds, tyre smoke: procedural/own work. No photos, no map tiles, no third-party images.
+- Fonts: Barlow Condensed (SIL OFL), JetBrains Mono (SIL OFL), Lobster (SIL OFL) - same files as S2/S5-S8/ext.

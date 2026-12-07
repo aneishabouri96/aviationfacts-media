@@ -1,0 +1,6 @@
+S9 credits
+- Hawaii coastlines: hawaii.json (same file as S2; see S2 credits / konzept.md).
+- World land outlines: simplified from Natural Earth ne_10m_land (/tmp/aw/geo/land.json), public domain (naturalearthdata.com).
+- Fonts: Barlow Condensed (SIL OFL), JetBrains Mono (SIL OFL), copied from S2.
+- No photos and no AI images. All graphics are drawn in code.
+- Shot M (S9_08b): U.S. Capitol line drawing, law sheet and 737 outline are drawn in code (no photo). "Public Law 100-591 / Aviation Safety Research Act" (1988) from the script's source 14.

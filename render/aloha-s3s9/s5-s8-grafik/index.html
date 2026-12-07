@@ -1,0 +1,567 @@
+<!doctype html><html><head><meta charset="utf-8">
+<!-- Aloha 243 · S5–S8 graphics/photo shots, retimed to the final VO. ?scene=S5|S6|S7|S8 -> renderAt(local t). Without scene: t = s from start of S5 (S6 61.85, S7 112.67, S8 150.35). ?t=x preview. -->
+<style>
+@font-face{font-family:Barlow;src:url(fonts/BarlowCondensed-800.woff);font-weight:800}
+@font-face{font-family:Barlow;src:url(fonts/BarlowCondensed-500.woff);font-weight:500}
+@font-face{font-family:Mono;src:url(fonts/JetBrainsMono-700.woff);font-weight:700}
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#0b1622;font-family:Barlow;color:#fff}
+.shot{position:absolute;inset:0;opacity:0;overflow:hidden}
+.ph{position:absolute;left:50%;top:50%;transform-origin:50% 50%;will-change:transform}
+.credit{position:absolute;left:80px;bottom:36px;font-weight:500;font-size:22px;letter-spacing:2px;color:#d8d8d8;text-shadow:0 2px 8px rgba(0,0,0,.9)}
+.tag{position:absolute;right:80px;bottom:36px;font-weight:500;font-size:20px;letter-spacing:4px;color:rgba(255,255,255,.55)}
+.card{position:absolute;left:80px;top:70px;background:rgba(17,17,17,.82);padding:18px 28px 16px;border-left:8px solid #FFCC00}
+.card .k{font-weight:500;font-size:26px;letter-spacing:4px;color:#FFCC00}
+.card .v{font-weight:800;font-size:64px;line-height:1;text-transform:uppercase}
+.card.r{left:auto;right:80px;border-left:none;border-right:8px solid #FFCC00;text-align:right}
+.card.b{top:auto;bottom:110px}
+.vig{position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 55%,rgba(0,0,0,.5) 100%)}
+.grain{position:absolute;inset:0;opacity:.07;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/></filter><rect width='200' height='200' filter='url(%23n)'/></svg>")}
+.ro{position:absolute;right:80px;top:70px;background:rgba(10,18,28,.86);border:2px solid rgba(255,204,0,.55);padding:14px 22px;font-family:Mono;font-size:40px;line-height:1.35;color:#fff;min-width:380px}
+.ro span{display:inline-block;width:150px;font-family:Barlow;font-weight:500;font-size:24px;letter-spacing:3px;color:#FFCC00;vertical-align:middle}
+.ro i{font-style:normal;font-size:24px;color:#9fb0bf;margin-left:8px}
+.radio{position:absolute;left:50%;bottom:70px;transform:translateX(-50%);width:1180px;background:rgba(8,12,18,.9);border-left:8px solid #FFCC00;padding:20px 30px 22px;box-shadow:0 10px 40px rgba(0,0,0,.6)}
+.radio .k{font-weight:500;font-size:24px;letter-spacing:4px;color:#FFCC00}
+.radio .t{font-weight:800;font-size:56px;letter-spacing:1px;margin-top:6px;min-height:62px}
+svg text{font-family:Barlow}
+.big{position:absolute;left:0;right:0;text-align:center;font-weight:800;text-transform:uppercase;line-height:.95}
+</style></head><body>
+
+<!-- ============ S5 ============ -->
+<div class="shot" id="S5_map"><svg id="m1" width="1920" height="1080"></svg>
+ <div class="ro" id="ro1"></div>
+ <div class="card" id="S5_mapc"><div class="k">NEAREST RUNWAY</div><div class="v">KAHULUI, MAUI</div></div>
+ <div class="radio" id="S5_radio"><div class="k">RADIO · FIRST OFFICER TOMPKINS → KAHULUI TOWER</div><div class="t" id="S5_rt"></div><svg id="S5_wave" width="1120" height="40" style="display:block;margin-top:8px"></svg></div>
+ <div class="tag">SIMPLIFIED TRACK</div></div>
+
+<div class="shot" id="S5_nocontact"><svg id="c1" width="1920" height="1080"></svg>
+ <div class="card" id="S5_ncc"><div class="k">FLIGHT ATTENDANT → COCKPIT</div><div class="v">NOTHING GETS THROUGH</div></div><div class="tag">SCHEMATIC</div></div>
+
+<div class="shot" id="S5_honda"><svg id="c2" width="1920" height="1080"></svg>
+ <div class="card b" id="S5_hc"><div class="k">FLIGHT ATTENDANT</div><div class="v">MICHELLE HONDA</div></div><div class="tag">SCHEMATIC</div></div>
+
+<div class="shot" id="S5_becklin"><svg id="c3" width="1920" height="1080"></svg>
+ <div class="card b" id="S5_bc"><div class="k">PASSENGER · BACK ROW</div><div class="v">ERIC BECKLIN</div></div>
+ <div class="card r" id="S5_bc2"><div class="k">THE LIFE VEST CARD</div><div class="v">OVER AND OVER</div></div><div class="tag">ILLUSTRATION</div></div>
+
+<div class="shot" id="S5_debris"><svg id="c4" width="1920" height="1080"></svg>
+ <div class="card b" id="S5_dc"><div class="k">IN THE CABIN</div><div class="v">FLYING DEBRIS</div></div><div class="tag">SCHEMATIC</div></div>
+
+<div class="shot" id="S5_engine"><svg id="e1" width="1920" height="1080"></svg>
+ <div class="card" id="S5_ec"><div class="k">THEN</div><div class="v">THE LEFT ENGINE QUITS</div></div>
+ <div class="card b" id="S5_ec2" style="left:50%;transform:translateX(-50%);border-left:none;border-top:8px solid #FFCC00;text-align:center"><div class="v">ONE ENGINE · HALF A ROOF</div></div><div class="tag">SCHEMATIC</div></div>
+
+<div class="shot" id="S5_strain"><svg id="f1" width="1920" height="1080"></svg>
+ <div class="ro" id="ro2"></div>
+ <div class="card b" id="S5_sc"><div class="k">EVERY BUMP · EVERY TURN</div><div class="v">HOW MUCH MORE CAN IT TAKE?</div></div><div class="tag">SCHEMATIC</div></div>
+
+<!-- ============ S6 ============ -->
+<div class="shot" id="S6_gear"><svg id="g1" width="1920" height="1080"></svg>
+ <div class="card b" id="S6_gc"><div class="k">GEAR DOWN</div><div class="v">NOSE GEAR NOT CONFIRMED</div></div><div class="tag">SCHEMATIC</div></div>
+
+<div class="shot" id="S6_speed"><svg id="p1" width="1920" height="1080"></svg>
+ <div class="card" id="S6_sc1"><div class="k">THE SLOWER IT FLIES</div><div class="v">THE HARDER TO CONTROL</div></div>
+ <div class="card" id="S6_sc2"><div class="k">FASTER THAN NORMAL</div><div class="v">AROUND 170 KNOTS</div></div><div class="tag">SCHEMATIC</div></div>
+
+<div class="shot" id="S6_touch"><svg id="m2" width="1920" height="1080"></svg>
+ <div class="card" id="S6_tc"><div class="k">TOUCHDOWN · RUNWAY 02</div><div class="v" id="S6_clock" style="font-size:110px">1:57 PM</div></div>
+ <div class="card r b" id="S6_tc2"><div class="k">AFTER THE ROOF TORE AWAY</div><div class="v">13 MINUTES</div></div><div class="tag">SIMPLIFIED</div></div>
+
+<div class="shot" id="S6_roll"><svg id="p2" width="1920" height="1080"></svg>
+ <div class="ro" id="ro3" style="min-width:300px"></div>
+ <div class="card" id="S6_rc"><div class="k">THEN THE NOSE COMES DOWN</div><div class="v">THE NOSE GEAR HOLDS</div></div><div class="tag">SCHEMATIC</div></div>
+
+<div class="shot" id="S6_ph07"><img class="ph" id="I07a" src="img/07.jpg"><div class="vig"></div><div class="grain"></div>
+ <div class="credit">Flight 243 at Kahului, April 28, 1988 · Photo: NTSB (public domain)</div></div>
+
+<div class="shot" id="S6_ph06"><img class="ph" id="I06a" src="img/06.jpg"><div class="vig"></div><div class="grain"></div>
+ <div class="credit">Photo: NTSB (public domain)</div></div>
+
+<div class="shot" id="S6_yes" style="background:#05090e"><img class="ph" id="I07b" src="img/07.jpg" style="filter:blur(6px) brightness(.38)"><div class="vig"></div>
+ <div class="big" id="S6_y1" style="top:250px;font-size:200px">YES.</div>
+ <div class="big" id="S6_y2" style="top:450px;font-size:230px;color:#FFCC00">IT CAN FLY.</div>
+ <div class="big" id="S6_y3" style="top:740px;font-size:84px;font-weight:500;letter-spacing:10px">THIS ONE DID.</div>
+ <div class="credit">Photo: NTSB (public domain)</div></div>
+
+<!-- ============ S7 ============ -->
+<div class="shot" id="S7_triage"><img class="ph" id="I07c" src="img/07.jpg" style="filter:brightness(.82) contrast(1.05)"><div class="vig"></div><div class="grain"></div>
+ <div class="card" id="S7_tc1"><div class="k">MAUI, 1988</div><div class="v">NO EMERGENCY PLAN</div></div>
+ <div class="card" id="S7_tc2"><div class="k">TWO FORMER PARAMEDICS</div><div class="v">TRIAGE ON THE RUNWAY</div></div>
+ <div class="credit">Kahului Airport, April 28, 1988 · Photo: NTSB (public domain)</div></div>
+
+<div class="shot" id="S7_vans" style="background:#0a1420"><svg id="v1" width="1920" height="1080"></svg>
+ <div class="card" id="S7_vc1"><div class="k">MAUI'S AIRPORT</div><div class="v">ONLY A FEW AMBULANCES</div></div>
+ <div class="card r b" id="S7_vc2"><div class="k">LOCAL TOUR COMPANIES</div><div class="v">SEND THEIR VANS</div></div><div class="tag">ILLUSTRATION</div></div>
+
+<div class="shot" id="S7_count" style="background:#0a1420"><svg id="d1" width="1920" height="1080"></svg>
+ <div class="big" style="top:110px;font-size:120px"><span id="S7_n">0</span> INJURED</div>
+ <div class="big" id="S7_s" style="top:236px;font-size:64px;color:#FFCC00;letter-spacing:6px">8 SERIOUSLY</div></div>
+
+<div class="shot" id="S7_mem" style="background:#060a10"><svg id="r1" width="1920" height="1080"></svg>
+ <div class="big" id="S7_m0" style="top:300px;font-size:30px;font-weight:500;letter-spacing:12px;color:#c9b682">FLIGHT ATTENDANT</div>
+ <div class="big" id="S7_m1" style="top:350px;font-size:150px;letter-spacing:4px">CLARABELLE LANSING</div>
+ <div class="big" id="S7_m2" style="top:540px;font-size:54px;font-weight:500;letter-spacing:8px;color:#e8e2d4">58 YEARS OLD · 37 YEARS WITH ALOHA</div>
+ <div class="big" id="S7_m3" style="top:700px;font-size:40px;font-weight:500;letter-spacing:14px;color:#8d98a3">NEVER FOUND</div></div>
+
+<!-- ============ S8 ============ -->
+<div class="shot" id="S8_q" style="background:#05090e"><img class="ph" id="I06b" src="img/06.jpg" style="filter:brightness(.22) blur(2px)"><div class="vig"></div>
+ <div class="big" id="S8_qk" style="top:300px;font-size:36px;font-weight:500;letter-spacing:14px;color:#FFCC00">THE SECOND QUESTION</div>
+ <div class="big" id="S8_qv" style="top:370px;font-size:190px"></div></div>
+
+<div class="shot" id="S8_hole"><img class="ph" id="I06c" src="img/06.jpg"><div class="vig"></div><div class="grain"></div>
+ <div class="card b" id="S8_hc"><div class="k">INVESTIGATORS REACH KAHULUI</div><div class="v">BEYOND REPAIR</div></div>
+ <div class="credit">Photo: NTSB (public domain)</div></div>
+
+<div class="shot" id="S8_apart" style="background:#05090e"><img class="ph" id="I08bg" src="img/08.jpg" style="filter:blur(14px) brightness(.35)"><img class="ph" id="I08" src="img/08.jpg" style="box-shadow:0 20px 70px rgba(0,0,0,.8);border:10px solid #e9e4d8"><div class="grain"></div>
+ <div class="card" id="S8_ac"><div class="k">RIGHT THERE, AT THE AIRPORT</div><div class="v">TAKEN APART</div></div>
+ <div class="credit">Photo: FAA (public domain)</div></div>
+
+<div class="shot" id="S8_fleet"><img class="ph" id="I02" src="img/02.jpg"><div class="vig"></div><div class="grain"></div>
+ <svg id="fl1" width="1920" height="1080" style="position:absolute;inset:0"></svg>
+ <div class="card r" id="S8_fc1"><div class="k">INSPECTORS CHECK THE FLEET</div><div class="v">MORE DAMAGED JETS</div></div>
+ <div class="card r" id="S8_fc2"><div class="k">SISTER SHIPS N73712 · N73713</div><div class="v">SCRAPPED AS WELL</div></div>
+ <div class="credit">Aloha Airlines 737-200, 1985 · Photo: Clint Groves / Wikimedia Commons (GFDL 1.2)</div></div>
+
+<div class="shot" id="S8_sea"><svg id="m3" width="1920" height="1080"></svg>
+ <div class="card" id="S8_sc"><div class="k">SOMEWHERE IN THE PACIFIC</div><div class="v">THE MISSING PIECE</div></div>
+ <div class="card r b" id="S8_sc2"><div class="v">NEVER FOUND</div></div><div class="tag">AREA APPROXIMATE</div></div>
+
+<div class="shot" id="S8_board"><img class="ph" id="I03" src="img/03.jpg"><div class="vig"></div><div class="grain"></div>
+ <svg id="b1" width="1920" height="1080" style="position:absolute;inset:0"></svg>
+ <div class="card" id="S8_bc1"><div class="k">WHILE BOARDING</div><div class="v">A CRACK IN THE SKIN</div></div>
+ <div class="card" id="S8_bc2"><div class="k">ONE PASSENGER SAW IT</div><div class="v">SHE TOLD NO ONE</div></div>
+ <div class="card r b" id="S8_bc3"><div class="k">PASSENGER</div><div class="v">GAYLE YAMAMOTO</div></div>
+ <div class="credit">An Aloha 737-200 boarding (not the accident flight) · Wikimedia Commons (GFDL) · marker position illustrative</div></div>
+
+<svg width="0" height="0" style="position:absolute"><defs>
+ <filter id="sh" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#000" flood-opacity=".55"/></filter>
+ <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <filter id="blur3"><feGaussianBlur stdDeviation="3"/></filter>
+</defs></svg>
+
+<script>
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),sm=x=>{x=cl(x);return x*x*(3-2*x)},lerp=(a,b,t)=>a+(b-a)*t,$=id=>document.getElementById(id);
+const eo=x=>{x=cl(x);return 1-Math.pow(1-x,3)};
+const NS='http://www.w3.org/2000/svg';function el(tag,at,p){const e=document.createElementNS(NS,tag);for(const k in at)e.setAttribute(k,at[k]);(p||document.body).appendChild(e);return e;}
+function txt(p,x,y,s,at={}){const t=el('text',Object.assign({x,y,fill:'#fff','font-size':40,'font-weight':800},at),p);t.textContent=s;return t;}
+const fmt=n=>Math.round(n).toLocaleString('en-US');
+function fade(id,t,a,b=1e9,d=.45){const e=$(id);const o=Math.min(sm((t-a)/d),1-sm((t-b)/d));e.style.opacity=o;return o;}
+function slideIn(id,t,a,b=1e9,dx=-40){const o=fade(id,t,a,b);const e=$(id);const base=e.dataset.base??(e.dataset.base=e.style.transform||'');e.style.transform=base+` translateX(${(1-o)*dx}px)`;return o;}
+
+// =================== TIMELINE ===================
+// Retimed to the recorded VO (master-timing.json). Shot times are SCENE-LOCAL (s from scene start).
+// Global page time = seconds from start of S5 on the master timeline (S5 starts at 95.23 s there); scene gaps of 2 s are kept,
+// so the flight model / readouts stay continuous. Render one scene with ?scene=S6 -> renderAt(t) takes local t.
+const SC={S5:0,S6:61.85,S7:112.67,S8:150.35};const SLEN={S5:59.85,S6:48.82,S7:35.68,S8:38.85};
+const SHL={
+ S5:[['S5_map',0,12.2],['S5_nocontact',12.2,22.0],['S5_honda',22.0,30.3],['S5_becklin',30.3,39.4],['S5_debris',39.4,44.9],['S5_engine',44.9,51.6],['S5_strain',51.6,59.85]],
+ // S6_speed (5.4-14.6) and S6_roll (23.6-31.6) are replaced by the 3D renders from ../s6-landung-3d in render.sh (exact frame splice).
+ S6:[['S6_gear',0,5.4],['S6_speed',5.4,14.6],['S6_touch',14.6,23.6],['S6_roll',23.6,31.6],['S6_ph07',31.6,39.6],['S6_ph06',39.6,42.6],['S6_yes',42.6,48.82]],
+ S7:[['S7_triage',0,9.1],['S7_vans',9.1,16.0],['S7_count',16.0,20.6],['S7_mem',20.6,35.68]],
+ S8:[['S8_q',0,6.2],['S8_hole',6.2,10.9],['S8_apart',10.9,14.9],['S8_fleet',14.9,25.0],['S8_sea',25.0,29.6],['S8_board',29.6,38.85]]};
+const SH=[];for(const k in SHL)for(const [id,a,b] of SHL[k])SH.push([id,SC[k]+a,SC[k]+b]);
+const SCENE=Object.assign({},SC,{END:SC.S8+SLEN.S8});
+
+// =================== flight model (illustrative) ===================
+const T_TD=SC.S6+21.0;         // touchdown moment (S6 local 21.0, VO 'touches down on runway two')
+const OGG=[-156.4305,20.8986], P0=[-156.273,20.544];          // P0 = ~23 NM SSE of Kahului
+const THR=[-156.4378,20.8863], RWE=[-156.4301,20.9041];         // runway 02 threshold / far end
+const KX=Math.cos(20.7*Math.PI/180);
+const nm=(a,b)=>Math.hypot((a[0]-b[0])*60*KX,(a[1]-b[1])*60);
+const CTRL=[P0,[-156.36,20.556],[-156.445,20.598],[-156.488,20.675],[-156.478,20.786],THR,[-156.4335,20.895],[-156.432,20.9]];
+function catmull(pts,n,closed){const out=[];const N=pts.length;const L=closed?N:N-1;for(let i=0;i<L;i++){const p0=pts[closed?(i-1+N)%N:Math.max(0,i-1)],p1=pts[i],p2=pts[(i+1)%N],p3=pts[closed?(i+2)%N:Math.min(N-1,i+2)];
+ for(let k=0;k<n;k++){const t=k/n,t2=t*t,t3=t2*t;out.push([0,1].map(j=>.5*((2*p1[j])+(-p0[j]+p2[j])*t+(2*p0[j]-5*p1[j]+4*p2[j]-p3[j])*t2+(-p0[j]+3*p1[j]-3*p2[j]+p3[j])*t3)));}}
+ if(!closed)out.push(pts[N-1]);return out;}
+const TRACK=catmull(CTRL,40,false);const CUM=[0];for(let i=1;i<TRACK.length;i++)CUM.push(CUM[i-1]+nm(TRACK[i],TRACK[i-1]));
+const TRL=CUM[CUM.length-1];const IDX_THR=40*5;const L_THR=CUM[IDX_THR];
+function trackAt(d){d=cl(d,0,TRL);let i=1;while(i<CUM.length-1&&CUM[i]<d)i++;const f=(d-CUM[i-1])/(CUM[i]-CUM[i-1]||1);const a=TRACK[i-1],b=TRACK[i];return {p:[lerp(a[0],b[0],f),lerp(a[1],b[1],f)],hdg:Math.atan2(-(b[1]-a[1]),(b[0]-a[0])*KX)};}
+function flight(t){const u=cl(t/T_TD);const d=L_THR*(u*.82+.18*u*u)+Math.max(0,t-T_TD)*0.02;   // NM along track
+ const alt=t>=T_TD?0:24000*Math.pow(1-u,1.45);const r=trackAt(d);return {u,d,alt,pos:r.p,hdg:r.hdg,dist:nm(r.p,OGG)};}
+function readout(id,t,extra=''){const f=flight(t);$(id).innerHTML=`<div><span>ALTITUDE</span>${fmt(Math.round(f.alt/10)*10).padStart(6,' ')}<i>FT</i></div><div><span>KAHULUI</span>${f.dist.toFixed(1).padStart(5,' ')}<i>NM</i></div>`+extra;}
+
+// =================== map ===================
+let geo=null;
+function proj(view){const [lon0,lat0,sc]=view;return ([lon,lat])=>[960+(lon-lon0)*sc*KX,540-(lat-lat0)*sc];}
+function pathD(pts){return pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+','+p[1].toFixed(1)).join('')+'Z';}
+function drawMap(svg,view){svg.innerHTML='';const P=proj(view);const id=svg.id;
+ const defs=el('defs',{},svg);const g=el('radialGradient',{id:'sea'+id,cx:'50%',cy:'45%',r:'75%'},defs);el('stop',{offset:'0','stop-color':'#123a5c'},g);el('stop',{offset:'1','stop-color':'#061524'},g);
+ const rel=el('radialGradient',{id:'rel'+id},defs);el('stop',{offset:'0','stop-color':'#6f8471','stop-opacity':.85},rel);el('stop',{offset:'1','stop-color':'#2b3a33','stop-opacity':0},rel);
+ el('rect',{width:1920,height:1080,fill:`url(#sea${id})`},svg);
+ const step=view[2]>3000?.05:view[2]>900?.1:.5;const sp=step*view[2];
+ for(let lon=-158;lon<=-155;lon+=step){const a=P([lon,19.5]),b=P([lon,22]);if(a[0]>-50&&a[0]<1970)el('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:'rgba(255,255,255,.05)','stroke-width':2},svg);}
+ for(let lat=19.5;lat<=22;lat+=step){const a=P([-158,lat]),b=P([-155,lat]);if(a[1]>-50&&a[1]<1130)el('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:'rgba(255,255,255,.05)','stroke-width':2},svg);}
+ const land=el('g',{},svg);
+ for(const ring of geo){const sp=catmull(ring.slice(0,-1),6,true).map(P);
+  // skip rings fully off-screen
+  let mnx=1e9,mxx=-1e9,mny=1e9,mxy=-1e9;for(const q of sp){mnx=Math.min(mnx,q[0]);mxx=Math.max(mxx,q[0]);mny=Math.min(mny,q[1]);mxy=Math.max(mxy,q[1]);}
+  if(mxx<-100||mnx>2020||mxy<-100||mny>1180)continue;const d=pathD(sp);
+  el('path',{d,fill:'none',stroke:'rgba(160,210,230,.10)','stroke-width':26,'stroke-linejoin':'round'},land);
+  el('path',{d,fill:'#2b3a33',stroke:'#8aa591','stroke-width':2.5,'stroke-linejoin':'round',filter:'url(#sh)'},land);}
+ // relief hints (Haleakala, West Maui Mtns)
+ const cp=el('clipPath',{id:'cl'+id},defs);for(const ring of geo)el('path',{d:pathD(catmull(ring.slice(0,-1),6,true).map(P))},cp);
+ const rg=el('g',{'clip-path':`url(#cl${id})`},svg);
+ for(const [lon,lat,r,o] of [[-156.25,20.71,.17,.9],[-156.59,20.87,.07,.8],[-155.47,19.82,.35,.6],[-155.6,19.47,.4,.6]]){const c=P([lon,lat]);el('ellipse',{cx:c[0],cy:c[1],rx:r*view[2]*KX,ry:r*view[2]*.85,fill:`url(#rel${id})`,opacity:o},rg);}
+ return P;}
+function apDot(svg,P,ll,label,dx,dy,anchor='start',fs=46){const [x,y]=P(ll);el('circle',{cx:x,cy:y,r:11,fill:'#FFCC00',stroke:'#111','stroke-width':4},svg);
+ txt(svg,x+dx,y+dy,label,{'font-size':fs,'text-anchor':anchor,'letter-spacing':2,style:'paint-order:stroke;stroke:#0a1622;stroke-width:8px'});return [x,y];}
+function planeIcon(svg,x,y,ang,s=1){const g=el('g',{transform:`translate(${x},${y}) rotate(${ang}) scale(${s})`},svg);
+ el('path',{d:'M26,0 L6,-3 L-4,-22 L-10,-22 L-4,-3 L-16,-2 L-22,-9 L-26,-9 L-22,0 L-26,9 L-22,9 L-16,2 L-4,3 L-10,22 L-4,22 L6,3 Z',fill:'#fff',stroke:'#111','stroke-width':2},g);return g;}
+function drawTrack(svg,P,dNow,{rest=true}={}){const pts=TRACK.slice(0,IDX_THR+1).map(P);
+ if(rest)el('path',{d:pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+','+p[1].toFixed(1)).join(''),fill:'none',stroke:'rgba(255,204,0,.55)','stroke-width':5,'stroke-dasharray':'4 16','stroke-linecap':'round'},svg);
+ let k=0;while(k<IDX_THR&&CUM[k]<dNow)k++;const done=TRACK.slice(0,k).map(P);done.push(P(trackAt(Math.min(dNow,L_THR)).p));
+ el('path',{d:done.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+','+p[1].toFixed(1)).join(''),fill:'none',stroke:'#FFCC00','stroke-width':7,'stroke-linecap':'round'},svg);}
+function runway(svg,P,w){const a=P(THR),b=P(RWE);const ang=Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI;const L=Math.hypot(b[0]-a[0],b[1]-a[1]);
+ const g=el('g',{transform:`translate(${a[0]},${a[1]}) rotate(${ang})`},svg);el('rect',{x:-4,y:-w/2-4,width:L+8,height:w+8,fill:'#0e0e0e',opacity:.6},g);el('rect',{x:0,y:-w/2,width:L,height:w,fill:'#2f3236',stroke:'#cfd3d6','stroke-width':Math.max(1.5,w*.04)},g);
+ if(w>14){for(let x=w*1.4;x<L-w*1.4;x+=w*1.1)el('rect',{x,y:-w*.03,width:w*.55,height:w*.06,fill:'#fff'},g);
+  for(let k=-3;k<=3;k++)if(k)el('rect',{x:w*.15,y:k*w*.12-w*.04,width:w*.5,height:w*.07,fill:'#fff'},g);
+  const t=el('text',{x:w*1.0,y:0,fill:'#fff','font-size':w*.42,'font-weight':800,'text-anchor':'middle','dominant-baseline':'middle',transform:`rotate(90 ${w*1.0} 0)`},g);t.textContent='02';}
+ return {a,b,ang,L};}
+
+// =================== cabin top view (world units; nose at x=0, tail right) ===================
+const ROW0=300,PITCH=78,NROW=20,GAP0=215,GAP1=640;   // open roof approx. behind cockpit to ~row 5 (approximate)
+const seatY=[-88,-58,-28,28,58,88];
+function rowX(r){return ROW0+(r-1)*PITCH;}
+function cabin(svg,cam,t,opt={}){svg.innerHTML='';const defs=el('defs',{},svg);
+ const bg=el('radialGradient',{id:'cbg'+svg.id,cx:'50%',cy:'50%',r:'70%'},defs);el('stop',{offset:0,'stop-color':'#13263a'},bg);el('stop',{offset:1,'stop-color':'#060d16'},bg);
+ el('rect',{width:1920,height:1080,fill:`url(#cbg${svg.id})`},svg);
+ // blueprint grid
+ for(let x=0;x<1920;x+=60)el('line',{x1:x,y1:0,x2:x,y2:1080,stroke:'rgba(120,170,220,.05)','stroke-width':1},svg);
+ for(let y=0;y<1080;y+=60)el('line',{x1:0,y1:y,x2:1920,y2:y,stroke:'rgba(120,170,220,.05)','stroke-width':1},svg);
+ const g=el('g',{transform:`translate(960,540) scale(${cam.s}) translate(${-cam.x},${-cam.y})`},svg);
+ const sky=el('linearGradient',{id:'sky'+svg.id,x1:0,y1:0,x2:1,y2:0},defs);el('stop',{offset:0,'stop-color':'#6fb3e6'},sky);el('stop',{offset:1,'stop-color':'#3d7fb8'},sky);
+ // wings (faint)
+ el('path',{d:'M780,-120 L1180,-760 L1290,-760 L1120,-120 Z M780,120 L1180,760 L1290,760 L1120,120 Z',fill:'rgba(140,170,200,.10)',stroke:'rgba(160,190,220,.35)','stroke-width':3},g);
+ // fuselage outline
+ const fus='M0,0 C0,-60 60,-118 170,-118 L1900,-118 C2000,-118 2100,-60 2160,-12 L2160,12 C2100,60 2000,118 1900,118 L170,118 C60,118 0,60 0,0 Z';
+ el('path',{d:fus,fill:'#16222e',stroke:'#c9d6e2','stroke-width':4},g);
+ // cockpit
+ el('path',{d:'M40,0 C40,-50 90,-96 170,-96 L205,-96 L205,96 L170,96 C90,96 40,50 40,0Z',fill:'#1d2c3a',stroke:'#8fa3b5','stroke-width':2},g);
+ for(const y of[-34,34])el('rect',{x:120,y:y-18,width:40,height:36,rx:8,fill:'#53687c'},g);
+ txt(g,90,0,'COCKPIT',{'font-size':22,'font-weight':500,'letter-spacing':3,fill:'#9fb3c6','text-anchor':'middle','dominant-baseline':'middle',transform:'rotate(-90 90 0)'});
+ // open sky region (roof gone) – drawn under seats, jagged edges
+ const top=[],bot=[];for(let x=GAP0;x<=GAP1;x+=22){top.push(`${x},${-(108-((x*37)%17))}`);bot.push(`${x},${108-((x*29)%15)}`);}
+ const gd='M'+top.join(' L')+` L${GAP1+12},-60 L${GAP1-6},0 L${GAP1+14},60 L`+bot.reverse().join(' L')+' Z';
+ el('path',{d:gd,fill:`url(#sky${svg.id})`,opacity:.55},g);
+ // seats
+ const seats=[];for(let r=1;r<=NROW;r++)for(let s=0;s<6;s++){const x=rowX(r),y=seatY[s];const st=opt.seat?opt.seat(r,s):{};
+  el('rect',{x:x-13,y:y-13,width:26,height:26,rx:6,fill:st.fill||(x<GAP1?'#6d8193':'#7d90a2'),stroke:st.stroke||'none','stroke-width':st.sw||0,opacity:st.op??1},g);
+  el('rect',{x:x+9,y:y-13,width:6,height:26,rx:2,fill:'#3b4c5c'},g);}
+ // row numbers along aisle
+ for(let r=1;r<=NROW;r+=1)if(r%2==1||r==NROW)txt(g,rowX(r),5,String(r),{'font-size':15,'font-weight':500,fill:'rgba(200,215,230,.55)','text-anchor':'middle','dominant-baseline':'middle'});
+ // wind streaks over the open section
+ const ws=el('g',{opacity:opt.wind??.8},g);for(let i=0;i<26;i++){const ph=((t*1.6+i*.137)%1);const y=-100+((i*53)%200);const x=GAP0+ph*(GAP1-GAP0+260);
+  el('line',{x1:x,y1:y,x2:x+60+((i*29)%50),y2:y,stroke:'rgba(230,245,255,.55)','stroke-width':3,'stroke-linecap':'round',opacity:Math.sin(ph*Math.PI)},ws);}
+ // jagged edge highlight
+ el('path',{d:gd,fill:'none',stroke:'#FFCC00','stroke-width':3,'stroke-dasharray':'10 8',opacity:.8},g);
+ if(opt.label!==false)txt(g,(GAP0+GAP1)/2,-150,'ROOF GONE',{'font-size':34,'letter-spacing':4,fill:'#FFCC00','text-anchor':'middle'});
+ // doors
+ for(const [x,y] of [[230,-118],[230,118],[1985,-112],[1985,112]])el('rect',{x:x-18,y:y-6,width:36,height:12,fill:'#c9d6e2'},g);
+ return g;}
+
+// =================== side view 737 (nose right, units: 1000 long) ===================
+const FUS_SIDE='M0,-20 C40,-30 120,-50 200,-55 L880,-55 C930,-55 975,-38 995,-12 C1003,0 998,14 985,22 C960,45 930,55 880,55 L300,55 C220,55 120,30 60,10 C20,0 0,-8 0,-20Z';
+function sideJet(p,{gap=true,gearN=1,gearM=1,noseOK=null,eng=true}={}){const g=el('g',{},p);
+ // tail fin + stab
+ el('path',{d:'M40,-30 L95,-250 L170,-250 L230,-55 Z',fill:'#dfe6ec',stroke:'#7c8a96','stroke-width':2},g);
+ el('path',{d:'M10,-24 L120,-36 L150,-28 L40,-14 Z',fill:'#c4ced6'},g);
+ // gear (behind fuselage)
+ if(gearM>0){el('rect',{x:470,y:40,width:12,height:75*gearM,fill:'#5c6670'},g);el('circle',{cx:476,cy:40+75*gearM+16,r:20,fill:'#1b1f23',stroke:'#4b5560','stroke-width':4},g);}
+ if(gearN>0){el('rect',{x:893,y:45,width:10,height:62*gearN,fill:noseOK===true?'#36d07a':noseOK===false?'#ff6a3d':'#5c6670'},g);el('circle',{cx:898,cy:45+62*gearN+14,r:16,fill:'#1b1f23',stroke:noseOK===true?'#36d07a':'#4b5560','stroke-width':4},g);}
+ // mask for roof gap
+ const id='gm'+Math.random().toString(36).slice(2,7);const m=el('mask',{id},g);el('rect',{x:-100,y:-400,width:1300,height:800,fill:'#fff'},m);
+ if(gap){let d='M690,-70 ';for(let x=690;x<=870;x+=15)d+=`L${x},${-14-((x*13)%11)}`;d+='L880,-70Z';el('path',{d,fill:'#000'},m);}
+ el('path',{d:FUS_SIDE,fill:'#e9eef2',stroke:'#7c8a96','stroke-width':2,mask:`url(#${id})`},g);
+ // cheatline (Aloha-like stripe, schematic)
+ el('path',{d:'M120,6 L985,6 L975,16 L140,16Z',fill:'#d96b1f',mask:`url(#${id})`},g);
+ if(gap){ // interior: seat backs visible
+  for(let x=700;x<870;x+=24)el('rect',{x,y:-26,width:9,height:22,fill:'#46535f'},g);
+  let d='M690,-55 ';for(let x=690;x<=870;x+=15)d+=`L${x},${-14-((x*13)%11)}`;el('path',{d,fill:'none',stroke:'#FFCC00','stroke-width':3},g);}
+ // windows
+ for(let x=230;x<880;x+=22){if(gap&&x>684&&x<876)continue;el('rect',{x,y:-14,width:9,height:12,rx:3,fill:'#34424f',mask:`url(#${id})`},g);}
+ el('path',{d:'M935,-40 L975,-24 L960,-14 L930,-24Z',fill:'#34424f'},g);
+ // wing + engine
+ el('path',{d:'M420,30 L640,22 L660,30 L440,44Z',fill:'#b9c3cb',stroke:'#7c8a96','stroke-width':2},g);
+ if(eng){el('path',{d:'M540,44 L700,44 C712,52 712,74 700,82 L560,82 C540,76 536,52 540,44Z',fill:'#cfd7dd',stroke:'#7c8a96','stroke-width':2},g);el('rect',{x:600,y:34,width:30,height:12,fill:'#9aa5ae'},g);}
+ return g;}
+
+// =================== top view 737 (nose up) ===================
+function topJet(p,s){const g=el('g',{transform:`scale(${s})`},p);
+ el('path',{d:'M-30,40 L-300,190 L-300,225 L-30,140 Z M30,40 L300,190 L300,225 L30,140 Z',fill:'#cfd8df',stroke:'#7c8a96','stroke-width':3},g);
+ el('path',{d:'M-22,300 L-120,360 L-120,380 L-22,355 Z M22,300 L120,360 L120,380 L22,355 Z',fill:'#cfd8df',stroke:'#7c8a96','stroke-width':3},g);
+ el('path',{d:'M0,-300 C22,-300 34,-260 34,-210 L34,320 C34,360 14,400 0,410 C-14,400 -34,360 -34,320 L-34,-210 C-34,-260 -22,-300 0,-300Z',fill:'#e9eef2',stroke:'#7c8a96','stroke-width':3},g);
+ // roof gap (top view): behind cockpit to ahead of wing
+ let d='M-30,-230 ';for(let y=-230;y<=-40;y+=12)d+=`L${-30+((y*7)%9)},${y}`;d+='L30,-40 ';for(let y=-40;y>=-230;y-=12)d+=`L${30-((y*5)%8)},${y}`;d+='Z';
+ el('path',{d,fill:'#3d7fb8',stroke:'#FFCC00','stroke-width':3},g);
+ for(let y=-220;y<-50;y+=20){el('rect',{x:-26,y,width:18,height:10,fill:'#5d6d7c'},g);el('rect',{x:8,y,width:18,height:10,fill:'#5d6d7c'},g);}
+ const engs={};for(const sx of[-1,1]){const e=el('g',{transform:`translate(${sx*150},115)`},g);el('rect',{x:-20,y:-75,width:40,height:120,rx:16,fill:'#dfe6ec',stroke:'#7c8a96','stroke-width':3},e);engs[sx]=e;}
+ return {g,engs};}
+
+// =================== helpers: photo Ken Burns ===================
+function kb(img,W,H,s,cx,cy,extra=''){const sx=Math.max(s,1920/W*1.002,1080/H*1.002);let px=-(cx-W/2)*sx,py=-(cy-H/2)*sx;const mx=(W*sx-1920)/2,my=(H*sx-1080)/2;px=cl(px,-mx,mx);py=cl(py,-my,my);
+ img.style.width=W+'px';img.style.transform=`translate(-50%,-50%) translate(${px}px,${py}px) scale(${sx}) ${extra}`;return (ix,iy)=>[960+px+(ix-W/2)*sx,540+py+(iy-H/2)*sx];}
+
+fetch('hawaii.json').then(r=>r.json()).then(j=>{geo=j;window.ready=true;const q=new URLSearchParams(location.search);if(q.get('t'))renderAt(+q.get('t'));});
+
+const _q=new URLSearchParams(location.search);const OFF=_q.get('scene')?SC[_q.get('scene')]:0;
+window.renderAt=function(t){t+=OFF;for(const [id,a,b] of SH){const e=$(id);if(!e)continue;const vis=t>=a&&t<b;e.style.opacity=vis?1:0;if(vis)render[id](t-a,b-a,t);}};
+
+const render={
+// ---------------- S5 ----------------
+S5_map(t,D,T){const z=sm(t/D);const f=flight(T);
+ const view=[lerp(-156.36,-156.39,z),lerp(20.675,20.69,z),lerp(1640,1760,z)];const svg=$('m1');const P=drawMap(svg,view);
+ // 23 NM ring
+ const o=P(OGG);const r23=23/60*view[2];const ring=sm((t-.3)/1.2);
+ el('circle',{cx:o[0],cy:o[1],r:r23,fill:'none',stroke:'rgba(255,255,255,.28)','stroke-width':3,'stroke-dasharray':'14 12',opacity:ring},svg);
+ const p0=P(P0);txt(svg,p0[0]+40,p0[1]-34,'23 NM SSE OF KAHULUI',{'font-size':36,'letter-spacing':2,fill:'#fff',opacity:ring*(1-sm((t-6)/1)),style:'paint-order:stroke;stroke:#0a1622;stroke-width:7px'});
+ drawTrack(svg,P,f.d);const thr=P(THR);runway(svg,P,16);
+ apDot(svg,P,OGG,'KAHULUI (OGG)',28,-26,'start');txt(svg,thr[0]-26,thr[1]+30,'RWY 02',{'text-anchor':'end'},{'font-size':30,'font-weight':500,'letter-spacing':2,fill:'#FFCC00'});
+ const pp=P(f.pos);el('circle',{cx:pp[0],cy:pp[1],r:28+8*Math.sin(t*5),fill:'rgba(255,204,0,.18)'},svg);planeIcon(svg,pp[0],pp[1],-f.hdg*180/Math.PI,1.5);
+ readout('ro1',T);$('ro1').style.opacity=sm((t-.4)/.5);
+ slideIn('S5_mapc',t,.15,3.2);
+ const ra=fade('S5_radio',t,4.5,D+1);const msg='ALOHA 243 · DECLARING AN EMERGENCY';const n=Math.floor(cl((t-5.2)/2.4)*msg.length);
+ const jit=Math.sin(t*41)*1.2+Math.sin(t*67)*.8;$('S5_rt').textContent=msg.slice(0,n);$('S5_rt').style.transform=`translate(${jit}px,${jit*.6}px)`;
+ const w=$('S5_wave');w.innerHTML='';for(let i=0;i<70;i++){const a=(t>5.2&&t<8.4?1:.25)*(.3+.7*Math.abs(Math.sin(i*1.7+t*19)*Math.sin(i*.37+t*7)));el('rect',{x:i*16,y:20-a*18,width:9,height:a*36,fill:'#FFCC00',opacity:.8},w);}
+},
+S5_nocontact(t,D){const k=sm(t/D);const cam={x:lerp(1450,900,k),y:lerp(10,-40,k),s:lerp(.92,.84,k)};
+ const svg=$('c1');const g=cabin(svg,cam,t);
+ // handset in aft galley -> pulses travel forward, break at the open section
+ const hx=1930,hy=0;el('circle',{cx:hx,cy:hy,r:26,fill:'#FFCC00',stroke:'#111','stroke-width':4},g);
+ el('path',{d:`M${hx-11},${hy-8} q11,-10 22,0 l-4,5 q-7,-5 -14,0 z M${hx-10},${hy+3} h20 v6 h-20z`,fill:'#111'},g);
+ txt(g,hx,hy+64,'INTERPHONE',{'font-size':24,'font-weight':500,'letter-spacing':3,fill:'#FFCC00','text-anchor':'middle'});
+ for(let i=0;i<6;i++){const ph=((t*.42+i/6)%1);const x=lerp(hx-30,GAP1+20,ph);const op=Math.sin(ph*Math.PI)*(1-sm((x-GAP1-120)/-60)*0);
+  el('path',{d:`M${x+18},-34 Q${x},0 ${x+18},34`,fill:'none',stroke:'#FFCC00','stroke-width':5,'stroke-linecap':'round',opacity:op*.9},g);}
+ // break marker + cockpit question
+ const bx=GAP1+40;const pul=.6+.4*Math.sin(t*4);
+ el('circle',{cx:bx,cy:0,r:40,fill:'rgba(255,70,50,.18)',stroke:'#ff5a3c','stroke-width':5,opacity:pul},g);
+ el('path',{d:`M${bx-18},-18 L${bx+18},18 M${bx+18},-18 L${bx-18},18`,stroke:'#ff5a3c','stroke-width':8,'stroke-linecap':'round'},g);
+ const qa=sm((t-5.9)/.8);const q=el('g',{opacity:qa},g);el('circle',{cx:140,cy:-180,r:44,fill:'#FFCC00'},q);txt(q,140,-160,'?',{'font-size':64,fill:'#111','text-anchor':'middle'});
+ txt(q,140,-250,'NO VIEW OF THE CABIN',{'font-size':30,'letter-spacing':3,fill:'#fff','text-anchor':'middle'});
+ slideIn('S5_ncc',t,4.4);},
+S5_honda(t,D){// Honda moves row to row (aft of the open section), passengers get vests
+ const r0=17,r1=8;const steps=r0-r1;const ph=cl((t-.4)/(D-1.0))*steps;const ri=Math.floor(ph),fr=ph-ri;const hx=rowX(r0)-(ri+sm(fr*1.4))*PITCH+38;
+ const cam={x:lerp(rowX(15),rowX(10),sm(t/D)),y:0,s:lerp(1.75,1.85,sm(t/D))};const svg=$('c2');
+ const g=cabin(svg,cam,t,{label:false,wind:.5,seat:(r,s)=>{const done=rowX(r)>hx-10&&r<=r0&&r>=r1;return done?{fill:'#FFCC00',stroke:'#fff',sw:2}:{}}});
+ // vest icons
+ for(let r=r1;r<=r0;r++)if(rowX(r)>hx-10)for(const y of seatY){el('path',{d:`M${rowX(r)-7},${y-9} L${rowX(r)-2},${y} L${rowX(r)-7},${y+9} M${rowX(r)-1},${y-9} L${rowX(r)-1},${y+9}`,stroke:'#b8860b','stroke-width':2.5,fill:'none'},g);}
+ // Honda marker: grips seat frames (small lateral sway per pull)
+ const sway=Math.sin(fr*Math.PI)*6;el('circle',{cx:hx,cy:sway,r:17,fill:'#fff',stroke:'#FFCC00','stroke-width':6,filter:'url(#glow)'},g);
+ for(const s of[-1,1])el('line',{x1:hx,y1:sway,x2:hx-34,y2:s*24,stroke:'#fff','stroke-width':4,'stroke-linecap':'round',opacity:.85},g);
+ txt(g,hx,-34+sway,'HONDA',{'font-size':18,'letter-spacing':2,fill:'#fff','text-anchor':'middle'});
+ slideIn('S5_hc',t,.4);},
+S5_becklin(t,D){const svg=$('c3');
+ const SW=4.4;if(t<SW){const k=sm(t/SW);const cam={x:lerp(rowX(16),rowX(20)+40,k),y:lerp(0,-30,k),s:lerp(1.7,2.5,k)};
+  const g=cabin(svg,cam,t,{label:false,wind:.3,seat:(r,s)=>r==NROW&&s==1?{fill:'#FFCC00',stroke:'#fff',sw:3}:{}});
+  const x=rowX(NROW),y=seatY[1];el('circle',{cx:x,cy:y,r:30+4*Math.sin(t*4),fill:'none',stroke:'#FFCC00','stroke-width':4},g);
+  el('rect',{width:1920,height:1080,fill:'#efe6cf',opacity:sm((t-(SW-.7))/.7)},svg);
+ }else{ // illustrated life-vest instruction card, reading loops
+  const tt=t-SW,k=sm(tt/(D-SW));svg.innerHTML='';el('rect',{width:1920,height:1080,fill:'#0b1622'},svg);
+  const g=el('g',{transform:`translate(960,560) rotate(${lerp(-2.2,1.2,k)}) scale(${lerp(1.0,1.1,k)}) translate(-760,-330)`},svg);
+  el('rect',{x:14,y:18,width:1520,height:660,rx:20,fill:'#000',opacity:.45,filter:'url(#blur3)'},g);
+  el('rect',{width:1520,height:660,rx:20,fill:'#f2ead6'},g);el('rect',{width:1520,height:90,rx:20,fill:'#c8102e'},g);el('rect',{y:60,width:1520,height:30,fill:'#c8102e'},g);
+  txt(g,40,62,'LIFE VEST · UNDER YOUR SEAT',{'font-size':50,'letter-spacing':4,fill:'#fff'});
+  const steps=['SLIP OVER HEAD','FASTEN STRAPS','PULL TABS TO INFLATE'];
+  const loop=2.15,cur=Math.floor(tt/loop*3)%3,pass=Math.floor(tt/loop);
+  for(let i=0;i<3;i++){const x=40+i*495,y=120;const on=i===cur;
+   el('rect',{x,y,width:460,height:500,rx:14,fill:on?'#fff6d6':'#fbf7ec',stroke:on?'#FFCC00':'#d6ccb4','stroke-width':on?8:3},g);
+   txt(g,x+30,y+70,String(i+1),{'font-size':70,fill:'#c8102e'});
+   // figure
+   const cx=x+230,cy=y+250;el('circle',{cx,cy:cy-90,r:42,fill:'#e7c9a9',stroke:'#333','stroke-width':4},g);
+   el('path',{d:`M${cx-80},${cy+120} C${cx-80},${cy-10} ${cx-50},${cy-40} ${cx},${cy-40} C${cx+50},${cy-40} ${cx+80},${cy-10} ${cx+80},${cy+120}Z`,fill:'#9fb3c6',stroke:'#333','stroke-width':4},g);
+   const vy=i===0?lerp(-150,0,on?sm((tt%(loop/3))/(loop/3)):1):0;
+   el('path',{d:`M${cx-60},${cy-30+vy} L${cx-20},${cy-30+vy} L${cx-10},${cy+70+vy} L${cx-60},${cy+80+vy}Z M${cx+60},${cy-30+vy} L${cx+20},${cy-30+vy} L${cx+10},${cy+70+vy} L${cx+60},${cy+80+vy}Z`,fill:'#ffb400',stroke:'#7a5200','stroke-width':4},g);
+   if(i>=1)el('line',{x1:cx-60,y1:cy+60,x2:cx+60,y2:cy+60,stroke:'#333','stroke-width':6},g);
+   if(i===2){el('rect',{x:cx-70,y:cy+82,width:16,height:30,fill:'#c8102e'},g);el('rect',{x:cx+54,y:cy+82,width:16,height:30,fill:'#c8102e'},g);}
+   txt(g,x+230,y+470,steps[i],{'font-size':40,fill:'#222','text-anchor':'middle','letter-spacing':1});}
+  // reading line sweeps
+  const rx=40+(tt%loop)/loop*1480;el('rect',{x:rx-6,y:110,width:12,height:520,rx:6,fill:'#FFCC00',opacity:.55},g);
+  txt(svg,1840,1000,'READ ×'+(pass+1),{'font-size':44,fill:'#FFCC00','text-anchor':'end','letter-spacing':3,opacity:sm((tt-.8)/.4)});}
+ fade('S5_bc',t,.3,SW-.6);fade('S5_bc2',t,D-1.9);},
+S5_debris(t,D){const k=sm(t/D);const cam={x:lerp(900,1050,k),y:0,s:lerp(1.05,1.15,k)};const svg=$('c4');
+ const g=cabin(svg,cam,t,{seat:(r,s)=>r==9&&s==4?{fill:`rgba(255,90,60,${.5+.4*Math.sin(t*3)})`,stroke:'#ff5a3c',sw:3}:{}});
+ for(let i=0;i<34;i++){const ph=((t*.55+i*.0731)%1);const x=GAP1-80+ph*1300;const y=-100+((i*61)%200)+Math.sin(ph*8+i)*14;const rot=ph*720+i*40;const s=6+(i%5)*3;
+  el('path',{d:`M${-s},${-s*.6} L${s},${-s*.3} L${s*.4},${s*.7} Z`,fill:'#cfd6dc',opacity:Math.sin(ph*Math.PI)*.9,transform:`translate(${x},${y}) rotate(${rot})`},g);
+  el('line',{x1:x-50,y1:y,x2:x-8,y2:y,stroke:'rgba(220,230,240,.35)','stroke-width':2,opacity:Math.sin(ph*Math.PI)},g);}
+ slideIn('S5_dc',t,.25);},
+S5_engine(t,D){const svg=$('e1');svg.innerHTML='';const k=sm(t/D);
+ const bg=el('radialGradient',{id:'ebg',cx:'50%',cy:'50%',r:'70%'},el('defs',{},svg));el('stop',{offset:0,'stop-color':'#13263a'},bg);el('stop',{offset:1,'stop-color':'#060d16'},bg);el('rect',{width:1920,height:1080,fill:'url(#ebg)'},svg);
+ const world=el('g',{transform:`translate(960,${lerp(560,540,k)}) rotate(${lerp(-8,-3,k)}) scale(${lerp(1.0,1.08,k)})`},svg);
+ const {engs}=topJet(world,1.15);
+ const fail=sm((t-1.0)/1.6);
+ // left engine (sx=-1) loses thrust: exhaust shrinks, ring red
+ for(const sx of[-1,1]){const e=engs[sx];const pw=sx<0?1-fail:1;for(let i=0;i<6;i++){const ph=(t*2.2+i/6)%1;el('ellipse',{cx:0,cy:60+ph*160*pw,rx:12+ph*10,ry:16,fill:'rgba(200,225,255,.35)',opacity:(1-ph)*pw},e);}
+  el('rect',{x:-26,y:-81,width:52,height:132,rx:20,fill:'none',stroke:sx<0?`rgba(255,90,60,${fail})`:'rgba(80,220,140,.9)','stroke-width':6},e);}
+ // N1 gauges
+ const gauge=(cx,cy,val,label,bad)=>{const gg=el('g',{transform:`translate(${cx},${cy})`},svg);el('circle',{r:120,fill:'rgba(10,18,28,.9)',stroke:bad?'#ff5a3c':'#FFCC00','stroke-width':5},gg);
+  for(let i=0;i<=10;i++){const a=(-220+i*26)*Math.PI/180;el('line',{x1:Math.cos(a)*96,y1:Math.sin(a)*96,x2:Math.cos(a)*110,y2:Math.sin(a)*110,stroke:'#9fb0bf','stroke-width':3},gg);}
+  const a=(-220+val*2.6)*Math.PI/180;el('line',{x1:0,y1:0,x2:Math.cos(a)*92,y2:Math.sin(a)*92,stroke:'#fff','stroke-width':7,'stroke-linecap':'round'},gg);el('circle',{r:10,fill:'#fff'},gg);
+  txt(gg,0,64,Math.round(val)+'%',{'font-family':'Mono','font-size':34,'text-anchor':'middle',fill:'#fff'});txt(gg,0,-150,label,{'font-size':34,'letter-spacing':4,'text-anchor':'middle',fill:bad?'#ff5a3c':'#FFCC00'});
+  return gg;};
+ const n1L=lerp(84,0,fail)+Math.sin(t*9)*.6*(1-fail),n1R=88+Math.sin(t*7)*.5;
+ gauge(330,600,n1L,'LEFT ENGINE',fail>.5);gauge(1590,600,n1R,'RIGHT ENGINE',false);
+ txt(svg,330,790,fail>.5?'FAILED':'RUNNING',{'font-size':46,'letter-spacing':6,'text-anchor':'middle',fill:fail>.5?'#ff5a3c':'#7fe0a6'});
+ txt(svg,1590,790,'RUNNING',{'font-size':46,'letter-spacing':6,'text-anchor':'middle',fill:'#7fe0a6'});
+ slideIn('S5_ec',t,.15,1.9);fade('S5_ec2',t,2.2);},
+S5_strain(t,D,T){const svg=$('f1');svg.innerHTML='';const k=sm(t/D);
+ const defs=el('defs',{},svg);const sk=el('linearGradient',{id:'fsky',x1:0,y1:0,x2:0,y2:1},defs);el('stop',{offset:0,'stop-color':'#2f6ea8'},sk);el('stop',{offset:1,'stop-color':'#9cc6e6'},sk);
+ el('rect',{width:1920,height:1080,fill:'url(#fsky)'},svg);
+ // drifting cloud bands
+ for(let i=0;i<7;i++){const x=((i*420-t*260)%2600+2600)%2600-400;el('ellipse',{cx:x,cy:760+i*40,rx:380,ry:40,fill:'#fff',opacity:.18},svg);}
+ // bumps: smooth + occasional jolts
+ const jolt=Math.exp(-30*Math.pow((t%2.6)-0.3,2))*Math.sin(t*40);const by=Math.sin(t*1.7)*10+jolt*9,rot=Math.sin(t*1.1)*1.2+jolt*.6;
+ const g=el('g',{transform:`translate(${lerp(1010,930,k)},${470+by}) rotate(${rot}) scale(${lerp(1.42,1.55,k)}) translate(-500,0)`},svg);
+ sideJet(g,{gearN:0,gearM:0});
+ // stress lines around the opening
+ const pul=.5+.5*Math.sin(t*6);for(let i=0;i<5;i++){const o=6+i*12;el('path',{d:`M${690-o},${-40-o*.3} C${690-o},${30+o} ${880+o},${30+o} ${880+o},${-40-o*.3}`,fill:'none',stroke:'#ff5a3c','stroke-width':3,opacity:(.55-i*.1)*(.5+.5*Math.sin(t*6-i*.8))},g);}
+ for(const x of[660,905]){el('circle',{cx:x,cy:-40,r:14+6*pul,fill:'none',stroke:'#FFCC00','stroke-width':4,opacity:.9},g);}
+ readout('ro2',T);slideIn('S5_sc',t,.6);},
+// ---------------- S6 ----------------
+S6_gear(t,D){const svg=$('g1');svg.innerHTML='';const k=sm(t/D);
+ const defs=el('defs',{},svg);const pg=el('linearGradient',{id:'pnl',x1:0,y1:0,x2:0,y2:1},defs);el('stop',{offset:0,'stop-color':'#3a4148'},pg);el('stop',{offset:1,'stop-color':'#22272c'},pg);
+ el('rect',{width:1920,height:1080,fill:'#0b0f13'},svg);
+ const z=lerp(1.0,1.22,k);const g=el('g',{transform:`translate(960,520) scale(${z}) translate(${lerp(0,-40,k)},${lerp(0,30,k)}) translate(-960,-540)`},svg);
+ el('rect',{x:300,y:170,width:1320,height:700,rx:24,fill:'url(#pnl)',stroke:'#59626b','stroke-width':4},g);
+ for(const [x,y] of[[330,200],[1590,200],[330,840],[1590,840]]){el('circle',{cx:x,cy:y,r:10,fill:'#15181b'},g);el('line',{x1:x-6,y1:y-6,x2:x+6,y2:y+6,stroke:'#59626b','stroke-width':2},g);}
+ // lever: up -> down
+ const lv=sm((t-.3)/.8);const ly=lerp(330,690,lv);
+ el('rect',{x:1340,y:300,width:26,height:430,rx:10,fill:'#111'},g);txt(g,1353,272,'UP',{'font-size':32,'font-weight':500,'text-anchor':'middle',fill:'#d0d4d8'});txt(g,1353,790,'DN',{'font-size':32,'font-weight':500,'text-anchor':'middle',fill:'#d0d4d8'});
+ el('rect',{x:1347,y:Math.min(330,ly),width:12,height:Math.abs(ly-330)+2,fill:'#9aa3ab'},g);
+ el('circle',{cx:1353,cy:ly,r:46,fill:'#e8e8e8',stroke:'#777','stroke-width':4},g);el('rect',{x:1323,y:ly-10,width:60,height:20,rx:8,fill:'#bbb'},g);
+ txt(g,1353,850,'LANDING GEAR',{'font-size':30,'font-weight':500,'letter-spacing':4,'text-anchor':'middle',fill:'#d0d4d8'});
+ // three lights: transit red, then L/R green; nose stays unconfirmed
+ const lamps=[['LEFT',470,520],['NOSE',760,380],['RIGHT',1050,520]];
+ for(const [n,x,y] of lamps){let col='#2a2f34',glow=0;const tr=t>1.0&&t<2.3;
+  if(tr){col='#c9302c';glow=.8;}
+  if(t>=2.3){if(n==='NOSE'){const fl=(Math.sin(t*9)>.2)?1:0;col=fl?'#c9302c':'#3b2a2a';glow=fl*.7;}else{col='#2fd36e';glow=1;}}
+  el('rect',{x:x-90,y:y-70,width:180,height:140,rx:12,fill:'#111',stroke:'#555','stroke-width':3},g);
+  el('rect',{x:x-74,y:y-54,width:148,height:108,rx:8,fill:col,filter:glow?'url(#glow)':'',opacity:.95},g);
+  txt(g,x,y+12,'GEAR',{'font-size':34,'text-anchor':'middle',fill:glow?'#111':'#555'});txt(g,x,y+110,n,{'font-size':34,'font-weight':500,'letter-spacing':4,'text-anchor':'middle',fill:'#d0d4d8'});}
+ const q=sm((t-2.8)/.5);const pr=1+.06*Math.sin(t*6);el('circle',{cx:760,cy:380,r:140*pr,fill:'none',stroke:'#FFCC00','stroke-width':7,opacity:q},g);
+ txt(g,760,212,'NOT LOCKED?',{'font-size':48,'letter-spacing':4,'text-anchor':'middle',fill:'#FFCC00',opacity:q},g);
+ fade('S6_gc',t,2.6);},
+S6_speed(t,D,T){const svg=$('p1');svg.innerHTML='';const k=sm(t/D);
+ const defs=el('defs',{},svg);const sk=el('linearGradient',{id:'psky',x1:0,y1:0,x2:0,y2:1},defs);el('stop',{offset:0,'stop-color':'#1d4f80'},sk);el('stop',{offset:1,'stop-color':'#8fbfe2'},sk);
+ el('rect',{width:1920,height:1080,fill:'url(#psky)'},svg);
+ // ground / sea, runway far right, glide path
+ el('rect',{y:900,width:1920,height:180,fill:'#2c3a31'},svg);el('rect',{x:1300,y:892,width:620,height:16,fill:'#34383c'},svg);
+ for(let x=1340;x<1920;x+=70)el('rect',{x,y:898,width:36,height:4,fill:'#fff'},svg);
+ txt(svg,1320,960,'KAHULUI · RWY 02',{'font-size':34,'font-weight':500,'letter-spacing':3,fill:'#e5ebef'});
+ el('line',{x1:-100,y1:330,x2:1330,y2:895,stroke:'rgba(255,255,255,.5)','stroke-width':3,'stroke-dasharray':'16 14'},svg);
+ const u=lerp(.22,.66,k);const x=lerp(-100,1330,u),y=lerp(330,895,u);
+ const bob=Math.sin(t*2.1)*6+Math.sin(t*5.3)*3;
+ const g=el('g',{transform:`translate(${x},${y-40+bob}) rotate(${Math.sin(t*1.7)*1.5}) scale(.78) translate(-560,-120)`},svg);sideJet(g,{gearN:1,gearM:1});
+ // speed tape (right side, clear of the aircraft)
+ const TP=el('g',{transform:'translate(1490,40)'},svg);
+ const spd=lerp(195,170,sm(t/4.5))+Math.sin(t*3)*1.2;
+ const tp=el('g',{transform:'translate(120,540)'},TP);el('rect',{x:0,y:-300,width:170,height:600,fill:'rgba(10,18,28,.8)',stroke:'rgba(255,255,255,.4)','stroke-width':2},tp);
+ const cp=el('clipPath',{id:'tpc'},defs);el('rect',{x:120,y:240,width:170,height:600},cp);const tg=el('g',{'clip-path':'url(#tpc)'},TP);
+ for(let v=100;v<=260;v+=10){const yy=540+(spd-v)*9;if(yy<220||yy>860)continue;el('line',{x1:250,y1:yy,x2:290,y2:yy,stroke:'#fff','stroke-width':3},tg);if(v%20==0)txt(tg,240,yy+12,String(v),{'font-family':'Mono','font-size':32,'text-anchor':'end',fill:'#fff'});}
+ el('path',{d:'M110,500 L300,500 L330,540 L300,580 L110,580Z',fill:'#000',stroke:'#FFCC00','stroke-width':4},TP);
+ txt(TP,280,557,Math.round(spd),{'font-family':'Mono','font-size':50,'text-anchor':'end',fill:'#FFCC00'});txt(TP,205,890,'KNOTS',{'font-size':30,'letter-spacing':4,'text-anchor':'middle',fill:'#fff'});
+ readout('ro2x',T);
+ slideIn('S6_sc1',t,.3,4.4);slideIn('S6_sc2',t,4.8);},
+S6_touch(t,D,T){const f=flight(T);const k=t/D;
+ // zoom from approach to runway (exponential)
+ const sc=Math.exp(lerp(Math.log(3600),Math.log(34000),sm(k*1.15)));const tgt=[lerp(f.pos[0],-156.434,sm(k*1.3)),lerp(f.pos[1],20.895,sm(k*1.3))];
+ const svg=$('m2');const P=drawMap(svg,[tgt[0],tgt[1],sc]);
+ const rw=runway(svg,P,Math.max(14,sc*0.0015));drawTrack(svg,P,f.d,{rest:true});
+ const pp=P(f.pos);planeIcon(svg,pp[0],pp[1],-f.hdg*180/Math.PI,lerp(1.4,3.2,sm(k*1.2)));
+ if(T>=T_TD){const a=sm((T-T_TD)/.4);el('circle',{cx:pp[0],cy:pp[1],r:60+(T-T_TD)*60,fill:'none',stroke:'#FFCC00','stroke-width':4,opacity:(1-cl((T-T_TD)/1.2))},svg);}
+ const tdk=t>=1.4;$('S6_clock').textContent=tdk?'1:58 PM':'1:57 PM';$('S6_clock').style.color=tdk?'#FFCC00':'#fff';
+ slideIn('S6_tc',t,.2);fade('S6_tc2',t,2.5);},
+S6_roll(t,D){const svg=$('p2');svg.innerHTML='';
+ // kinematics: x position (world px), speed 170 -> 0
+ const tdT=.7,noseT=3.4,stopT=7.0;const v0=900; // px/s at 170 kt (stylised)
+ const sp=t<stopT?v0*Math.pow(1-t/stopT,1.3):0;const kt=170*sp/v0;
+ let pos=0;{const n=60;for(let i=0;i<n;i++){const tt=Math.min(t,stopT)*i/n;pos+=v0*Math.pow(1-tt/stopT,1.3)*Math.min(t,stopT)/n;}}
+ const defs=el('defs',{},svg);const sk=el('linearGradient',{id:'rsky',x1:0,y1:0,x2:0,y2:1},defs);el('stop',{offset:0,'stop-color':'#4a86bd'},sk);el('stop',{offset:1,'stop-color':'#c9dfee'},sk);
+ el('rect',{width:1920,height:1080,fill:'url(#rsky)'},svg);
+ // distant mountains (West Maui) parallax
+ el('path',{d:`M${-200-pos*.03},760 Q${300-pos*.03},560 ${700-pos*.03},700 T${1600-pos*.03},690 T${2400-pos*.03},760 Z`,fill:'#6d8a86',opacity:.7},svg);
+ el('rect',{y:760,width:1920,height:320,fill:'#3e5640'},svg);el('rect',{y:800,width:1920,height:90,fill:'#3a3d40'},svg);
+ for(let i=-2;i<30;i++){const x=((i*260-pos)%5200+5200)%5200-260;el('rect',{x,y:842,width:130,height:8,fill:'#e8e8e8'},svg);}
+ for(let i=-2;i<30;i++){const x=((i*480-pos*1.2)%7200+7200)%7200-300;el('rect',{x,y:920,width:6,height:22,fill:'#ffd000',opacity:.7},svg);}
+ // aircraft: descends to touchdown then nose lowers
+ const sink=t<tdT?lerp(-40,0,eo(t/tdT)):0;const pitch=t<noseT?lerp(-4.5,-4.0,t/noseT)*(t<2.2?1:1-sm((t-2.2)/(noseT-2.2))):0;
+ const camx=lerp(860,980,sm(t/D));const g=el('g',{transform:`translate(${camx},${822+sink}) rotate(${pitch},476,140) scale(.95) translate(-560,-140)`},svg);
+ sideJet(g,{noseOK:t>noseT+.1?true:null});
+ // tyre smoke at touchdown / nose contact
+ const puff=(cx,cy,t0)=>{const a=t-t0;if(a<0||a>1.8)return;for(let i=0;i<5;i++)el('circle',{cx:cx-a*(180+i*40),cy:cy-a*20-i*6,r:20+a*60+i*8,fill:'#f2f2f2',opacity:(1-a/1.8)*.5},svg);};
+ puff(camx-80,840,tdT);puff(camx+320,842,noseT);
+ $('ro3').innerHTML=`<div><span>SPEED</span>${String(Math.round(kt)).padStart(4,' ')}<i>KT</i></div>`;
+ txt(svg,1880,1000,t<noseT?'MAIN WHEELS DOWN':t<stopT?'NOSE GEAR DOWN':'STOPPED',{'font-size':44,'letter-spacing':5,'text-anchor':'end',fill:'#fff',style:'paint-order:stroke;stroke:#1a2430;stroke-width:6px'});
+ slideIn('S6_rc',t,noseT+.4);},
+S6_ph07(t,D){kb($('I07a'),1920,1052,lerp(1.18,1.26,sm(t/D)),lerp(1300,880,sm(t/D)),lerp(470,450,t/D));},
+S6_ph06(t,D){kb($('I06a'),1920,1244,lerp(1.06,1.16,sm(t/D)),lerp(1150,1080,t/D),lerp(560,520,t/D));},
+S6_yes(t,D){kb($('I07b'),1920,1052,lerp(1.1,1.2,t/D),lerp(900,1020,t/D),520);
+ for(const [id,a] of[['S6_y1',.3],['S6_y2',1.0],['S6_y3',4.2]]){const o=fade(id,t,a,1e9,.5);$(id).style.transform=`translateY(${(1-o)*30}px) scale(${1+.02*t/D})`;}},
+// ---------------- S7 ----------------
+S7_triage(t,D){kb($('I07c'),1920,1052,lerp(1.62,1.5,sm(t/D)),lerp(380,560,sm(t/D)),lerp(560,600,t/D));
+ slideIn('S7_tc1',t,.4,4.1);slideIn('S7_tc2',t,4.5);},
+S7_vans(t,D){const svg=$('v1');svg.innerHTML='';const k=t/D;
+ const g=el('g',{transform:`translate(0,${lerp(10,-10,k)})`},svg);
+ el('rect',{y:700,width:1920,height:6,fill:'rgba(255,255,255,.25)'},g);
+ for(let x=0;x<1920;x+=80)el('rect',{x:x-(t*20)%80,y:760,width:40,height:4,fill:'rgba(255,255,255,.12)'},g);
+ const amb=(x,y)=>{const a=el('g',{transform:`translate(${x},${y})`},g);el('path',{d:'M0,0 L0,-90 L120,-90 L150,-60 L170,-40 L170,0Z',fill:'#f4f4f4',stroke:'#222','stroke-width':3},a);
+  el('rect',{x:40,y:-70,width:16,height:46,fill:'#d42a2a'},a);el('rect',{x:25,y:-55,width:46,height:16,fill:'#d42a2a'},a);el('rect',{x:120,y:-80,width:28,height:30,fill:'#9cb4c8'},a);el('rect',{x:50,y:-102,width:30,height:12,fill:'#d42a2a'},a);
+  for(const wx of[35,135])el('circle',{cx:wx,cy:0,r:16,fill:'#222',stroke:'#888','stroke-width':4},a);};
+ const van=(x,y,c)=>{const a=el('g',{transform:`translate(${x},${y})`},g);el('path',{d:'M0,0 L0,-80 C0,-90 6,-96 16,-96 L170,-96 L200,-56 L210,-40 L210,0Z',fill:'#f1efe8',stroke:'#222','stroke-width':3},a);
+  for(let wx=18;wx<160;wx+=36)el('rect',{x:wx,y:-84,width:28,height:26,rx:3,fill:'#8fa7bb'},a);el('rect',{x:0,y:-46,width:210,height:10,fill:c},a);
+  for(const wx of[40,170])el('circle',{cx:wx,cy:0,r:16,fill:'#222',stroke:'#888','stroke-width':4},a);};
+ // a few ambulances (illustrative), parked, slow drift
+ for(let i=0;i<3;i++){const o=sm((t-.3-i*.35)/.6);if(o>0){const x=lerp(-200,260+i*220,eo((t-.3-i*.35)/1.6));amb(x,690);}}
+ // tour vans arriving from the right in a stream
+ const cols=['#e07b1f','#2a7fbf','#3aa36a','#c43c6b','#e0b21f','#2a7fbf','#e07b1f'];
+ for(let i=0;i<7;i++){const t0=3.3+i*.42;if(t<t0)continue;const x=lerp(2000,960+i*235,eo((t-t0)/2.0));van(x,690,cols[i]);}
+ slideIn('S7_vc1',t,.3);fade('S7_vc2',t,3.6);},
+S7_count(t,D){const svg=$('d1');svg.innerHTML='';const n=Math.round(65*eo((t-.3)/2.2));$('S7_n').textContent=n;fade('S7_s',t,2.6);
+ const z=lerp(1,1.04,t/D);const g=el('g',{transform:`translate(960,700) scale(${z}) translate(-960,-700)`},svg);
+ // 95 on board: 19 x 5 dots
+ for(let i=0;i<95;i++){const c=i%19,r=Math.floor(i/19);const x=960+(c-9)*74,y=520+r*74;
+  const lit=i<n&&i!==94;const ser=t>2.6&&i<8;const missing=i===94;
+  if(missing){el('circle',{cx:x,cy:y,r:22,fill:'none',stroke:'#c9b682','stroke-width':3,opacity:.5+.5*sm((t-3)/1)},g);continue;}
+  el('circle',{cx:x,cy:y,r:22,fill:ser?'#FFCC00':lit?'#e8edf2':'rgba(255,255,255,.12)'},g);}
+ txt(svg,960,960,'95 ON BOARD',{'font-size':30,'font-weight':500,'letter-spacing':8,'text-anchor':'middle',fill:'rgba(255,255,255,.5)'});},
+S7_mem(t,D){const svg=$('r1');svg.innerHTML='';const k=t/D;
+ const defs=el('defs',{},svg);const hz=el('linearGradient',{id:'hz',x1:0,y1:0,x2:0,y2:1},defs);el('stop',{offset:0,'stop-color':'#060a10'},hz);el('stop',{offset:.72,'stop-color':'#0d1824'},hz);el('stop',{offset:1,'stop-color':'#09121b'},hz);
+ el('rect',{width:1920,height:1080,fill:'url(#hz)'},svg);
+ // faint calm sea horizon with slow light shimmer
+ el('line',{x1:0,y1:860,x2:1920,y2:860,stroke:'rgba(201,182,130,.25)','stroke-width':2},svg);
+ for(let i=0;i<14;i++){const x=((i*157+t*14)%2100)-90;el('line',{x1:x,y1:880+i*12,x2:x+120+i*8,y2:880+i*12,stroke:'rgba(201,182,130,.08)','stroke-width':2},svg);}
+ // ring from previous shot expands into a thin frame line
+ const e=eo(t/2.2);el('circle',{cx:960,cy:500,r:lerp(22,620,e),fill:'none',stroke:'#c9b682','stroke-width':lerp(3,1.5,e),opacity:lerp(.6,.0,sm((t-1.2)/1.6))},svg);
+ const lw=lerp(0,520,eo((t-1.4)/1.6));el('line',{x1:960-lw,y1:500,x2:960+lw,y2:500,stroke:'#c9b682','stroke-width':2,opacity:.6},svg);
+ const sc=lerp(1,1.035,k);for(const [id,a] of[['S7_m0',1.4],['S7_m1',2.2],['S7_m2',3.5],['S7_m3',8.8]]){const o=fade(id,t,a,1e9,1.0);$(id).style.transform=`translateY(${(1-o)*14}px) scale(${sc})`;}
+ // name sits above the line: position tweak
+ $('S7_m1').style.top='330px';$('S7_m2').style.top='540px';},
+// ---------------- S8 ----------------
+S8_q(t,D){kb($('I06b'),1920,1244,lerp(1.15,1.28,t/D),lerp(1000,1100,t/D),560);
+ fade('S8_qk',t,.2);const words=['WHY','DID','THE','ROOF','TEAR','OFF?'];const v=$('S8_qv');
+ v.innerHTML=words.map((w,i)=>{const o=sm((t-2.6-i*.28)/.4);return `<span style="display:inline-block;opacity:${o};transform:translateY(${(1-o)*30}px);color:${w==='ROOF'?'#FFCC00':'#fff'}">${w}</span>${i==2?'<br>':' '}`;}).join('');
+ v.style.transform=`scale(${lerp(1,1.04,t/D)})`;},
+S8_hole(t,D){kb($('I06c'),1920,1244,lerp(1.55,1.65,t/D),lerp(1250,1050,sm(t/D)),lerp(430,450,t/D));slideIn('S8_hc',t,.25);},
+S8_apart(t,D){const k=t/D;kb($('I08bg'),600,455,4.4,300,228);
+ const im=$('I08');const s=lerp(1.75,1.86,k);im.style.width='600px';im.style.transform=`translate(-50%,-50%) translate(${lerp(60,30,k)}px,${lerp(40,30,k)}px) rotate(${lerp(-1.2,-.6,k)}deg) scale(${s})`;
+ slideIn('S8_ac',t,.3);},
+S8_fleet(t,D){// 1985 photo of N73713 (a sister ship of N73711, scrapped after the fleet inspection), slow push toward the registration
+ const k=sm(t/D);const M=kb($('I02'),1024,659,lerp(1.885,2.12,k),lerp(560,470,k),lerp(352,392,k));
+ const svg=$('fl1');svg.innerHTML='';const [rx,ry]=M(463,422);const a=sm((t-6.0)/.6);
+ if(a>0){el('rect',{x:rx-82-6*a,y:ry-24-4*a,width:164+12*a,height:48+8*a,rx:10,fill:'none',stroke:'#FFCC00','stroke-width':5,opacity:a,filter:'url(#glow)'},svg);
+  }
+ slideIn('S8_fc1',t,.5,5.2,40);slideIn('S8_fc2',t,5.6,1e9,40);},
+S8_sea(t,D){const k=sm(t/D);const view=[lerp(-156.33,-156.5,k),lerp(20.62,20.5,k),lerp(2200,1250,k)];const svg=$('m3');const P=drawMap(svg,view);
+ apDot(svg,P,OGG,'KAHULUI',-24,-30,'end');
+ // approximate area where the roof section was lost (centered on ~23 NM SSE of Kahului, radius illustrative)
+ const c=P(P0);const R=.09*view[2];const pul=.5+.5*Math.sin(t*2.4);
+ el('circle',{cx:c[0],cy:c[1],r:R,fill:'rgba(255,204,0,.10)',stroke:'#FFCC00','stroke-width':4,'stroke-dasharray':'18 12',opacity:sm((t-.3)/.8)},svg);
+ el('circle',{cx:c[0],cy:c[1],r:R*(1+.25*pul),fill:'none',stroke:'rgba(255,204,0,.35)','stroke-width':2,opacity:sm((t-.3)/.8)*(1-pul)},svg);
+ txt(svg,c[0],c[1]+12,'?',{'font-size':90,'text-anchor':'middle',fill:'#FFCC00',opacity:sm((t-.8)/.6)});
+ slideIn('S8_sc',t,.3);fade('S8_sc2',t,1.3);},
+S8_board(t,D){const k=sm(t/D);const M=kb($('I03'),1920,1260,lerp(1.18,1.62,k),lerp(820,560,k),lerp(600,590,k));
+ const svg=$('b1');svg.innerHTML='';const [mx,my]=M(470,590);const a=sm((t-1.2)/.6);
+ if(a>0){el('ellipse',{cx:mx,cy:my,rx:(56+5*Math.sin(t*4))*a,ry:(30+3*Math.sin(t*4))*a,fill:'none',stroke:'#FFCC00','stroke-width':6,filter:'url(#glow)'},svg);
+  el('path',{d:`M${mx-38},${my+2} l14,-5 l10,4 l12,-6 l10,3 l12,-4`,fill:'none',stroke:'#FFCC00','stroke-width':4,opacity:a},svg);}
+ slideIn('S8_bc1',t,1.2,4.5);slideIn('S8_bc2',t,4.8);fade('S8_bc3',t,6.4);},
+};
+// readout for S6_speed lives in its own element if present
+const _ro=document.createElement('div');_ro.className='ro';_ro.id='ro2x';$('S6_speed').appendChild(_ro);
+</script>
+</body></html>

@@ -1,0 +1,5 @@
+S4 credits
+- 3D model Boeing 737-200: same CC0 model as the exterior scene (/tmp/aw/ext, models/b737.glb). Licence and source: see ext/ and konzept.md credits.
+- Fonts: Barlow Condensed (SIL Open Font License), JetBrains Mono (SIL OFL), copied from S2.
+- three.js 0.160 (MIT).
+- No photos and no AI images. All overlays are drawn in code.

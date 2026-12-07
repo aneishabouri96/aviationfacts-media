@@ -1,0 +1,258 @@
+<!doctype html><html><head><meta charset="utf-8">
+<!-- Aloha 243 · S4 "What still holds the airplane together?" · x-ray 3D explainer. renderAt(t), t = 0..53.14 s final scene time (warp() maps it onto the 0..54 s draft timeline). -->
+<style>
+@font-face{font-family:Barlow;src:url(fonts/BarlowCondensed-800.woff);font-weight:800}
+@font-face{font-family:Barlow;src:url(fonts/BarlowCondensed-500.woff);font-weight:500}
+@font-face{font-family:Mono;src:url(fonts/JetBrainsMono-700.woff);font-weight:700}
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#0b1622;font-family:Barlow;color:#fff}
+canvas{position:absolute;inset:0}
+#ov{position:absolute;inset:0}
+.card{position:absolute;left:80px;top:70px;background:rgba(17,17,17,.82);padding:18px 28px 16px;border-left:8px solid #FFCC00;opacity:0;will-change:transform,opacity}
+.card .k{font-weight:500;font-size:26px;letter-spacing:4px;color:#FFCC00}
+.card .v{font-weight:800;font-size:64px;line-height:1;text-transform:uppercase}
+.card.r{left:auto;right:80px;border-left:none;border-right:8px solid #FFCC00;text-align:right}
+.card.red{border-color:#ff3b30}.card.red .k{color:#ff6a5e}
+#note{position:absolute;right:80px;bottom:40px;font:500 24px Barlow;color:#ddd;letter-spacing:3px;text-shadow:0 2px 10px rgba(0,0,0,.8)}
+#alt{position:absolute;right:80px;top:70px;text-align:right;opacity:0}
+#alt .k{font-weight:500;font-size:26px;letter-spacing:4px;color:#FFCC00}
+#alt .n{font-family:Mono;font-weight:700;font-size:92px;line-height:1;letter-spacing:-2px}
+#alt .n small{font-family:Barlow;font-weight:800;font-size:46px;letter-spacing:2px;margin-left:10px}
+.vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 55%,rgba(0,0,0,.55) 100%)}
+.grain{position:absolute;inset:0;opacity:.05;pointer-events:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/></filter><rect width='200' height='200' filter='url(%23n)'/></svg>")}
+svg text{font-family:Barlow}
+</style></head><body>
+<div class="vig"></div><div class="grain"></div>
+<svg id="ov" width="1920" height="1080"><defs>
+ <filter id="gl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <filter id="sh" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#000" flood-opacity=".8"/></filter>
+</defs><g id="ovg"></g></svg>
+<div class="card" id="c1"><div class="k">AT 24,000 FEET</div><div class="v">A PRESSURISED BALLOON</div></div>
+<div class="card red" id="c2"><div class="k">THE ROOF OPENS</div><div class="v">THE AIR BURSTS OUT</div></div>
+<div class="card" id="c3"><div class="k">CAN IT STILL FLY?</div><div class="v">LIFT COMES FROM THE WINGS</div></div>
+<div class="card" id="c4"><div class="k">WITHOUT THE ROOF</div><div class="v">NOSE AND TAIL HANG ON THE FLOOR</div></div>
+<div class="card red" id="c5"><div class="k">THE BLAST</div><div class="v">FIVE FLOOR BEAMS BREAK</div></div>
+<div class="card red" id="c6"><div class="k">CONTROL CABLE · LEFT ENGINE</div><div class="v">SNAPS</div></div>
+<div class="card" id="c7"><div class="k">TAKES THE CONTROLS</div><div class="v">CAPTAIN SCHORNSTHEIMER</div></div>
+<div class="card" id="c8"><div class="k">ROLLING LEFT AND RIGHT</div><div class="v">THE CONTROLS FEEL LOOSE</div></div>
+<div class="card" id="c9"><div class="k">FREEZING WIND · TOO LITTLE OXYGEN</div><div class="v">EMERGENCY DESCENT</div></div>
+<div id="alt"><div class="k">ALTITUDE</div><div class="n"><span id="altn">24,000</span><small>FT</small></div></div>
+<div id="note">RECONSTRUCTION · SIMPLIFIED</div>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),sm=x=>{x=cl(x);return x*x*(3-2*x)},ss=(a,b,x)=>sm((x-a)/(b-a)),lerp=(a,b,t)=>a+(b-a)*t,$=id=>document.getElementById(id);
+const NS='http://www.w3.org/2000/svg';function el(tag,at,p){const e=document.createElementNS(NS,tag);for(const k in at)e.setAttribute(k,at[k]);p.appendChild(e);return e;}
+// ---------------- timeline (VO estimate 2.5 words/s + 0.4 s) ----------------
+const SH=[['A',0,10.4],['B',10.4,21.2],['C',21.2,31.6],['D',31.6,40.0],['E',40.0,46.4],['F',46.4,54.0]];
+const T_HOLE=4.5;            // "The moment the roof opens"
+// hole (missing roof) in aircraft space: nose +z. ~18 ft = 5.5 m, aft of the forward door to ahead of the wing
+const HZ0=5.3,HZ1=10.8,HY=-2.95,FLOOR=-3.3;
+// ---------------- renderer ----------------
+const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setSize(1920,1080);r.setPixelRatio(1);r.outputColorSpace=THREE.LinearSRGBColorSpace;r.setClearColor(0x0b1622,1);document.body.prepend(r.domElement);
+const scene=new THREE.Scene();const cam=new THREE.PerspectiveCamera(35,1920/1080,.1,2000);
+const rt=new THREE.WebGLRenderTarget(1920,1080,{samples:4,type:THREE.HalfFloatType});
+const comp=new EffectComposer(r,rt);comp.addPass(new RenderPass(scene,cam));const bloom=new UnrealBloomPass(new THREE.Vector2(960,540),.55,.45,.55);comp.addPass(bloom);
+const plane=new THREE.Group();scene.add(plane);
+// ---------------- shared GLSL ----------------
+const U={uInv:{value:new THREE.Matrix4()},uPlane:{value:new THREE.Matrix4()},uBend:{value:0},uHole:{value:0},uWing:{value:0},uLower:{value:0},uLowerZ:{value:new THREE.Vector2(-6,4)},uTime:{value:0},uDim:{value:1},uRedHatch:{value:0}};
+const VBEND=`uniform mat4 uInv;uniform mat4 uPlane;uniform float uBend;
+float bend(float z){float n=max(z-${HZ1.toFixed(1)}+.4,0.);float tl=max(-5.-z,0.);return -uBend*(n*n*.016+tl*tl*.004);}`;
+const VS=`${VBEND}varying vec3 vMP;varying vec3 vN;varying vec3 vW;
+void main(){vec4 lp=uInv*modelMatrix*vec4(position,1.);lp.y+=bend(lp.z);vMP=lp.xyz;vec4 wp=uPlane*lp;vW=wp.xyz;vN=normalize(mat3(uPlane)*mat3(uInv*modelMatrix)*normal);gl_Position=projectionMatrix*viewMatrix*wp;}`;
+const NOISE=`float h1(float p){return fract(sin(p*127.1)*43758.5453);}float n1(float p){float i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(h1(i),h1(i+1.),f);}`;
+const HOLE=`${NOISE}
+// returns >0 inside the opening (scaled by uHole growth), edge distance in metres
+float holeD(vec3 p){float zc=${((HZ0+HZ1)/2).toFixed(3)},hl=${((HZ1-HZ0)/2).toFixed(3)};
+ float jag=(n1(p.y*2.1+p.x*1.3)-.5)*.32+(n1(p.y*11.+p.x*9.)-.5)*.10;
+ float dz=hl-abs(p.z-zc)+jag;float dy=p.y-(${HY}+(n1(p.z*1.7+p.x)-.5)*.22+(n1(p.z*9.1)-.5)*.07);
+ float g=uHole;dz-=(1.-g)*hl*1.15;dy-=(1.-g)*2.4;return min(dz,dy);}`;
+const FS_GHOST=`uniform float uKind;uniform float uHole;uniform float uWing;uniform float uLower;uniform vec2 uLowerZ;uniform float uDim;uniform float uRedHatch;varying vec3 vMP;varying vec3 vN;varying vec3 vW;${HOLE}
+void main(){vec3 p=vMP;vec3 V=normalize(cameraPosition-vW);float f=pow(1.-abs(dot(normalize(vN),V)),2.2);
+ vec3 c=vec3(.42,.72,1.);float lines=0.;vec3 Y=vec3(1.,.78,0.);
+ if(uKind<.5){ // fuselage skin
+  float hd=uHole>0.?holeD(p):-1.;
+  if(hd>0.){float st=step(.82,fract((p.z*.8+p.y)*3.5));if(uRedHatch<=0.)discard;gl_FragColor=vec4(vec3(1.,.16,.12)*(.05+.22*st)*uRedHatch*uDim,1.);return;}
+  if(hd>-.10&&uHole>0.){float e=1.-smoothstep(0.,.10,-hd);gl_FragColor=vec4(vec3(1.,.22,.15)*(.12+.9*e)*uDim,1.);return;}
+  float fw=max(fwidth(p.z),.004);float fr=1.-smoothstep(fw*.6,fw*1.6,abs(fract(p.z/.508)-.5)*.508-.254+.01);
+  float a=atan(p.x,p.y+2.58)*${(28/6.2832).toFixed(4)};float fa=max(fwidth(a),.004);float sg=1.-smoothstep(fa*.6,fa*1.6,abs(fract(a)-.5)-.5+.02);
+  lines=max(fr*.9,sg*.55)*(1.-smoothstep(.04,.12,fw));
+  float lw=uLower*step(p.y,${HY}-.02)*step(uLowerZ.x,p.z)*step(p.z,uLowerZ.y);
+  if(lw>0.){gl_FragColor=vec4(Y*(.10+.75*f+lines*.2)*lw*uDim+vec3(.42,.72,1.)*(.006+.3*f*f)*(1.-lw)*uDim,1.);return;}
+ } else if(uKind<1.5){if(abs(p.x)<1.8&&p.z>-8.)discard;c=mix(c,Y,uWing*step(-8.,p.z));f=max(f,uWing*.12);}
+ else{if(abs(p.x)<1.75&&p.z>-8.&&p.y>-4.3)discard;c=vec3(.35,.55,.8)*.45;}
+ vec3 o=c*(.006+.42*f*f+.12*f)+c*lines*.06;gl_FragColor=vec4(o*uDim,1.);}`;
+const FS_SOLID=`uniform vec3 uC;uniform float uA;uniform float uRim;varying vec3 vMP;varying vec3 vN;varying vec3 vW;
+void main(){vec3 V=normalize(cameraPosition-vW);float f=pow(1.-abs(dot(normalize(vN),V)),2.);gl_FragColor=vec4(uC*uA*(1.-uRim+uRim*f*1.6),1.);}`;
+function ghostMat(kind){return new THREE.ShaderMaterial({uniforms:{...U,uKind:{value:kind}},vertexShader:VS,fragmentShader:FS_GHOST,transparent:true,depthWrite:false,depthTest:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,extensions:{derivatives:true}});}
+function solidMat(col,a,rim=0){return new THREE.ShaderMaterial({uniforms:{...U,uC:{value:new THREE.Color(col)},uA:{value:a},uRim:{value:rim}},vertexShader:VS,fragmentShader:FS_SOLID,transparent:true,depthWrite:false,depthTest:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide});}
+// ---------------- grid floor (parallax + flight motion) ----------------
+const grid=new THREE.Mesh(new THREE.PlaneGeometry(900,900).rotateX(-Math.PI/2),new THREE.ShaderMaterial({uniforms:{uOff:{value:0},uFade:{value:1}},transparent:true,depthWrite:false,
+ vertexShader:`varying vec3 w;void main(){vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}`,
+ fragmentShader:`uniform float uOff;uniform float uFade;varying vec3 w;float L(vec2 p,float s){vec2 g=abs(fract(p/s-.5)-.5)*s;vec2 fw=fwidth(p);vec2 l=1.-smoothstep(fw*.5,fw*1.5,g);return max(l.x,l.y);}
+ void main(){vec2 p=w.xz+vec2(0.,uOff);float a=L(p,4.)*.35+L(p,20.)*.65;float d=length(w.xz);float fd=exp(-d/90.);gl_FragColor=vec4(vec3(.25,.55,.95),a*fd*.55*uFade);}`,extensions:{derivatives:true}}));
+grid.position.y=-16;scene.add(grid);
+// ---------------- internal structure (aircraft space) ----------------
+const S=new THREE.Group();plane.add(S);
+const floorHW=1.72;
+const WT=[[-12,.7],[-10,1.02],[-6,1.8],[-2,1.86],[8,1.87],[10,1.68],[12,1.34],[13,1.13]];
+function fw(z){for(let i=0;i<WT.length-1;i++){if(z<=WT[i+1][0]){const u=cl((z-WT[i][0])/(WT[i+1][0]-WT[i][0]));return lerp(WT[i][1],WT[i+1][1],u);}}return WT[WT.length-1][1];}
+const floorM=solidMat(0x5aa8ff,.07);const fs=new THREE.Shape();{const zs=[];for(let z=-9.6;z<=12.4;z+=.4)zs.push(z);fs.moveTo(-fw(zs[0])*.92,zs[0]);for(const z of zs)fs.lineTo(-fw(z)*.92,z);for(const z of zs.slice().reverse())fs.lineTo(fw(z)*.92,z);}
+const floor=new THREE.Mesh(new THREE.ShapeGeometry(fs).rotateX(Math.PI/2),floorM);floor.position.set(0,FLOOR,0);S.add(floor);
+const beamM=solidMat(0x6fb6ff,.22,.5),beams=[],BROKEN=[];const beamG=new THREE.BoxGeometry(floorHW*2,.16,.07);
+for(let z=-9.5;z<12.4;z+=.508){const m=new THREE.Mesh(beamG,beamM);m.position.set(0,FLOOR-.1,z);m.scale.x=fw(z)*.92/floorHW;S.add(m);beams.push(m);}
+// five broken beams in the opening
+const redM=solidMat(0xff3b30,1.,.3);const halfG=new THREE.BoxGeometry(floorHW,.16,.07);
+for(const z of [6.2,6.9,7.6,8.3,9.0]){const L=new THREE.Group(),R=new THREE.Group();for(const [g,s] of [[L,1],[R,-1]]){g.position.set(s*floorHW,FLOOR-.1,z);const h=new THREE.Mesh(halfG,redM);h.position.x=-s*floorHW/2;g.add(h);g.userData.s=s;S.add(g);g.visible=false;}BROKEN.push([L,R,z]);}
+// control cable under the floor: cockpit -> aft under the floor -> out to the LEFT engine (+x is the aircraft's left side)
+const cabPts=[[.55,-3.72,13.6],[.55,-3.72,8.0],[.55,-3.72,3.4],[1.3,-3.75,2.2],[3.0,-3.85,1.6],[4.4,-3.95,1.2]].map(a=>new THREE.Vector3(...a));
+const SNAP=new THREE.Vector3(.55,-3.72,7.7);
+const cabM=solidMat(0xffcc00,1.,.2);
+function tube(pts,rad=.045){return new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts,false,'catmullrom',.1),120,rad,8,false),cabM);}
+const cabWhole=tube(cabPts);S.add(cabWhole);
+const cabFwd=tube([cabPts[0],new THREE.Vector3(.55,-3.72,SNAP.z+.05)]),cabAft=tube([new THREE.Vector3(.55,-3.72,SNAP.z-.05),...cabPts.slice(2)]);S.add(cabFwd,cabAft);
+// pressure volume (cabin "balloon")
+const balM=new THREE.ShaderMaterial({uniforms:{...U,uC:{value:new THREE.Color(0x3fd0ff)},uA:{value:0},uRim:{value:1}},vertexShader:VS,fragmentShader:FS_SOLID,transparent:true,depthWrite:false,depthTest:false,blending:THREE.AdditiveBlending,side:THREE.FrontSide});
+const bal=new THREE.Mesh(new THREE.CylinderGeometry(1.66,1.66,19.5,64,1,false).rotateX(Math.PI/2),balM);bal.scale.set(1,1.05,1);bal.position.set(0,-2.55,1.0);S.add(bal);
+// burst particles
+const NP=420;const pg=new THREE.BufferGeometry();const pp=new Float32Array(NP*3),pa=new Float32Array(NP);pg.setAttribute('position',new THREE.BufferAttribute(pp,3));pg.setAttribute('a',new THREE.BufferAttribute(pa,1));
+const pts=new THREE.Points(pg,new THREE.ShaderMaterial({uniforms:{uPlane:U.uPlane},transparent:true,depthWrite:false,depthTest:false,blending:THREE.AdditiveBlending,
+ vertexShader:`uniform mat4 uPlane;attribute float a;varying float va;void main(){va=a;vec4 mv=viewMatrix*uPlane*vec4(position,1.);gl_PointSize=clamp(90./-mv.z,1.5,9.);gl_Position=projectionMatrix*mv;}`,
+ fragmentShader:`varying float va;void main(){vec2 q=gl_PointCoord-.5;float d=1.-smoothstep(.25,.5,length(q));gl_FragColor=vec4(vec3(.85,.95,1.)*d*va,1.);}`}));pts.frustumCulled=false;scene.add(pts);
+const rnd=(i,k)=>{const x=Math.sin(i*127.1+k*311.7)*43758.5453;return x-Math.floor(x);};
+// ---------------- model ----------------
+let fusM,wingM,othM,LIFT=[];
+new GLTFLoader().load('models/b737.glb',g=>{const m=g.scene;const b=new THREE.Box3().setFromObject(m),c=new THREE.Vector3();b.getCenter(c);m.position.sub(c);
+ fusM=ghostMat(0);wingM=ghostMat(1);othM=ghostMat(2);
+ m.traverse(o=>{if(!o.isMesh)return;const nm=o.material.name||'';if(/^(eal_1|aerial_atc|beacon_bot)$/.test(o.name)){o.visible=false;return;}
+  if(/^b737_paint_(top|side|bottom)$/.test(nm)||o.name==='win_1_0')o.material=fusM;else if(/wing_paint/.test(nm)||/flap/.test(o.name))o.material=wingM;else o.material=othM;o.frustumCulled=false;});
+ plane.add(m);plane.updateMatrixWorld(true);
+ // lift arrow anchors: mid-chord of the wing top surface at several spans (both wings)
+ const wings=[];m.traverse(o=>{if(o.isMesh&&o.material===wingM&&o.visible)wings.push(o);});const rc=new THREE.Raycaster();
+ for(const x of [-12,-9,-6,-3.4,3.4,6,9,12]){let zs=[],ys=[];for(let z=8;z>-8.5;z-=.2){rc.set(new THREE.Vector3(x,10,z),new THREE.Vector3(0,-1,0));const h=rc.intersectObjects(wings,false)[0];if(h){zs.push(z);ys.push(h.point.y);}}
+  if(zs.length){const k=Math.floor(zs.length*.4);LIFT.push(new THREE.Vector3(x,ys[k]+.05,zs[k]));}}
+ window.ready=true;});
+// ---------------- camera path (plane-local; Hermite through keys, velocity-continuous) ----------------
+const K=[ // t, pos, target, fov
+ [0,[21,3.6,31],[0,-2.4,3.0],34],[4.4,[18,5.2,27.5],[0,-2.2,5.0],33],[9.6,[14,7.4,23.5],[0,-2.4,6.4],33],
+ [11.6,[13,13,33],[0,-1.0,-1.5],36],[16,[19,11,29],[0,-1.0,-2],36],[20.4,[25,8,22],[0,-1.6,-1.5],36],
+ [22.4,[44,-.6,4.2],[0,-2.0,1.5],31],[27,[43,-1.4,1.6],[0,-2.2,.8],30],[30.8,[41,-1.7,-.6],[0,-2.2,.6],30],
+ [32.6,[10.5,6.5,16.5],[0,-3.3,7.6],36],[35.0,[10,4.2,15.2],[.4,-3.5,6.8],36],[37.4,[11.5,-5.2,13.5],[1.8,-3.7,5.2],38],[39.6,[13.5,-4.6,12.5],[2.2,-3.7,4.2],38],
+ [41.0,[11,1.6,28.5],[0,-3.4,1.5],30],[45.6,[13.5,.9,26.5],[0,-3.2,1],30],
+ [47.2,[29,1.8,16],[0,-2.8,.5],34],[53.8,[31,3.6,6],[0,-2.6,-1],34]];
+const v3=a=>new THREE.Vector3(...a);
+function herm(t,idx){let i=0;while(i<K.length-2&&t>K[i+1][0])i++;const k0=K[Math.max(i-1,0)],k1=K[i],k2=K[i+1],k3=K[Math.min(i+2,K.length-1)];
+ const u=cl((t-k1[0])/(k2[0]-k1[0])),dt=k2[0]-k1[0];const val=k=>typeof k[idx]==='number'?[k[idx]]:k[idx];
+ const p0=val(k0),p1=val(k1),p2=val(k2),p3=val(k3);const out=[];
+ for(let j=0;j<p1.length;j++){const m1=(p2[j]-p0[j])/Math.max(k2[0]-k0[0],1e-3)*dt,m2=(p3[j]-p1[j])/Math.max(k3[0]-k1[0],1e-3)*dt;
+  const u2=u*u,u3=u2*u;out.push((2*u3-3*u2+1)*p1[j]+(u3-2*u2+u)*m1+(-2*u3+3*u2)*p2[j]+(u3-u2)*m2);}return out;}
+// ---------------- overlay helpers ----------------
+const tmp=new THREE.Vector3();
+function bendJS(z){const n=Math.max(z-HZ1+.4,0),tl=Math.max(-5-z,0);return -U.uBend.value*(n*n*.016+tl*tl*.004);}
+function P(x,y,z){tmp.set(x,y+bendJS(z),z).applyMatrix4(plane.matrixWorld).project(cam);return [(tmp.x+1)*960,(1-tmp.y)*540,tmp.z];}
+function arrow(g,a,b,col,w,op=1,head=1){const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy);if(L<4)return;const ux=dx/L,uy=dy/L,hl=Math.min(w*3.2*head,L*.6),hw=w*2.1*head;
+ const bx=b[0]-ux*hl,by=b[1]-uy*hl;const gg=el('g',{opacity:op,filter:'url(#gl)'},g);
+ el('line',{x1:a[0],y1:a[1],x2:bx,y2:by,stroke:col,'stroke-width':w,'stroke-linecap':'round'},gg);
+ el('polygon',{points:`${b[0]},${b[1]} ${bx-uy*hw},${by+ux*hw} ${bx+uy*hw},${by-ux*hw}`,fill:col},gg);}
+function label(g,p,txt,dx,dy,op,col='#FFCC00',anchor='start'){if(op<=0)return;const x2=p[0]+dx,y2=p[1]+dy;const gg=el('g',{opacity:op,filter:'url(#sh)'},g);
+ el('line',{x1:p[0],y1:p[1],x2:lerp(p[0],x2,sm(op*1.4)),y2:lerp(p[1],y2,sm(op*1.4)),stroke:col,'stroke-width':3},gg);el('circle',{cx:p[0],cy:p[1],r:8,fill:col,stroke:'#111','stroke-width':3},gg);
+ const t=el('text',{x:x2+(anchor==='end'?-10:10),y:y2+12,fill:'#fff','font-size':40,'font-weight':800,'letter-spacing':2,'text-anchor':anchor,style:'paint-order:stroke;stroke:#0a1622;stroke-width:7px'},gg);t.textContent=txt;}
+function card(id,t,a,b,dir=-1){const c=$(id);const o=sm((t-a)/.45)*(1-sm((t-b)/.4));c.style.opacity=o;c.style.transform=`translateX(${(1-sm((t-a)/.6))*40*dir}px)`;}
+// ---------------- render ----------------
+// ---------------- final VO retime: master scene time (0..53.14 s) -> draft timeline time (0..54) ----------------
+// monotone cubic (Fritsch-Carlson) through anchors [final t, draft t]: shot transitions kept at ~1x speed, events land on their VO words
+const WA=[[0,0],[4.3,4.5],[9.5,9.6],[11.4,11.6],[18.4,20.4],[20.4,22.4],[23.0,24.6],[27.2,30.8],[29.0,32.6],[31.4,35.1],[35.0,36.9],[36.5,39.6],[37.8,41.0],[44.0,45.6],[45.6,47.2],[53.14,54.0]];
+const WM=(()=>{const n=WA.length,d=[],m=[];for(let i=0;i<n-1;i++)d.push((WA[i+1][1]-WA[i][1])/(WA[i+1][0]-WA[i][0]));m[0]=d[0];m[n-1]=d[n-2];
+ // Fritsch-Carlson weighted harmonic mean (all draft slopes > 0)
+ for(let i=1;i<n-1;i++){const h0=WA[i][0]-WA[i-1][0],h1=WA[i+1][0]-WA[i][0],w1=2*h1+h0,w2=h1+2*h0;m[i]=(w1+w2)/(w1/d[i-1]+w2/d[i]);}return m;})();
+function warp(x){if(x<=0)return x;const n=WA.length;if(x>=WA[n-1][0])return WA[n-1][1]+(x-WA[n-1][0])*WM[n-1];let i=0;while(x>WA[i+1][0])i++;
+ const h=WA[i+1][0]-WA[i][0],u=(x-WA[i][0])/h,u2=u*u,u3=u2*u;return (2*u3-3*u2+1)*WA[i][1]+(u3-2*u2+u)*h*WM[i]+(-2*u3+3*u2)*WA[i+1][1]+(u3-u2)*h*WM[i+1];}
+window.warp=warp;
+window.renderAt=function(tFinal){const t=warp(tFinal);
+ const shot=SH.find(s=>t>=s[1]&&t<s[2])||SH[SH.length-1];const st=t-shot[1];
+ // aircraft attitude (gentle cruise motion always; roll in E; pitch down in F)
+ let roll=Math.sin(t*.7)*.012,pitch=Math.sin(t*.5)*.006,yaw=0;
+ if(shot[0]==='E'||shot[0]==='F'){const e=t-40;const amp=ss(40.3,41.3,t)*(1-.55*ss(46,48,t));roll+=amp*(.20*Math.sin(e*1.35)+.10*Math.sin(e*2.9+1.1)+.05*Math.sin(e*5.3+.4));yaw=amp*.04*Math.sin(e*1.1+.5);}
+ if(t>46.4){pitch-=.10*ss(46.8,48.6,t);}
+ plane.rotation.set(-pitch,yaw,roll,'ZYX');plane.position.set(0,0,0);plane.updateMatrixWorld(true);
+ U.uPlane.value.copy(plane.matrixWorld);U.uInv.value.copy(plane.matrixWorld).invert();
+ // camera
+ const cp=herm(t,1),ct=herm(t,2),cf=herm(t,3)[0];cam.position.set(...cp);cam.fov=cf;cam.updateProjectionMatrix();cam.lookAt(...ct);cam.updateMatrixWorld(true);
+ // world motion (flight): grid scrolls aft; F: descent -> ground comes up
+ grid.material.uniforms.uOff.value=t*9;grid.position.y=-16+ss(47,54,t)*4.5;
+ // uniforms
+ U.uTime.value=t;U.uHole.value=ss(T_HOLE,T_HOLE+.45,t);U.uRedHatch.value=U.uHole.value*(.6+.4*Math.sin(t*3)*(t<12?1:.3));
+ U.uWing.value=ss(13.0,14.2,t)*(1-ss(20.6,21.6,t));
+ U.uLower.value=Math.max(ss(17.6,18.8,t)*(1-ss(20.8,21.4,t)),ss(24.2,25.4,t)*(1-ss(31,31.8,t)));
+ const lz=t<21.2?[-6,4.2]:[-15,16];U.uLowerZ.value.set(lz[0],lz[1]);
+ U.uBend.value=1.5*ss(24.6,26.4,t)*(1-ss(30.6,31.6,t))*(1+.18*Math.sin(t*4.1)+.08*Math.sin(t*7.3));
+ U.uDim.value=1;
+ // balloon
+ const press=(t<T_HOLE)?1:1-ss(T_HOLE,T_HOLE+1.2,t);balM.uniforms.uA.value=.28*press*ss(.3,1.4,t)*(1+.12*Math.sin(t*3.2));bal.scale.set(1+.03*press*Math.sin(t*2.2)**2,1.05+.03*press*Math.sin(t*2.2)**2,1);bal.visible=t<T_HOLE+1.3;
+ // floor beams: emphasised in D
+ const bD=ss(31.8,32.6,t)*(1-ss(39.4,40.2,t)),bC=ss(24,25,t)*(1-ss(31,31.8,t));beamM.uniforms.uA.value=.14+.16*bD+.3*bC;beamM.uniforms.uC.value.set(0x6fb6ff).lerp(new THREE.Color(0xffcc00),bC);floorM.uniforms.uC.value.set(0x5aa8ff).lerp(new THREE.Color(0xffcc00),bC);floorM.uniforms.uA.value=.05+.12*Math.max(bD,bC,U.uLower.value);
+ const brk=[33.0,33.35,33.7,34.05,34.4];
+ BROKEN.forEach(([L,R,z],i)=>{const k=ss(brk[i],brk[i]+.3,t);const on=t>=brk[i]&&t<40.4;L.visible=R.visible=on;for(const g of [L,R]){g.rotation.z=g.userData.s*(-.16*k-.02*Math.sin(t*9+i)*k);g.position.y=FLOOR-.1-.0*k;}
+  beams.forEach(b=>{if(Math.abs(b.position.z-z)<.2)b.visible=!on;});});
+ redM.uniforms.uA.value=1.0+.6*Math.sin(t*10);
+ // cable
+ const snapT=36.9;const sk=ss(snapT,snapT+.35,t);const cabOn=t>34.6&&t<40.6;cabM.uniforms.uA.value=t<33?.10:(t<34.6?.10+.9*ss(33,34.6,t):(cabOn?1.1:.15));
+ cabWhole.visible=t<snapT;cabFwd.visible=cabAft.visible=t>=snapT;
+ cabFwd.position.set(0,-.10*sk,.30*sk);cabAft.position.set(0,-.12*sk,-.35*sk);cabFwd.rotation.x=.01*sk;
+ if(t>=snapT&&t<snapT+1.2){cabM.uniforms.uC.value.set(0xff3b30);}else cabM.uniforms.uC.value.set(t>=snapT?0xff6a40:0xffcc00);
+ // particles: burst out of the opening, up and aft (slipstream)
+ for(let i=0;i<NP;i++){const t0=T_HOLE+rnd(i,1)*.9;const age=t-t0;let a=0,x=0,y=-20,z=0;
+  if(age>0&&age<2.6){const sp=5+rnd(i,2)*9;x=(rnd(i,3)-.5)*3.0;z=lerp(HZ0+.4,HZ1-.4,rnd(i,4));y=-2.6+rnd(i,5)*.8;
+   y+=sp*age*.55*(1-age*.12);z-=age*age*(5+rnd(i,6)*7);x+=(rnd(i,7)-.5)*age*4;a=(1-sm(age/2.6))*(.5+.5*rnd(i,8));}
+  pp[i*3]=x;pp[i*3+1]=y;pp[i*3+2]=z;pa[i]=a;}
+ pg.attributes.position.needsUpdate=true;pg.attributes.a.needsUpdate=true;
+ // ---- overlay ----
+ const g=$('ovg');g.innerHTML='';
+ // A: pressure arrows around the fuselage ("balloon"), then burst through the roof
+ if(t<11.2){const op=ss(.6,1.6,t)*(1-ss(9.6,10.6,t));const pre=t<T_HOLE;
+  for(let zi=-9;zi<=12;zi+=3)for(let k=0;k<9;k++){const th=-Math.PI*.95+k*Math.PI*1.9/8;const nx=Math.sin(th),ny=Math.cos(th);
+   const inHole=zi>=HZ0-.5&&zi<=HZ1+.5&&ny>.3;const cx=0,cy=-2.58;const n=new THREE.Vector3(nx,ny,0);
+   const wn=n.clone().applyMatrix3(new THREE.Matrix3().setFromMatrix4(plane.matrixWorld));const pw=new THREE.Vector3(nx*1.95,cy+ny*2.0,zi).applyMatrix4(plane.matrixWorld);
+   if(wn.dot(cam.position.clone().sub(pw).normalize())<-.05)continue;
+   let L=.45+.12*Math.sin(t*3.2+zi)**2,o=op;
+   if(!pre){if(inHole){const q=t-T_HOLE;L=lerp(.6,3.2,ss(0,.5,q));o=op*(1-ss(1.2,3.0,q));}else{L*=1-ss(T_HOLE,T_HOLE+1,t);o=op*(1-ss(T_HOLE,T_HOLE+1.2,t));}}
+   if(o<=.01)continue;const a=P(nx*2.05,cy+ny*2.1,zi),b=P(nx*(2.05+L),cy+ny*(2.1+L),zi);arrow(g,a,b,inHole&&!pre?'#ff5a4a':'#7fd8ff',inHole&&!pre?7:5,o*.95);}
+  if(t>T_HOLE+.6)label(g,P(-1.5,HY+.6,HZ0+.7),'ROOF SECTION GONE',-260,-170,ss(T_HOLE+.6,T_HOLE+1.3,t)*(1-ss(9.8,10.4,t)),'#ff5a4a','end');
+ }
+ // B: lift arrows from the wings, then load path into the lower fuselage
+ if(t>10.6&&t<21.6){const op=ss(11.6,12.6,t)*(1-ss(20.6,21.4,t));
+  LIFT.forEach((p,i)=>{const grow=ss(11.8+Math.abs(p.x)*.04,13.4+Math.abs(p.x)*.04,t);const len=(3.2+1.2*(1-Math.abs(p.x)/14))*grow*(1+.04*Math.sin(t*2+i));
+   arrow(g,P(p.x,p.y+.15,p.z),P(p.x,p.y+.15+len,p.z),'#FFCC00',7,op,1.2);});
+  label(g,P(-9,-1.2,-2.5),'LIFT',-120,-200,op*ss(13,13.6,t),'#FFCC00','end');
+  const ld=ss(17.4,18.4,t)*(1-ss(20.6,21.3,t));if(ld>0){for(const s of [1,-1]){arrow(g,P(s*6,-2.6,-1.5),P(s*1.9,-3.9,0),'#FFCC00',6,ld*.9);}
+   label(g,P(-1.8,-4.1,1.4),'LOWER FUSELAGE',-40,150,ld,'#FFCC00','end');}
+ }
+ // C: nose and tail hang on floor + lower skin
+ if(t>21.4&&t<32){const op=ss(24.6,25.4,t)*(1-ss(30.8,31.5,t));
+  const nz=13.6,tz=-12.5;arrow(g,P(0,-.4,nz),P(0,-.4-2.6-1.2*Math.sin(t*4.1)**2,nz),'#ff5a4a',8,op);arrow(g,P(0,1.8,tz),P(0,1.8-2.6,tz),'#ff5a4a',8,op*.85);
+  label(g,P(0,FLOOR,8.2),'CABIN FLOOR',120,-190,ss(23.2,23.9,t)*(1-ss(30.8,31.5,t)));label(g,P(0,-4.5,3),'LOWER SKIN',-80,150,ss(23.8,24.5,t)*(1-ss(30.8,31.5,t)),'#FFCC00','end');
+  label(g,P(0,-.55,8),'NO ROOF',0,-170,ss(22.4,23.1,t)*(1-ss(30.8,31.5,t)),'#ff5a4a');}
+ // D: broken beams + cable
+ if(t>31.8&&t<40.2){label(g,P(-1.2,FLOOR-.1,7.6),'FLOOR BEAMS',-260,-140,ss(33.2,33.9,t)*(1-ss(35.8,36.3,t)),'#ff5a4a','end');
+  for(let i=0;i<5;i++){const k=ss(brk[i],brk[i]+.15,t)*(1-ss(brk[i]+.15,brk[i]+.9,t));if(k>0){const c=P(0,FLOOR-.1,[6.2,6.9,7.6,8.3,9.0][i]);el('circle',{cx:c[0],cy:c[1],r:20+60*(1-k),fill:'none',stroke:'#ff5a4a','stroke-width':4,opacity:k,filter:'url(#gl)'},g);}}
+  label(g,P(.55,-3.72,4.2),'CONTROL CABLE',-60,170,ss(35.1,35.8,t)*(1-ss(39.4,40,t)),'#FFCC00','end');
+  label(g,P(4.4,-3.95,1.2),'LEFT ENGINE',60,120,ss(35.6,36.3,t)*(1-ss(39.4,40,t)));
+  const sp=ss(snapT,snapT+.12,t)*(1-ss(snapT+.12,snapT+1.0,t));if(sp>0){const c=P(SNAP.x,SNAP.y,SNAP.z);for(let k=0;k<10;k++){const an=k*.628+.3;const r0=10+90*sm((t-snapT)/.8),r1=r0+30;el('line',{x1:c[0]+Math.cos(an)*r0,y1:c[1]+Math.sin(an)*r0,x2:c[0]+Math.cos(an)*r1,y2:c[1]+Math.sin(an)*r1,stroke:'#ff8a5a','stroke-width':5,opacity:sp,filter:'url(#gl)'},g);}}}
+ // E: bank indicator (roll left and right)
+ if(t>40.2&&t<47){const op=ss(40.6,41.3,t)*(1-ss(46.2,46.9,t));const cx=1580,cy=990,R=210;const gg=el('g',{opacity:op},g);
+  el('path',{d:`M${cx-R*Math.sin(.7)},${cy-R*Math.cos(.7)} A${R},${R} 0 0 1 ${cx+R*Math.sin(.7)},${cy-R*Math.cos(.7)}`,fill:'none',stroke:'rgba(255,255,255,.55)','stroke-width':3},gg);
+  for(const d of [-30,-20,-10,0,10,20,30]){const a=d*Math.PI/180;const l=d%30==0?26:16;el('line',{x1:cx+R*Math.sin(a),y1:cy-R*Math.cos(a),x2:cx+(R-l)*Math.sin(a),y2:cy-(R-l)*Math.cos(a),stroke:'#fff','stroke-width':d==0?5:3},gg);}
+  const ra=-roll*1.0;el('polygon',{points:`${cx+(R-34)*Math.sin(ra)},${cy-(R-34)*Math.cos(ra)} ${cx+(R-74)*Math.sin(ra)-16*Math.cos(ra)},${cy-(R-74)*Math.cos(ra)-16*Math.sin(ra)} ${cx+(R-74)*Math.sin(ra)+16*Math.cos(ra)},${cy-(R-74)*Math.cos(ra)+16*Math.sin(ra)}`,fill:'#FFCC00',filter:'url(#gl)'},gg);
+  const tt=el('text',{x:cx,y:cy-R+118,fill:'#FFCC00','font-size':26,'font-weight':500,'letter-spacing':4,'text-anchor':'middle'},gg);tt.textContent='BANK';}
+ // F: altitude tape (scrolling) + counter
+ const altOp=ss(47.0,47.7,t);$('alt').style.opacity=altOp;const alt=24000-Math.pow(cl((t-47.6)/6.4),1.25)*2600;$('altn').textContent=(Math.round(alt/10)*10).toLocaleString('en-US');
+ if(altOp>0){const x=1800,y0=540,gg=el('g',{opacity:altOp*.9},g);for(let a=Math.floor(alt/500)*500-2500;a<=alt+2500;a+=250){const y=y0+(alt-a)*.16;if(y<260||y>1000)continue;const big=a%1000===0;
+   el('line',{x1:x,y1:y,x2:x+(big?44:24),y2:y,stroke:'rgba(255,255,255,.7)','stroke-width':big?3:2},gg);if(big){const tx=el('text',{x:x-14,y:y+10,fill:'rgba(255,255,255,.8)','font-size':30,'font-weight':500,'text-anchor':'end'},gg);tx.textContent=(a/1000)+'K';}}
+  el('polygon',{points:`${x+50},${y0} ${x+80},${y0-16} ${x+80},${y0+16}`,fill:'#FFCC00'},gg);}
+ // cards
+ card('c1',t,1.0,T_HOLE-.1);card('c2',t,T_HOLE+.35,10.2);card('c3',t,11.2,20.9);card('c4',t,22.4,31.2);card('c5',t,32.9,35.8);card('c6',t,36.2,39.8);
+ card('c7',t,40.5,42.4);card('c8',t,42.6,46.2);card('c9',t,47.6,53.8);
+ bloom.strength=.5+.4*ss(T_HOLE,T_HOLE+.2,t)*(1-ss(T_HOLE+.2,T_HOLE+1.5,t));
+ comp.render();
+};
+</script></body></html>

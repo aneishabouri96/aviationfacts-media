@@ -1,0 +1,41 @@
+<!doctype html><html><head><meta charset="utf-8">
+<!-- Aloha 243 · S6 "Die Landung" 3D shots: A approach over the Maalaea Bay coast (170 kt), B touchdown RWY 02 Kahului (main wheels, nose comes down), C rollout to a stop. renderAt(t), t = 0..17.2 s local (see README for in/out times on the S5-S8 timeline). -->
+<style>html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#000;font-family:Barlow;color:#fff}canvas{position:absolute;inset:0}
+@font-face{font-family:Barlow;src:url(fonts/BarlowCondensed-500.woff);font-weight:500}
+@font-face{font-family:Barlow;src:url(fonts/BarlowCondensed-800.woff);font-weight:800}
+@font-face{font-family:Mono;src:url(fonts/JetBrainsMono-700.woff);font-weight:700}
+@font-face{font-family:Lobster;src:url(fonts/Lobster.ttf)}
+#note{position:absolute;right:80px;bottom:40px;font:500 24px Barlow;color:#ddd;letter-spacing:3px;text-shadow:0 2px 10px rgba(0,0,0,.8);z-index:9}
+#vig{position:absolute;inset:0;z-index:3;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 58%,rgba(0,0,0,.40) 100%);pointer-events:none}
+#fade{position:absolute;inset:0;z-index:8;background:#05090f;opacity:0}
+.card{position:absolute;left:80px;top:70px;background:rgba(17,17,17,.82);padding:18px 28px 16px;border-left:8px solid #FFCC00;z-index:6;opacity:0}
+.card .k{font-weight:500;font-size:26px;letter-spacing:4px;color:#FFCC00}
+.card .v{font-weight:800;font-size:64px;line-height:1;text-transform:uppercase}
+.ro{position:absolute;right:80px;top:70px;background:rgba(10,18,28,.86);border:2px solid rgba(255,204,0,.55);padding:14px 22px;font-family:Mono;font-size:40px;line-height:1.35;color:#fff;min-width:340px;z-index:6;opacity:0;white-space:pre}
+.ro span{display:inline-block;width:150px;font-family:Barlow;font-weight:500;font-size:24px;letter-spacing:3px;color:#FFCC00;vertical-align:middle}
+.ro i{font-style:normal;font-size:24px;color:#9fb0bf;margin-left:8px}
+#tape{position:absolute;right:80px;top:180px;width:150px;height:430px;z-index:6;opacity:0}
+.place{position:absolute;left:80px;bottom:40px;font:500 24px Barlow;letter-spacing:4px;color:#e8eef2;text-shadow:0 2px 10px rgba(0,0,0,.85);z-index:6;opacity:0}
+</style></head><body>
+<div id="vig"></div>
+<div class="card" id="cA1" style="top:auto;bottom:110px"><div class="k">THE SLOWER IT FLIES</div><div class="v">THE HARDER TO CONTROL</div></div>
+<div class="card" id="cA2" style="top:auto;bottom:110px"><div class="k">FASTER THAN NORMAL</div><div class="v">AROUND 170 KNOTS</div></div>
+<div class="card" id="cB1"><div class="k">THEN THE NOSE COMES DOWN</div><div class="v">THE NOSE GEAR HOLDS</div></div>
+<div class="ro" id="ro"></div>
+<svg id="tape" width="150" height="430"></svg>
+<div class="place" id="plA">FINAL APPROACH · KAHULUI, MAUI</div>
+<div id="fade"></div>
+<div id="note">RECONSTRUCTION</div>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';const lerp=(a,b,t)=>a+(b-a)*t,cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),sm=x=>{x=cl(x);return x*x*(3-2*x)},ease=x=>{x=cl(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2};
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+let seedv=7;const rnd=()=>{seedv=(seedv*16807)%2147483647;return (seedv-1)/2147483646;};
+const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setSize(1920,1080);r.toneMapping=THREE.ACESFilmicToneMapping;r.outputColorSpace=THREE.SRGBColorSpace;
+r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;document.body.prepend(r.domElement);
+const scene=new THREE.Scene();const pm=new THREE.PMREMGenerator(r);
+const cam=new THREE.PerspectiveCamera(35,1920/1080,.5,120000);scene.add(cam);
+// 2 PM local, 28 Apr 1988: sun WSW, ~55 deg up. World frame = runway frame: +z along RWY 02 (heading ~020), +x = left/west-ish, y up, 1 unit = 1 m, origin = RWY 02 threshold.
+const SUN=new THREE.Vector3(.44,.80,-.40).normalize();const U={time:{value:0},sun:{value:SUN},uEnv:{value:0}};
+const HAZE=new THREE.Color(.62,.74,.90);
+scene.fog=new THREE.FogExp2(HAZE,1/30000);

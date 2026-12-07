@@ -1,0 +1,24 @@
+Aloha 243 · S5–S8 · image credits (all checked on Wikimedia Commons file pages, 7 Dec 2026)
+
+img/06.jpg  "Aloha Airlines Flight 243 fuselage.png" – NTSB – public domain (US Government work)
+            https://commons.wikimedia.org/wiki/File:Aloha_Airlines_Flight_243_fuselage.png
+            (project copy bilder/06.png, converted to JPG)
+img/07.jpg  "Aloha Airlines Flight 243 fuselage left side.jpeg" – NTSB – public domain
+            https://commons.wikimedia.org/wiki/File:Aloha_Airlines_Flight_243_fuselage_left_side.jpeg
+img/08.jpg  "Aloha Airlines Flight 243 after accident.jpg" – FAA – public domain (600x455, low resolution)
+            https://commons.wikimedia.org/wiki/File:Aloha_Airlines_Flight_243_after_accident.jpg
+img/03.jpg  Aloha Airlines 737-200 boarding – Wikimedia Commons – GFDL (per project brief/bilder list)
+            AUTHOR + FILE URL STILL TO CONFIRM (Commons API rate-limited during this session).
+            Candidate: "Aloha Airlines Boeing 737-200 Silagi-2.jpg" by Richard Silagi (GFDL) – NOT verified to be the same image.
+            GFDL needs author + licence name in the on-screen credit / description.
+
+img/02.jpg  Aloha Airlines 737-200 N73713, 1985 – Photo: Clint Groves / Wikimedia Commons – GFDL 1.2 (same file and credit as S2 shot C,
+            project copy bilder/02). Used in S8_fleet (new line S8_02b). On-screen credit:
+            "Aloha Airlines 737-200, 1985 · Photo: Clint Groves / Wikimedia Commons (GFDL 1.2)".
+            Fact on the card (N73712 + N73713 scrapped after the fleet inspection): FAA Lessons Learned, N73711 entry
+            ("beyond economical repair"), as given by the main session; not re-checked by this agent.
+
+Not used: no Kahului rescue photos (Commons search could not be completed, rate limit) -> S7 uses NTSB photo 07 + typographic graphics.
+Everything else (maps, cabin seat map, gauges, gear panel, side/top aircraft views, life-vest card, vehicles) is own vector graphics.
+Map coastline: Natural Earth 10m land (public domain), via hawaii.json from S2.
+Fonts: Barlow Condensed, JetBrains Mono (SIL OFL).
