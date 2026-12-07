@@ -98,6 +98,7 @@ svg text{font-family:Barlow}
 
 <div class="shot" id="S7_mem" style="background:#060a10"><svg id="r1" width="1920" height="1080"></svg>
  <div class="big" id="S7_m0" style="top:300px;font-size:30px;font-weight:500;letter-spacing:12px;color:#c9b682">FLIGHT ATTENDANT</div>
+ <div class="big" id="S7_m4" style="top:288px;font-size:44px;font-weight:500;letter-spacing:14px;color:#e2c878;opacity:0">IN MEMORY OF</div>
  <div class="big" id="S7_m1" style="top:350px;font-size:150px;letter-spacing:4px">CLARABELLE LANSING</div>
  <div class="big" id="S7_m2" style="top:540px;font-size:54px;font-weight:500;letter-spacing:8px;color:#e8e2d4">58 YEARS OLD · 37 YEARS WITH ALOHA</div>
  <div class="big" id="S7_m3" style="top:700px;font-size:40px;font-weight:500;letter-spacing:14px;color:#8d98a3">NEVER FOUND</div></div>
@@ -529,7 +530,7 @@ S7_mem(t,D){const svg=$('r1');svg.innerHTML='';const k=t/D;
  // ring from previous shot expands into a thin frame line
  const e=eo(t/2.2);el('circle',{cx:960,cy:500,r:lerp(22,620,e),fill:'none',stroke:'#c9b682','stroke-width':lerp(3,1.5,e),opacity:lerp(.6,.0,sm((t-1.2)/1.6))},svg);
  const lw=lerp(0,520,eo((t-1.4)/1.6));el('line',{x1:960-lw,y1:500,x2:960+lw,y2:500,stroke:'#c9b682','stroke-width':2,opacity:.6},svg);
- const sc=lerp(1,1.035,k);for(const [id,a] of[['S7_m0',1.4],['S7_m1',2.2],['S7_m2',3.5],['S7_m3',8.8]]){const o=fade(id,t,a,1e9,1.0);$(id).style.transform=`translateY(${(1-o)*14}px) scale(${sc})`;}
+ const sc=lerp(1,1.035,k);for(const [id,a,b] of[['S7_m0',1.4,10.6],['S7_m1',2.2,1e9],['S7_m2',3.5,1e9],['S7_m3',8.8,1e9],['S7_m4',11.2,1e9]]){const o=fade(id,t,a,b,1.2);$(id).style.transform=`translateY(${(1-o)*14}px) scale(${sc})`;}
  // name sits above the line: position tweak
  $('S7_m1').style.top='330px';$('S7_m2').style.top='540px';},
 // ---------------- S8 ----------------
