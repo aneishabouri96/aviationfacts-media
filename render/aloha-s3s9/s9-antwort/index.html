@@ -380,7 +380,7 @@ const R={
   el('rect',{width:1920,height:1080,fill:'#070d14'},g);grid(g,t*10,.04);
   {const tl=T-109.2;const a1=ss(.6,1.2,tl)*(1-ss(4.9,5.4,tl));if(a1>0){tx(g,960,300,'EVERY SUNDAY',{'font-size':40,'font-weight':500,'letter-spacing':12,fill:'#FFCC00','text-anchor':'middle',opacity:a1});
     tx(g,960,380,'ONE MOMENT THAT CHANGED AVIATION',{'font-size':64,'text-anchor':'middle','letter-spacing':3,opacity:a1});}
-   const a2=ss(5.6,6.3,tl);if(a2>0)tx(g,960,760,'AVIATION FACTS DAILY',{'font-size':48,'font-weight':500,'letter-spacing':10,fill:'rgba(255,255,255,.85)','text-anchor':'middle',opacity:a2});}
+   const a2=ss(5.6,6.3,tl);if(a2>0){const tt=tx(g,960,780,'AVIATION FACTS ',{'font-size':64,'letter-spacing':4,'text-anchor':'middle',opacity:a2});const sp=el('tspan',{fill:'#FFCC00'},tt);sp.textContent='DAILY';}}
   const pop=back(t/.5);const click=1.7,subd=t>click;const sq=1-.08*ss(click-.08,click,t)*(1-ss(click,click+.15,t));
   const gb=el('g',{transform:`translate(960,560) scale(${pop*sq})`},g);
   const w=subd?560:500;el('rect',{x:-w/2,y:-62,width:w,height:124,rx:16,fill:subd?'#3a3f46':'#e62117',filter:'url(#sh)'},gb);
