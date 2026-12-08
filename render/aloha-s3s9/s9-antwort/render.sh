@@ -9,7 +9,7 @@ cd "$(dirname "$0")"
 npx playwright install chromium >/dev/null 2>&1 || true
 [ -e node_modules ] || ln -s ../node_modules node_modules
 mkdir -p ../out
-PORT=${PORT:-8839} node shot.js video ../out/s9.mp4 30 113.57
-PORT=${PORT:-8839} node shot.js video ../out/s9_end.mp4 30 131.57 113.57
+PORT=${PORT:-8839} node shot.js video ../out/s9.mp4 30 119.4
+PORT=${PORT:-8839} node shot.js video ../out/s9_end.mp4 30 137.4 119.4
 ffprobe -v error -show_entries format=duration -of csv=p=0 ../out/s9.mp4
 ffprobe -v error -show_entries format=duration -of csv=p=0 ../out/s9_end.mp4

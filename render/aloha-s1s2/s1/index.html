@@ -213,8 +213,13 @@ const paxSlots=[];
 function pax(x,z,rw=0,cl=0){const g=new THREE.Group();g.userData.rw=rw;g.userData.cl=cl;g.position.set(x+(rnd()-.5)*.04,0,z-.07);g.rotation.y=(rnd()-.5)*.3;g.userData.v=paxSlots.length;paxSlots.push(g);heads.push({g,ph:rnd()*6});return addMesh(g,z,false);}
 // real photogrammetry passenger (MAX 2.0 by vrcityphoto, CC BY) in clothing/hair variants
 const VAR=[[0xffffff,0,1],[0x9fb8d8,0,1],[0x9a9488,0,1],[0xc9d8c0,0,1],[0xa8b4c4,0,1],[0xb8b8c8,0,1]];
-function variantMat(src,shirt,cap,keepCap,neck=-9,tee=0x2f3a52){const m=src.clone();m.customProgramCacheKey=()=>'paxvar2';m.roughness=.85;m.metalness=0;m.onBeforeCompile=sh=>{m.userData.uN=m.userData.uN||{value:neck};sh.uniforms.uNeck=m.userData.uN;sh.uniforms.uTee={value:new THREE.Color(tee)};
- sh.vertexShader='varying float vWY;\n'+sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n vWY=transformed.y;');sh.uniforms.uShirt={value:new THREE.Color(shirt)};sh.uniforms.uCap={value:new THREE.Color(cap)};sh.uniforms.uKeep={value:keepCap};
+function variantMat(src,shirt,cap,keepCap,neck=-9,tee=0x2f3a52,pu=null){const m=src.clone();m.customProgramCacheKey=()=>'paxvar3';m.roughness=.85;m.metalness=0;m.onBeforeCompile=sh=>{m.userData.uN=m.userData.uN||{value:neck};sh.uniforms.uNeck=m.userData.uN;sh.uniforms.uTee={value:new THREE.Color(tee)};
+ pu=pu||{uB:{value:0},uS:{value:0},uPz:{value:0}};sh.uniforms.uBend=pu.uB;sh.uniforms.uSway=pu.uS;sh.uniforms.uPz=pu.uPz;
+ sh.vertexShader='varying float vWY;uniform float uBend;uniform float uSway;uniform float uPz;\n'+sh.vertexShader.replace('#include <project_vertex>',`vWY=transformed.y;
+ vec4 wp=modelMatrix*vec4(transformed,1.0);
+ {float hip=.52;float dy=wp.y-hip;float w=smoothstep(0.0,.45,dy);float a=uBend*w;float dz=wp.z-uPz;
+  if(dy>0.0){wp.z=uPz+dz*cos(a)-dy*sin(a);wp.y=hip+dy*cos(a)+dz*sin(a);wp.x+=uSway*dy*w;}}
+ vec4 mvPosition=viewMatrix*wp;gl_Position=projectionMatrix*mvPosition;`);sh.uniforms.uShirt={value:new THREE.Color(shirt)};sh.uniforms.uCap={value:new THREE.Color(cap)};sh.uniforms.uKeep={value:keepCap};
  sh.fragmentShader='uniform vec3 uShirt;uniform vec3 uCap;uniform float uKeep;uniform float uNeck;uniform vec3 uTee;varying float vWY;\n'+sh.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
  {vec3 c=diffuseColor.rgb;float mx=max(c.r,max(c.g,c.b)),mn=min(c.r,min(c.g,c.b));float l=dot(c,vec3(.3,.59,.11));
   float shirt=smoothstep(.25,.45,l)*(1.-smoothstep(.10,.22,mx-mn));diffuseColor.rgb=mix(c,c*uShirt*1.05,shirt);
@@ -251,10 +256,23 @@ rimArc(HOLE0,-1);rimArc(HOLE1,1);
 for(let i=0;i<10;i++){const sg=i%2?1:-1;const st=new THREE.Mesh(new THREE.BoxGeometry(.03,.03,.5+rnd()*.7),M.frameRib);const z=lerp(HOLE0,HOLE1,rnd());st.position.set(sg*(WALLX+.05),1.22+rnd()*.2,z);st.rotation.set((rnd()-.5)*.3,sg*(.1+rnd()*.3),0);st.visible=false;scene.add(st);tornParts.push(st);}
 
 // ---------------- debris that blows up and out (paper, napkins, insulation bits, headrest covers)
-const deb=[];{const gs=[new THREE.PlaneGeometry(.12,.17),new THREE.PlaneGeometry(.10,.10),new THREE.PlaneGeometry(.18,.08),new THREE.PlaneGeometry(.22,.12)];
- for(let i=0;i<260;i++){const k=i%4;const m=new THREE.Mesh(gs[k],k==3?M.insul:(k==2?M.cover:M.paper));
-  const z=lerp(1.5,HOLE1+1,rnd());m.userData={p0:V(lerp(-1.5,1.5,rnd()),.5+rnd()*1.2,z),delay:Math.abs(z-HOLE0)*.03+rnd()*.5,spin:V(rnd()*14,rnd()*14,rnd()*14),drift:V((rnd()-.5)*2.2,0,(rnd()-.2)*2.5)};
+const _S0=S;const deb=[];{const gs=[new THREE.PlaneGeometry(.12,.17),new THREE.PlaneGeometry(.10,.10),new THREE.PlaneGeometry(.18,.08),new THREE.PlaneGeometry(.22,.12),new THREE.PlaneGeometry(.21,.28),new THREE.PlaneGeometry(.45,.28),new THREE.CylinderGeometry(.035,.028,.09,10,1,true),new THREE.BoxGeometry(.16,.11,.03)];
+ const magM=[0xc23b2e,0x2e5fa8,0xe7c64a,0x3f8f5a].map(c=>new THREE.MeshStandardMaterial({color:c,roughness:.6,side:THREE.DoubleSide}));
+ const cupM=new THREE.MeshStandardMaterial({color:0xf4f4f0,roughness:.5,side:THREE.DoubleSide}),panelM=new THREE.MeshStandardMaterial({color:0xe2ded4,roughness:.7,side:THREE.DoubleSide}),bagM=new THREE.MeshStandardMaterial({color:0x3a3f47,roughness:.8});
+ for(let i=0;i<900;i++){const r0=rnd();const k=r0<.30?0:r0<.48?1:r0<.60?2:r0<.76?3:r0<.86?4:r0<.90?5:r0<.97?6:7;
+  const mat=k==3?M.insul:k==2?M.cover:k==4?magM[i%4]:k==5?panelM:k==6?cupM:k==7?bagM:M.paper;const m=new THREE.Mesh(gs[k],mat);
+  const near=rnd()<.30;const z=near?lerp(1.9,3.25,rnd()):lerp(-3.8,1.9,rnd());
+  const p0=near?V(lerp(-1.3,1.3,rnd()),.55+rnd()*.85,z):V(lerp(-1.5,1.5,rnd()),.5+rnd()*1.3,z);
+  const tgt=V(p0.x*.55,2.7,Math.min(p0.z,HOLE0-.25));const dir=tgt.clone().sub(p0).normalize();
+  // emission spread over the whole shot: burst first, then a steady stream pulled out of the hole
+  const delay=i<260?Math.abs(z-HOLE0)*.03+rnd()*.5:.3+Math.pow(rnd(),1.8)*2.6; // pressure empties the cabin fast: stream tapers off ~3 s after the rip
+  m.userData={p0,dir,delay,sp:(k==5||k==7?1.6:2.4)+rnd()*2.4,spin:V((rnd()-.5)*22,(rnd()-.5)*22,(rnd()-.5)*22),fl:rnd()*6,aft:.8+rnd()*2.2};
   m.visible=false;m.castShadow=true;scene.add(m);deb.push(m);}}
+// wind streaks: thin fast lines rushing up and out through the hole
+const streaks=[];{const sg=new THREE.CylinderGeometry(.0035,.0035,1,3,1,true);
+ for(let i=0;i<160;i++){const m=new THREE.Mesh(sg,new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,depthWrite:false,fog:false}));
+  const z=lerp(-3.5,3.0,rnd());m.userData={p0:V(lerp(-1.4,1.4,rnd()),.7+rnd()*1.2,z),ph:rnd(),per:.35+rnd()*.5,len:.5+rnd()*1.1};m.visible=false;scene.add(m);streaks.push(m);}}
+const _Y=new THREE.Vector3(0,1,0);S=_S0;for(let i=0;i<2340;i++)rnd(); // keep the original random stream -> same passengers as the approved version
 const puffTex=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');const gr=g.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,'rgba(255,255,255,.7)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,128,128);return new THREE.CanvasTexture(c);})();
 const puffs=[];for(let i=0;i<80;i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:puffTex,transparent:true,depthWrite:false,opacity:0,color:0xf0f2f4}));s.userData={p:V(lerp(-1.6,1.6,rnd()),.5+rnd()*1.7,lerp(2,HOLE1,rnd())),d:rnd()*.35,sz:.8+rnd()*1.6};scene.add(s);puffs.push(s);}
 const comp=new EffectComposer(r,new THREE.WebGLRenderTarget(r.domElement.width,r.domElement.height,{samples:4,type:THREE.HalfFloatType}));comp.addPass(new RenderPass(scene,cam));const bokeh=new BokehPass(scene,cam,{focus:4.0,aperture:0.0005,maxblur:0.0025});comp.addPass(bokeh);comp.addPass(new OutputPass());
@@ -262,7 +280,7 @@ const comp=new EffectComposer(r,new THREE.WebGLRenderTarget(r.domElement.width,r
 {const T=await loadPeople();
  const TEES=[0x2c3e66,0x7a2e2e,0xc9a24a,0x2f6b66,0xe8e2d4,0x4a4f57,0x8a6a4a,0x5b7fa8,0x3d5a3a];const AS={};const pick=(rw,cl,n)=>{const bad=new Set();for(const [dr,dc] of [[0,-1],[0,1],[-1,0],[-1,-1],[-1,1],[-2,0],[0,-2],[0,2]]){const q=AS[(rw+dr)+','+(cl+dc)];if(q!==undefined)bad.add(q);}
  const nn=rw<3?6:n;let o=[...Array(nn).keys()].filter(k=>!bad.has(k)&&!(rw===1&&k===0));if(!o.length)o=[...Array(nn).keys()];const k=o[Math.floor(rnd()*o.length)];AS[rw+','+cl]=k;return k;};
- paxSlots.forEach((g,i)=>{const {rw,cl}=g.userData;const v=VAR[(rw*5+cl*2+1)%VAR.length];const ti=pick(rw,cl,T.length);const c=T[ti].clone(true);c.traverse(o=>{if(o.isMesh){o.material=variantMat(o.material,v[0],v[1],1,T[ti].userData.neck,TEES[(rw*3+cl*5)%TEES.length]);if(o.material.map)o.material.map.anisotropy=8;o.castShadow=true;o.receiveShadow=true;}});
+ paxSlots.forEach((g,i)=>{const {rw,cl}=g.userData;const v=VAR[(rw*5+cl*2+1)%VAR.length];const ti=pick(rw,cl,T.length);const c=T[ti].clone(true);const pu={uB:{value:0},uS:{value:0},uPz:{value:g.position.z}};g.userData.pu=pu;c.traverse(o=>{if(o.isMesh){o.material=variantMat(o.material,v[0],v[1],1,T[ti].userData.neck,TEES[(rw*3+cl*5)%TEES.length],pu);if(o.material.map)o.material.map.anisotropy=8;o.castShadow=true;o.receiveShadow=true;}});
   const k=.94+((i*37)%13)/100;c.scale.set((rw+cl)%2?-k:k,k,k);g.add(c);g.updateMatrixWorld(true);
   c.traverse(o=>{if(o.isMesh&&o.material.userData&&T[ti].userData.neck>-9){const e=o.matrixWorld.elements;o.material.userData.uN={value:(T[ti].userData.neck-e[13])/e[5]};}});});}
 window.ready=true;
@@ -295,12 +313,24 @@ window.renderAt=function(t){
  const lightsOn=tr<0?1:(tr<.5?(Math.sin(tr*70)>0?.6:0):0);ceilL.forEach(l=>l.intensity=2.0*lightsOn);M.lamp.emissiveIntensity=1.5*lightsOn;
  hemi.intensity=.42+(tr>0?sm(tr/.5)*2.0:0);scene.environmentIntensity=.35+(tr>0?sm(tr/.5)*.5:0);
  // passengers: heads jolt, then press down/forward against the wind
- heads.forEach(h=>{const j=tr>0?cl(1-tr*.5):0;h.g.rotation.x=-(tr>0?sm(tr/.4)*.12:0)+nz(t,13,h.ph)*.03*j;h.g.position.y=tr>0?-sm(tr/.6)*.05:0;});
+ heads.forEach(h=>{const pu=h.g.userData.pu;if(!pu)return;const fr=x=>x-Math.floor(x);const dl=.04+fr(h.ph*7.31)*.35,amp=.38+fr(h.ph*3.17)*.22;
+  let b=0,sw=0;if(tr>0){const u=tr-dl;
+   b=-.16*sm(tr/.06)*(1-sm((tr-.10)/.12))            // startle: thrown back by the blast
+     +amp*sm(u/.45)                                   // then brace: duck forward, head down
+     +nz(t,26,h.ph)*.05*(.4+.6*cl(1-tr*.12))          // trembling in the wind
+     +nz(t,3.1,h.ph+1)*.05*sm(u/.5);                  // rocking
+   sw=nz(t,21,h.ph+2)*.06*(.5+.5*cl(1-tr*.15))+nz(t,2.3,h.ph)*.04;}
+  else{b=nz(t,.7,h.ph)*.015;}
+  pu.uB.value=b;pu.uS.value=sw;h.g.position.y=tr>0?-sm(tr/.5)*.04:0;h.g.rotation.x=0;});
  // debris
  deb.forEach(m=>{const u=m.userData;const a=tr-.1-u.delay;if(a<0){m.visible=false;return;}m.visible=true;
-  m.position.set(u.p0.x+u.drift.x*a,u.p0.y+a*a*7+a*1.5,u.p0.z+u.drift.z*a+a*a*3);
-  m.rotation.set(u.spin.x*a,u.spin.y*a,u.spin.z*a);if(m.position.y>9||m.position.distanceTo(cam.position)<.6)m.visible=false;});
- puffs.forEach(s=>{const u=s.userData;const a=tr-u.d;if(a<0){s.material.opacity=0;return;}s.position.set(u.p.x,u.p.y+a*a*6,u.p.z+a*2);const sz=u.sz*(1+a*1.5);s.scale.set(sz,sz,1);s.material.opacity=cl(.16*sm(a/.2)*(1-sm((a-.5)/.5)));});
+  const d=u.sp*a+a*a*5;const fl=Math.sin(a*9+u.fl)*.12*Math.min(1,a*3);
+  m.position.set(u.p0.x+u.dir.x*d+fl,u.p0.y+u.dir.y*d+a*a*3,u.p0.z+u.dir.z*d+(u.p0.y+u.dir.y*d>2.0?(a*a*u.aft):0));
+  m.rotation.set(u.spin.x*a,u.spin.y*a,u.spin.z*a);if(m.position.y>10||m.position.distanceTo(cam.position)<.35)m.visible=false;});
+ streaks.forEach(m=>{const u=m.userData;if(tr<.05){m.visible=false;return;}const c=((tr+u.ph*u.per)/u.per)%1;const p=u.p0.clone();const tgt=V(p.x*.5,3.2,Math.min(p.z,HOLE0-.2));const dir=tgt.sub(p).normalize();
+  const sp=7*c;m.position.copy(p).addScaledVector(dir,sp*1.0);m.quaternion.setFromUnitVectors(_Y,dir);m.scale.set(1,u.len,1);m.visible=true;
+  m.material.opacity=.22*Math.sin(Math.PI*c)*(.45+.55*cl(1-tr*.08));});
+ puffs.forEach(s=>{const u=s.userData;let a=tr-u.d;if(a<0){s.material.opacity=0;return;}if(a>1.0){a=.25+((a-1.0)%1.1);s.material.opacity=cl(.06*Math.sin(Math.PI*(a-.25)/1.1));s.position.set(u.p.x,u.p.y+a*a*6,u.p.z+a*2);const sz=u.sz*(1+a*1.5);s.scale.set(sz,sz,1);return;}s.position.set(u.p.x,u.p.y+a*a*6,u.p.z+a*2);const sz=u.sz*(1+a*1.5);s.scale.set(sz,sz,1);s.material.opacity=cl(.16*sm(a/.2)*(1-sm((a-.5)/.5)));});
  fog.color.set(0xe6e9ec);fog.density=tr>0?.012*sm(tr/.25)*(1-sm((tr-.7)/.7))+.002:0;
  $('fogov').style.opacity=tr>0?(.55*sm(tr/.08)*(1-sm((tr-.2)/.6))):0;
  const alt=tr>0?24000-Math.max(0,tr-2.5)*tr*28:24000+nz(t,.6,0)*6;

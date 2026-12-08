@@ -1,10 +1,10 @@
 import soundfile as sf,numpy as np,json,scipy.signal as ss,re
 sr=24000
 M=json.load(open('/tmp/aw/ton/s3s9/master-timing.json'))
-LEN={'S3':38.09,'S4':53.14,'S5':59.85,'S6':48.82,'S7':35.68,'S8':38.85,'S9':113.57+18.0}
+LEN={'S3':38.09,'S4':53.14,'S5':59.85,'S6':48.82,'S7':35.68,'S8':38.85,'S9':119.4+18.0}
 FR={k:round(v*30)/30 for k,v in LEN.items()}   # frame-rounded actual video lengths
 # S9 video is s9 (3407 fr) + s9_end (540 fr)
-FR['S9']=3407/30+540/30
+FR['S9']=3582/30+540/30
 st={};t=0
 for k in ['S3','S4','S5','S6','S7','S8','S9']: st[k]=t;t+=FR[k]
 TOT=t;N=int(TOT*sr)+1;tt=np.arange(N)/sr;rng=np.random.default_rng(7)
@@ -37,7 +37,7 @@ for ci in range(int(TOT/8)+2):
   m=(tt>a-1.5)&(tt<a+9.5)
   for j,f in enumerate(CH[ci%4]): pad[m]+=(np.sin(2*np.pi*f*tt[m])+.5*np.sin(2*np.pi*f*1.003*tt[m]))*w[m]*(.5 if j==0 else .25)
 bp,ap=ss.butter(2,900/(sr/2));pad=ss.lfilter(bp,ap,pad)
-pl=(seg(S3+28,S4+60,2,2)*.6+seg(S4+50,S6+31,2,2)*.8+seg(S6+31.6,S7+40,3,3)*.5+seg(S8,S9+120,2,2)*.8+seg(S9+113,TOT,1,4)*1.0)
+pl=(seg(S3+28,S4+60,2,2)*.6+seg(S4+50,S6+31,2,2)*.8+seg(S6+31.6,S7+40,3,3)*.5+seg(S8,S9+120,2,2)*.8+seg(S9+119,TOT,1,4)*1.0)
 pl=np.minimum(pl,1.0)
 vo_env=ss.lfilter([1],[1,-.9995],np.abs(vo));vo_env/=vo_env.max()+1e-9;duck=1-.5*np.clip(vo_env*4,0,1)
 mix=vo+(wind*wl*gust*.16+crk*.05+bang*1.2)*duck+pad*pl*.05*duck
@@ -48,7 +48,7 @@ print('S3S9',TOT,'full',len(full)/sr)
 # subtitles
 R=[('Shorn-sty-mer','Schornstheimer'),('one fifty-eight','1:58'),('a hundred and seventy knots','170 knots'),('eighty-nine thousand, six hundred and eighty','89,680'),
 ('a hundred and fifty thousand','150,000'),('F-A-A','FAA'),('seven-three-seven','737'),('two-four-three','243'),('nineteen sixty-nine','1969'),('Liliuokalani','Liliʻuokalani'),
-('Sixty-five','65'),('fifty-eight years old','58 years old'),('thirty-seven years','37 years'),('eighteen feet','18 feet')]
+('Sixty-five','65'),('fifty-eight years old','58 years old'),('thirty-seven years','37 years'),('eighteen feet','18 feet'),('thirty-three thousand feet','33,000 feet')]
 def ts(x):h=int(x//3600);m=int(x%3600//60);s=x%60;return f"{h}:{m:02d}:{s:05.2f}"
 hdr,ev=open('/tmp/aw/ton/subs.ass').read().split('[Events]')
 lines=ev.strip().split('\n');ev1=lines[2:]

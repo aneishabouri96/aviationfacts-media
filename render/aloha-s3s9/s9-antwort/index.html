@@ -1,5 +1,5 @@
 <!doctype html><html><head><meta charset="utf-8">
-<!-- Aloha 243 · S9 "The answer" · 2D explainer (lap joint, zipper, test, inspections, consequences, memorial, subscribe, outro, end screen). renderAt(t), t = 0..131.57 s (master len 113.57 = through the subscribe animation; outro + end screen 113.57-131.57) -->
+<!-- Aloha 243 · S9 "The answer" · 2D explainer (lap joint, zipper, test, inspections, consequences, memorial, subscribe, outro, end screen). renderAt(t), t = 0..137.4 s (master len 119.4 = through the subscribe animation; outro + end screen 113.57-131.57) -->
 <style>
 @font-face{font-family:Barlow;src:url(fonts/BarlowCondensed-800.woff);font-weight:800}
 @font-face{font-family:Barlow;src:url(fonts/BarlowCondensed-500.woff);font-weight:500}
@@ -77,8 +77,8 @@ if(location.search.includes('guides'))$('guides').style.display='block';
 // Final VO (master-timing.json, S9 len 113.57). Shots keep their v1 animation code (written in "old" local time, OD = old length);
 // WP = warp anchors [newLocal, oldLocal] so the animation beats land on the VO sentence onsets (found with silencedetect).
 // VO onsets (scene-local): 01 0.5 | 02 16.66 | 03 26.55 | 04 40.56 | 05 51.96 | 06 63.6 | 07 71.76 | 08 82.74 | 08b 94.38 | 09 101.9 | 10 109.69 ("subscribe" ~111.7)
-const SH=[['A',0,16.2],['B',16.2,26.2],['C',26.2,40.0],['D',40.0,51.4],['E',51.4,63.0],['F',63.0,71.2],['G',71.2,82.2],['H',82.2,93.8],['M',93.8,101.4],['I',101.4,109.2],['J',109.2,113.57],['K',113.57,116.57],['Lend',116.57,131.57]];
-const OD={A:16.2,B:8.4,C:14.8,D:12.8,E:9.6,F:8.4,G:10.4,H:9.6,M:7.6,I:6.0,J:3.6,K:3.0,Lend:15.0};
+const SH=[['A',0,16.2],['B',16.2,26.2],['C',26.2,40.0],['D',40.0,51.4],['E',51.4,63.0],['F',63.0,71.2],['G',71.2,82.2],['H',82.2,93.8],['M',93.8,101.4],['I',101.4,109.2],['J',109.2,119.4],['K',119.4,122.4],['Lend',122.4,137.4]];
+const OD={A:16.2,B:8.4,C:14.8,D:12.8,E:9.6,F:8.4,G:10.4,H:9.6,M:7.6,I:6.0,J:8.24,K:3.0,Lend:15.0};
 const WP={B:[[0,0],[3.9,3.6],[6.6,5.0],[7.6,6.6],[10,8.4]],
  C:[[0,0],[3.44,3.4],[6.17,6.5],[7.6,10.6],[8.6,12.0],[10.6,14.6],[13.8,14.8]],
  D:[[0,0],[1.6,1.2],[5.0,5.2],[6.8,8.0],[8.2,9.6],[8.6,10.0],[11.4,12.8]],
@@ -87,9 +87,9 @@ const WP={B:[[0,0],[3.9,3.6],[6.6,5.0],[7.6,6.6],[10,8.4]],
  G:[[0,0],[3.0,2.4],[6.9,5.6],[11,10.4]],
  H:[[0,0],[4.8,2.2],[8.0,5.4],[11.6,9.6]],
  I:[[0,0],[7.8,6.6]],
- J:[[0,0],[2.8,1.7],[4.37,3.27]]};
+ J:[[0,0],[5.36,1.7],[10.2,6.54]]}; // v2 end: S9_10 109.69 'Every Sunday... Subscribe (at +4.57) to Aviation Facts Daily...', click lands on 'Subscribe'; S9_11 122.9 over the end screen
 function warp(id,x){const w=WP[id];if(!w)return x;if(x<=w[0][0])return x;for(let i=1;i<w.length;i++){if(x<=w[i][0]){const [a0,b0]=w[i-1],[a1,b1]=w[i];return b0+(b1-b0)*(x-a0)/(a1-a0);}}const l=w[w.length-1];return l[1]+(x-l[0]);}
-const SUBEND=113.57; // master len: s9.mp4 ends here; 113.57-131.57 = outro + end screen (extra 18.0 s)
+const SUBEND=119.4; // master len: s9.mp4 ends here; 113.57-131.57 = outro + end screen (extra 18.0 s)
 const XF=.5; // crossfade between shots (s)
 // ---------------- maps ----------------
 let hawaii=null,world=null;const AP={ITO:[-155.0485,19.7214],HNL:[-157.9225,21.3187],OGG:[-156.4305,20.8986],LIH:[-159.339,21.976],KOA:[-156.0456,19.7388],MKK:[-157.0963,21.1529],LNY:[-156.9514,20.7856]};
@@ -376,8 +376,11 @@ const R={
   tx(gg,960,520,'REMEMBERED',{'font-size':30,'font-weight':500,'letter-spacing':10,fill:'#e9c46a','text-anchor':'middle',opacity:ss(.6,1.6,t)});
   tx(gg,960,630,'CLARABELLE LANSING',{'font-size':110,'text-anchor':'middle','letter-spacing':4,opacity:ss(1.0,2.2,t)});
   tx(gg,960,710,'WITH A GARDEN AT HONOLULU’S AIRPORT',{'font-size':40,'font-weight':500,'letter-spacing':5,fill:'rgba(255,255,255,.8)','text-anchor':'middle',opacity:ss(2.0,3.0,t)});},
- J(g,t,D){ // subscribe animation
+ J(g,t,D,T){ // subscribe animation
   el('rect',{width:1920,height:1080,fill:'#070d14'},g);grid(g,t*10,.04);
+  {const tl=T-109.2;const a1=ss(.6,1.2,tl)*(1-ss(4.9,5.4,tl));if(a1>0){tx(g,960,300,'EVERY SUNDAY',{'font-size':40,'font-weight':500,'letter-spacing':12,fill:'#FFCC00','text-anchor':'middle',opacity:a1});
+    tx(g,960,380,'ONE MOMENT THAT CHANGED AVIATION',{'font-size':64,'text-anchor':'middle','letter-spacing':3,opacity:a1});}
+   const a2=ss(5.6,6.3,tl);if(a2>0)tx(g,960,760,'AVIATION FACTS DAILY',{'font-size':48,'font-weight':500,'letter-spacing':10,fill:'rgba(255,255,255,.85)','text-anchor':'middle',opacity:a2});}
   const pop=back(t/.5);const click=1.7,subd=t>click;const sq=1-.08*ss(click-.08,click,t)*(1-ss(click,click+.15,t));
   const gb=el('g',{transform:`translate(960,560) scale(${pop*sq})`},g);
   const w=subd?560:500;el('rect',{x:-w/2,y:-62,width:w,height:124,rx:16,fill:subd?'#3a3f46':'#e62117',filter:'url(#sh)'},gb);

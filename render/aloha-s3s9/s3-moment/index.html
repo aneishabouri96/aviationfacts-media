@@ -384,6 +384,18 @@ function updateDebris(tau){let k=0;for(const d of DEB){const t=tau-d.t0;if(t<0||
  else{_o.position.copy(d.p).addScaledVector(d.v,t);_o.position.z-=.5*d.acc*t*t;_o.position.y-=1.5*t*t;_o.quaternion.setFromAxisAngle(d.ax,d.r0+d.om*t);_o.scale.set(d.sx,d.sy,1);}
  _o.updateMatrix();debMesh.setMatrixAt(k++,_o.matrix);}debMesh.instanceMatrix.needsUpdate=true;}
 
+// ---------------- v2: steady stream of cabin contents blown up out of the open section and aft over the fuselage (shot B)
+const ST=[];{let q=91;const r2=()=>{q=(q*16807)%2147483647;return q/2147483647};const types=[[0xf6f4ef,.08,.20],[0xb89a62,.12,.45],[0xe2dccd,.12,.38],[0xc23b2e,.10,.20],[0x2e5fa8,.10,.20],[0xd9d4c8,.06,.14],[0x3a3f47,.12,.22]];
+ for(let i=0;i<620;i++){const ty=Math.floor(r2()*types.length*0.999);const T=types[ty===6&&r2()<.6?0:ty];const sz=lerp(T[1],T[2],r2());
+  ST.push({x:lerp(-1.45,1.45,r2()),y:lerp(FLOOR+.35,FLOOR+1.5,r2()),z:lerp(5.7,10.7,r2()),t0:.3+Math.pow(r2(),1.7)*3.6,life:lerp(1.6,3.2,r2()),up:lerp(5,14,r2()),side:(r2()-.5)*4,acc:lerp(30,85,r2()),
+   sx:sz*lerp(1,1.8,r2()),sy:sz*lerp(.5,1,r2()),col:T[0],ax:new THREE.Vector3(r2()-.5,r2()-.5,r2()-.5).normalize(),om:lerp(5,20,r2()),r0:r2()*6});}}
+const stMesh=new THREE.InstancedMesh(shardGeo(),new THREE.MeshStandardMaterial({roughness:.8,side:THREE.DoubleSide}),ST.length);stMesh.frustumCulled=false;
+{const C=new THREE.Color();ST.forEach((d,i)=>stMesh.setColorAt(i,C.set(d.col)));}plane.add(stMesh);
+function updateStream(tau,on){stMesh.visible=on;if(!on)return;let k=0;for(const d of ST){const t=tau-d.t0;
+ if(t<0||t>d.life){_o.position.set(0,-999,0);_o.scale.setScalar(.0001);_o.quaternion.identity();}
+ else{const lift=Math.min(t,.35);_o.position.set(d.x+d.side*t*.4+Math.sin(t*7+d.r0)*.15,d.y+d.up*t+4*t*t,d.z-.5*d.acc*Math.max(0,t-.15)*Math.max(0,t-.15));
+  _o.quaternion.setFromAxisAngle(d.ax,d.r0+d.om*t);_o.scale.set(d.sx,d.sy,1);}
+ _o.updateMatrix();stMesh.setMatrixAt(k++,_o.matrix);}stMesh.instanceMatrix.needsUpdate=true;}
 // ---------------- loose bits streaming aft through the entry area (cockpit view) ----------------
 const FL=[];for(let i=0;i<90;i++)FL.push({x:lerp(-1.1,1.1,rnd()),y:lerp(-2.9,-1.2,rnd()),z0:lerp(10.6,12.0,rnd()),rate:lerp(.5,1.1,rnd()),ph:rnd(),acc:lerp(25,60,rnd()),up:lerp(1,6,rnd()),s:lerp(.03,.12,rnd())*(rnd()<.2?2.2:1),ax:new THREE.Vector3(rnd()-.5,rnd()-.5,rnd()-.5).normalize(),om:lerp(8,25,rnd()),c:rnd()<.5?0xd8d2c4:(rnd()<.5?0xb89a62:0xf4f2ee)});
 const flMesh=new THREE.InstancedMesh(shardGeo(),new THREE.MeshStandardMaterial({roughness:.8,side:THREE.DoubleSide}),FL.length);flMesh.frustumCulled=false;plane.add(flMesh);
@@ -478,7 +490,7 @@ window.renderAt=t=>{U.time.value=t;const sh=SH.find(s=>t>=s[1]&&t<s[2])||SH[SH.l
  if(id==='C'){ifr.contentWindow.renderAt(tl);return;}
  if(gfx){renderMap(tl,id);return;}
  const tau=t-T_PEEL;DU.uCrack.value=t>T_CRACK?1:0;DU.uTip.value=tipAt(t);DU.uCrack2.value=sm((t-4.0)/1.8);DU.uOpen.value=sm((t-2.4)/3.6);DU.uCut.value=tau>=0?1:0;updateFlaps(t);updateRivets(t);
- proxGap.visible=tau<.15;petalGrp.visible=tau>=0;updatePieces(tau);updateDebris(id==='C'?t-16.25:tau);
+ proxGap.visible=tau<.15;petalGrp.visible=tau>=0;updatePieces(tau);updateDebris(id==='C'?t-16.25:tau);updateStream(tau,id==='B');
  const jolt=tau>0?Math.exp(-tau*1.2):0,post=tau>0?sm(tau/.6):0;
  plane.position.set(0,Math.sin(t*.7)*.25+(tau>0?-.6*Math.sin(Math.min(tau,3)*1.6)*Math.exp(-tau*.5):0),0);
  plane.rotation.set(Math.sin(t*.5)*.01+jolt*.04*Math.sin(tau*13),Math.sin(t*.3)*.01,-.03+Math.sin(t*.45)*.02+post*.07*Math.sin(tau*1.25+.4));

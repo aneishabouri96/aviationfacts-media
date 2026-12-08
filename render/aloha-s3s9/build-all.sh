@@ -5,7 +5,8 @@ set -e
 cd "$(dirname "$0")"
 mkdir -p out preview
 [ -f ../aloha-s1s2/out/cut.mp4 ] || bash ../aloha-s1s2/build.sh
-if [ -n "$ONLY" ]; then bash s5-s8-grafik/render.sh $ONLY   # e.g. ONLY="S5 S6 S7": re-render only these, reuse the rest from out/
+if [ "$ONLY" = "none" ]; then echo "reusing all scene renders"
+elif [ -n "$ONLY" ]; then bash s5-s8-grafik/render.sh $ONLY   # e.g. ONLY="S5 S6 S7": re-render only these, reuse the rest from out/
 else bash s3-moment/render.sh; bash s4-struktur/render.sh; bash s5-s8-grafik/render.sh; bash s9-antwort/render.sh; fi
 cd out
 FFS=ffmpeg; [ -x /opt/homebrew/opt/ffmpeg-full/bin/ffmpeg ] && FFS=/opt/homebrew/opt/ffmpeg-full/bin/ffmpeg
