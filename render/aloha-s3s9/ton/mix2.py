@@ -16,7 +16,7 @@ b2,a2=ss.butter(2,[180/(sr/2),2200/(sr/2)],'band');wind=ss.lfilter(b2,a2,rng.sta
 gust=1+.35*np.sin(tt*2.1)+.2*np.sin(tt*5.3)+.15*np.sin(tt*.7)
 S3,S4,S5,S6,S7,S8,S9=[st[k] for k in ['S3','S4','S5','S6','S7','S8','S9']]
 # wind level by section
-wl=(seg(S3+8.0,S3+26.4,.08,.6)*1.0 + seg(S3+26.4,S4+2,.6,1.5)*.25 + seg(S4+1,S5,1,1)*.12 + seg(S5,S6+14.6,1.5,1)*.45
+wl=(seg(S3+8.0,S3+26.4,.08,.6)*.7 + seg(S3+26.4,S4+2,.6,1.5)*.25 + seg(S4+1,S5,1,1)*.12 + seg(S5,S6+14.6,1.5,1)*.45
     + seg(S6+14.6,S6+31.6,1,1)*.30 + seg(S6+31.6,S6+44,1,2)*.22)
 # crack creak + bang
 crk=np.zeros(N);i0=int((S3+1.0)*sr);L=int(6.5*sr);n=rng.standard_normal(L);bc,ac=ss.butter(2,[1500/(sr/2),5000/(sr/2)],'band')
@@ -39,8 +39,8 @@ for ci in range(int(TOT/8)+2):
 bp,ap=ss.butter(2,900/(sr/2));pad=ss.lfilter(bp,ap,pad)
 pl=(seg(S3+28,S4+60,2,2)*.6+seg(S4+50,S6+31,2,2)*.8+seg(S6+31.6,S7+40,3,3)*.5+seg(S8,S9+120,2,2)*.8+seg(S9+119,TOT,1,4)*1.0)
 pl=np.minimum(pl,1.0)
-vo_env=ss.lfilter([1],[1,-.9995],np.abs(vo));vo_env/=vo_env.max()+1e-9;duck=1-.5*np.clip(vo_env*4,0,1)
-mix=vo+(wind*wl*gust*.16+crk*.05+bang*1.2)*duck+pad*pl*.05*duck
+vo_env=ss.lfilter([1],[1,-.9995],np.abs(vo));vo_env/=vo_env.max()+1e-9;duck=1-.72*np.clip(vo_env*4,0,1)
+mix=vo+(wind*wl*gust*.07+crk*.035+bang*.8)*duck+pad*pl*.035*duck
 mix/=max(1,np.abs(mix).max()/0.95);sf.write('mix-s3s9.wav',mix.astype(np.float32),sr)
 # combine with S1S2 mix
 a,_=sf.read('/tmp/aw/ton/mix.wav');full=np.concatenate([a,mix]);sf.write('mix-full.wav',full.astype(np.float32),sr)
