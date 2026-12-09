@@ -349,15 +349,14 @@
   },
   {
     "id": "2026-12-05-concorde-speed-ig",
-    "publish_at": "2026-12-06T23:30:00Z",
+    "publish_at": "2026-12-09T23:30:00Z",
     "type": "reel",
     "media": [
       "posts/2026-12-05-concorde-speed-ig/reel.mp4"
     ],
     "cover": "posts/2026-12-05-concorde-speed-ig/cover.jpg",
-    "caption": "At Mach 2, Concorde's engines made just 8% of its thrust. So what pushed it? ✈️\n\nNot the altitude, not the wing, and not the afterburners: those were switched off above Mach 1.7. The secret was the air intake. Moving ramps turned the incoming air into shock waves and slowed it from Mach 2 to about Mach 0.5 within a few meters. That squeezed air pushed forward on the intake and made about 63% of the thrust at cruise.\n\nWould you have flown it? Tell us below 👇\n\nFollow @aviationfacts_daily for a new aviation story every day.\n\nFootage: Kauko Helavuo (CC BY 3.0, Wikimedia Commons); U.S. Air National Guard (public domain); Pexels (free license). Photos: Eduard Marmet (CC BY-SA 3.0), M McBey (CC BY 2.0), simon butler (CC BY 2.0), Kurkoe (CC BY-SA 3.0), Ad Meskens (CC BY-SA 3.0). Intake animation: own illustration.\n\n#concorde #aviation #avgeek #aviationfacts #supersonic",
-    "note": "approved by Arian 02.12 01:27; moved to Mon 7.12. 00:30 Berlin (6.12. slot missed, PR #16 not merged); PAUSED 6.12. 23:45: old version with misleading 8% claim, v3 (thread Build Concorde speed reel) replaces it",
-    "paused": true
+    "caption": "At Mach 2, air rushed in far too fast for any jet engine. So how did Concorde keep going? ✈️\n\nThin air at 60,000 ft and a razor-thin delta wing helped, and afterburners got it through the sound barrier. But above Mach 1.7 the afterburners went out, and Concorde still accelerated to Mach 2. The trick was the air intake: two moving ramps turned the incoming air into shock waves and slowed it from Mach 2 to about Mach 0.5 within a few meters. That squeezed air pressed on the intake walls, so at cruise most of the forward push reached the airframe right there, while the engines supplied the energy.\n\nWould you have flown it? Tell us below 👇\n\nFollow @aviationfacts_daily for a new aviation story every day.\n\nFootage: Kauko Helavuo (CC BY 3.0, Wikimedia Commons); U.S. Air National Guard (public domain); Pexels (free license). Photos: Eduard Marmet (CC BY-SA 3.0), M McBey (CC BY 2.0), simon butler (CC BY 2.0), Kurkoe (CC BY-SA 3.0), Ad Meskens (CC BY-SA 3.0). Intake animation: own illustration.\n\n#concorde #aviation #avgeek #aviationfacts #supersonic",
+    "note": "v3 (no 8% claim, approved by Arian on merge); Thu 10.12. 00:30 Berlin. v2 was paused 6.12."
   },
   {
     "id": "2026-12-07-icao-day",
@@ -399,5 +398,49 @@
     "cover": "posts/2026-12-10-planes-over-us-ig/cover.jpg",
     "caption": "How many planes are flying over the United States right now? Guess before you read on! ✈️🇺🇸\n\nOn a busy summer day, US controllers handle more than 50,000 flights. But most of them land a few hours after takeoff, so they're never all in the air together. At night the sky almost empties, and the rush builds during the day.\n\nThe answer: at the busiest moment, about 5,500 aircraft are in the air over the US at once. And that only counts planes on instrument flight plans. Small private planes flying on their own aren't included.\n\nWhat was your guess? 👇\n\nSources: FAA Air Traffic By the Numbers (FY2024), FAA newsroom, Fox News. Footage: Pexels. Map dots are an illustration.\n\n#aviation #avgeek #airtraffic #planes #aviationfacts",
     "note": "planes over the US guessing Short v1 (IG cut 25 s); approved by Arian 9.12. 13:11; moved to Wed 9.12. 19:00 Berlin on his ask 13:38 (2 reels/day)"
+  },
+  {
+    "id": "2026-12-10-mayday-ig",
+    "publish_at": "2026-12-10T18:00:00Z",
+    "type": "reel",
+    "media": [
+      "posts/2026-12-10-mayday-ig/reel.mp4"
+    ],
+    "cover": "posts/2026-12-10-mayday-ig/cover.jpg",
+    "caption": "Every pilot in serious trouble uses the same word. But where does \"Mayday\" come from? 📻\n\nThe story starts at Croydon, London's airport, in 1923. SOS worked in Morse code, but over a crackling radio line the letter S got lost. Croydon's radio officer Frederick Mockford is credited with the answer: the French \"m'aidez\", help me. In 1927 it became the international distress call, and pilots still say it three times.\n\nDid you know this? 👇\n\nFollow @aviationfacts_daily for a new aviation story every day.\n\nFootage: Pexels (free license): Christiana Dj, Joshua Malic, Tanita Lupa, H.Espinosa Films, Axinte Films, Ömer Derinyar, Dominik Gryzbon, Steve B, Rudy Turinay. Photos (public domain, Wikimedia Commons): Handley Page W.8 prototype and cabin (SDASM Archives); Handley Page W.8b; Imperial Airways \"City of Glasgow\" at Croydon, 1929 (Wide World Photos); Croydon control room, 1920s. Music: self-made.\nSources: Historic Croydon Airport Trust, Merriam-Webster, LondonWorld\n\n#mayday #aviationhistory #pilot #avgeek #aviation",
+    "note": "same video as YT Short ZIgbIp93U1Y (Mayday v1, approved 7.12.); IG approved by Arian 9.12. 13:51 Berlin (2 reels/day plan)"
+  },
+  {
+    "id": "2026-12-11-row13-ig",
+    "publish_at": "2026-12-11T18:00:00Z",
+    "type": "reel",
+    "media": [
+      "posts/2026-12-11-row13-ig/reel.mp4"
+    ],
+    "cover": "posts/2026-12-11-row13-ig/cover.jpg",
+    "caption": "On some Air France, KLM and Lufthansa jets, the rows jump straight from 12 to 14. Why? ✈️\n\nNo seats were removed, the number is simply skipped. The reason: in the Bible, Judas was the 13th guest at the Last Supper; in Norse myth, Loki was the uninvited 13th guest at a feast of the gods. Thirteen became known as the unlucky number, and Lufthansa says it leaves out row 13 out of respect for its passengers' beliefs.\n\nWould you sit in row 13? 👇\n\nFollow @aviationfacts_daily for a new aviation story every day.\n\nPhotos (Wikimedia Commons): \"Plane missing row 13\" by Schutz (CC BY-SA 3.0); Lufthansa A350 by Julian Herzog (CC BY 4.0); Air France A350 and Lufthansa 747-8 by Acroterion (CC BY-SA 4.0); KLM 777 by Robbie Klinkenberg (CC BY-SA 4.0); Lufthansa A320 cabin by Mattes (public domain); The Last Supper, Leonardo da Vinci (public domain); Loki, Icelandic manuscript SÁM 66 (public domain). Footage: Pexels (free license): Kostiantyn Zavhorodnii, Shuttercraftsman, D e n n y s, Mat Brown, Wendy Laplume, K, Jakub Zerdzicki, Aamir Somewhere, Chris G, Frederick Adegoke Snr., Joolsmagools. Music: self-made.\nSources: Euronews, Lufthansa, NH Nieuws, SlashGear, History.com, National Geographic\n\n#row13 #airlines #superstition #avgeek #aviation",
+    "note": "same video as YT Short JnXfNWOlTBo (row 13 v2, approved 6.12.); IG approved by Arian 9.12. 13:51 Berlin"
+  },
+  {
+    "id": "2026-12-11-oxygen-ig",
+    "publish_at": "2026-12-11T23:30:00Z",
+    "type": "reel",
+    "media": [
+      "posts/2026-12-11-oxygen-ig/reel.mp4"
+    ],
+    "cover": "posts/2026-12-11-oxygen-ig/cover.jpg",
+    "caption": "If the oxygen masks drop at 35,000 feet, how long do they actually last? 😷✈️\n\nOn most airliners there's no oxygen tank behind them: pulling the mask fires a small chemical oxygen generator above the seat. It can get hotter than 480 °F (about 250 °C) and may smell like burning, which is normal. While it runs, the pilots descend to about 10,000 feet, where the air is breathable. The supply lasts only about 12 to 20 minutes.\n\nDid you know the masks run on a chemical reaction? 👇\n\nFollow @aviationfacts_daily for a new aviation story every day.\n\nFootage: Pexels (free license): Alexandre Henry, Athena, K, Jessica, Ne, Ron, Grigoriy, Peggy, Christiana, Camilo, Cheng, João, Ray. Images: \"Passenger oxygen mask\" by David Monniaux (CC BY-SA 3.0, Wikimedia Commons); chemical oxygen generator cut-away and diagram: U.S. NTSB (public domain) via Wikimedia Commons. Music: self-made.\nSources: SKYbrary, FAA AC 61-107B, HuffPost, ATSB\n\n#oxygenmask #flightsafety #cabincrew #avgeek #aviation",
+    "note": "oxygen rebuild v1 IG cut (27.1 s); IG approved by Arian 9.12. 13:51 Berlin ('Sauerstoff auf jeden Fall')"
+  },
+  {
+    "id": "2026-12-12-ashtray-ig",
+    "publish_at": "2026-12-12T18:00:00Z",
+    "type": "reel",
+    "media": [
+      "posts/2026-12-12-ashtray-ig/reel.mp4"
+    ],
+    "cover": "posts/2026-12-12-ashtray-ig/cover.jpg",
+    "caption": "Smoking on planes has been banned for decades. So why does every airliner still have an ashtray on the lavatory door? 🚭\n\nIn July 1973, a fire in a rear lavatory brought down Varig Flight 820, a Boeing 707, near Paris. Only 11 of the 134 people on board survived. Investigators suspected a cigarette thrown into the waste bin. Today, US and European certification rules still require an ashtray on or near every lavatory door, whether smoking is allowed or not: if someone lights up anyway, the cigarette belongs there, not in a bin full of paper towels.\n\nDid you ever notice the ashtray on the lavatory door? 👇\n\nFollow @aviationfacts_daily for a new aviation story every day.\n\nPhotos: SAS Scandinavian Airlines (DC-8 cabin, early 1960s, public domain), San Diego Air & Space Museum Archive (TWA Convair 880, 1958, public domain); wka (CC BY-SA 2.0, Flickr), Fuzzy Gerdes (CC BY 2.0, Flickr), Suresh /R (CC BY-SA 2.0, Flickr); Julian Herzog (CC BY 4.0), Eduard Marmet (CC BY-SA 3.0), Varig 820 memorial (CC BY-SA 4.0), aircraft lavatories (public domain / CC BY 2.5), all via Wikimedia Commons. Footage: Pexels (free license): Kostiantyn Zavhorodnii, D e n n y s, Rudy Turinay, Julia Barrantes, Kmeel.com Videos, Alexandr Shorban, MART PRODUCTION, K, Towfiqu barbhuiya, Akif Ok. Music: self-made.\nSources: 14 CFR 25.853(g) and 25.854 (eCFR), BEA report via Aviation Safety Network, CNN, FAA AD 74-08-09\n\n#ashtray #airplane #flightsafety #avgeek #aviation",
+    "note": "same video as YT Short jG6e3bJo4nQ (ashtray v2, approved 6.12.); IG approved by Arian 9.12. 13:51 Berlin"
   }
 ]
