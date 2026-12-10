@@ -44,8 +44,8 @@ def mat_concrete():
     brick.inputs["Mortar Size"].default_value = 0.012
     brick.inputs["Brick Width"].default_value = 1.0
     brick.inputs["Row Height"].default_value = 1.0
-    brick.inputs["Color1"].default_value = (0.50, 0.49, 0.46, 1)
-    brick.inputs["Color2"].default_value = (0.58, 0.57, 0.54, 1)
+    brick.inputs["Color1"].default_value = (0.36, 0.355, 0.33, 1)
+    brick.inputs["Color2"].default_value = (0.42, 0.41, 0.385, 1)
     brick.inputs["Mortar"].default_value = (0.12, 0.12, 0.11, 1)
     brick.inputs["Bias"].default_value = 0.0
     nt.links.new(co, brick.inputs["Vector"])
@@ -117,18 +117,37 @@ def mat_paint():
 
 def mat_grass():
     m, nt, b = node_mat("Grass_July")
-    tc = nt.nodes.new("ShaderNodeTexCoord")
-    n = nt.nodes.new("ShaderNodeTexNoise"); n.inputs["Scale"].default_value = 0.02; n.inputs["Detail"].default_value = 12
-    nt.links.new(tc.outputs["Object"], n.inputs["Vector"])
-    ramp = nt.nodes.new("ShaderNodeValToRGB")
-    ramp.color_ramp.elements[0].color = (0.10, 0.13, 0.04, 1)
-    ramp.color_ramp.elements[1].color = (0.30, 0.28, 0.12, 1)
-    nt.links.new(n.outputs["Fac"], ramp.inputs[0]); nt.links.new(ramp.outputs[0], b.inputs["Base Color"])
-    b.inputs["Roughness"].default_value = 0.95
-    f = nt.nodes.new("ShaderNodeTexNoise"); f.inputs["Scale"].default_value = 25
-    nt.links.new(tc.outputs["Object"], f.inputs["Vector"])
-    bump = nt.nodes.new("ShaderNodeBump"); bump.inputs["Strength"].default_value = 0.4
-    nt.links.new(f.outputs["Fac"], bump.inputs["Height"]); nt.links.new(bump.outputs[0], b.inputs["Normal"])
+    co = nt.nodes.new("ShaderNodeTexCoord").outputs["Object"]
+    def noise(scale, detail=6):
+        n = nt.nodes.new("ShaderNodeTexNoise"); n.inputs["Scale"].default_value = scale
+        n.inputs["Detail"].default_value = detail; nt.links.new(co, n.inputs["Vector"]); return n.outputs["Fac"]
+    big = nt.nodes.new("ShaderNodeValToRGB")
+    big.color_ramp.elements[0].position = 0.35; big.color_ramp.elements[0].color = (0.075, 0.10, 0.03, 1)
+    big.color_ramp.elements[1].position = 0.70; big.color_ramp.elements[1].color = (0.26, 0.23, 0.09, 1)
+    nt.links.new(noise(0.004, 10), big.inputs[0])
+    mid = nt.nodes.new("ShaderNodeMix"); mid.data_type = "RGBA"; mid.blend_type = "OVERLAY"
+    mid.inputs["Factor"].default_value = 0.6
+    midr = nt.nodes.new("ShaderNodeValToRGB")
+    midr.color_ramp.elements[0].color = (0.25, 0.25, 0.22, 1); midr.color_ramp.elements[1].color = (0.75, 0.72, 0.6, 1)
+    nt.links.new(noise(0.25, 8), midr.inputs[0])
+    nt.links.new(big.outputs[0], mid.inputs["A"]); nt.links.new(midr.outputs[0], mid.inputs["B"])
+    # mowing stripes parallel to runway (12 m wide)
+    sep = nt.nodes.new("ShaderNodeSeparateXYZ"); nt.links.new(co, sep.inputs[0])
+    wav = nt.nodes.new("ShaderNodeMath"); wav.operation = "PINGPONG"; wav.inputs[1].default_value = 12
+    nt.links.new(sep.outputs["Y"], wav.inputs[0])
+    wr = nt.nodes.new("ShaderNodeMapRange"); wr.inputs["From Max"].default_value = 12
+    wr.inputs["To Min"].default_value = 0.85; wr.inputs["To Max"].default_value = 1.1
+    nt.links.new(wav.outputs[0], wr.inputs["Value"])
+    mul = nt.nodes.new("ShaderNodeMix"); mul.data_type = "RGBA"; mul.blend_type = "MULTIPLY"; mul.inputs["Factor"].default_value = 1
+    nt.links.new(mid.outputs["Result"], mul.inputs["A"])
+    cr = nt.nodes.new("ShaderNodeCombineColor"); 
+    for i in range(3): nt.links.new(wr.outputs[0], cr.inputs[i])
+    nt.links.new(cr.outputs[0], mul.inputs["B"])
+    nt.links.new(mul.outputs["Result"], b.inputs["Base Color"])
+    b.inputs["Roughness"].default_value = 1.0
+    if "Sheen Weight" in b.inputs: b.inputs["Sheen Weight"].default_value = 0.4
+    bump = nt.nodes.new("ShaderNodeBump"); bump.inputs["Strength"].default_value = 0.8; bump.inputs["Distance"].default_value = 0.05
+    nt.links.new(noise(18, 4), bump.inputs["Height"]); nt.links.new(bump.outputs[0], b.inputs["Normal"])
     return m
 
 def mat_light(name, col, strength):
@@ -249,7 +268,7 @@ strip.empty_display_size = 2
 sun_vec = Vector((math.sin(math.radians(SUN_AZ))*math.cos(math.radians(SUN_EL)),
                   math.cos(math.radians(SUN_AZ))*math.cos(math.radians(SUN_EL)),
                   math.sin(math.radians(SUN_EL))))
-ld = bpy.data.lights.new("Sun_1442UTC", "SUN"); ld.energy = 4.0; ld.angle = math.radians(0.55)
+ld = bpy.data.lights.new("Sun_1442UTC", "SUN"); ld.energy = 8.0; ld.angle = math.radians(0.55)
 ls = bpy.data.objects.new("Sun_1442UTC", ld); C_ENV.objects.link(ls)
 ls.rotation_euler = (-sun_vec).to_track_quat("-Z", "Y").to_euler()
 world = bpy.data.worlds.new("Sky_2000-07-25"); sc.world = world; world.use_nodes = True
@@ -267,26 +286,49 @@ try:
     if hasattr(sky, "aerosol_density"): sky.aerosol_density = 1.6
 except Exception as e:
     print("sky warn", e)
-wnt.links.new(sky.outputs[0], bg.inputs[0]); bg.inputs[1].default_value = 0.35
+wnt.links.new(sky.outputs[0], bg.inputs[0]); bg.inputs[1].default_value = 0.05
 print("sky type", sky.sky_type)
 
 # ---------- test camera: 1.7 m above shoulder at 1,800 m, looking back down the runway (towards threshold) ----------
-cd = bpy.data.cameras.new("CAM_test"); cd.lens = 35; cd.clip_end = 20000
+cd = bpy.data.cameras.new("CAM_test"); cd.lens = 28; cd.clip_end = 20000
 cam = bpy.data.objects.new("CAM_test", cd); sc.collection.objects.link(cam); cam.parent = root
-cam.location = (1800.0, -38.0, 1.7)
+cam.location = (1760.0, -27.0, 1.2)
 tgt = bpy.data.objects.new("CAM_test_target", None); sc.collection.objects.link(tgt); tgt.parent = root
-tgt.location = (1000.0, 6.0, 0.0)
+tgt.location = (1500.0, 10.0, 0.0)
 tc = cam.constraints.new("TRACK_TO"); tc.target = tgt; tc.track_axis = "TRACK_NEGATIVE_Z"; tc.up_axis = "UP_Y"
 sc.camera = cam
 
 sc.render.engine = "CYCLES"; sc.cycles.device = "CPU"; sc.cycles.samples = 48; sc.cycles.use_denoising = True
 sc.render.resolution_x, sc.render.resolution_y = 1280, 720
 sc.view_settings.view_transform = "AgX"
-sc.view_settings.exposure = -1.0
+sc.view_settings.exposure = -0.5
 try: sc.view_settings.look = "AgX - Medium High Contrast"
 except Exception: pass
 # haze: simple mist via volume is slow -> rely on sky; distance fog added in compositing later
+vl = sc.view_layers[0]; vl.use_pass_mist = True
+world.mist_settings.start = 80; world.mist_settings.depth = 9000; world.mist_settings.falloff = "QUADRATIC"
+def build_comp():
+    haze = (0.72, 0.78, 0.86, 1)
+    if hasattr(sc, "compositing_node_group"):
+        ng = bpy.data.node_groups.new("Comp_haze", "CompositorNodeTree")
+        ng.interface.new_socket("Image", in_out="OUTPUT", socket_type="NodeSocketColor")
+        rl = ng.nodes.new("CompositorNodeRLayers"); out = ng.nodes.new("NodeGroupOutput")
+        mix = ng.nodes.new("ShaderNodeMix"); mix.data_type = "RGBA"
+        mix.inputs[7].default_value = haze
+        pw = ng.nodes.new("ShaderNodeMath"); pw.operation = "MULTIPLY"; pw.inputs[1].default_value = 0.85
+        ng.links.new(rl.outputs["Mist"], pw.inputs[0]); ng.links.new(pw.outputs[0], mix.inputs[0])
+        ng.links.new(rl.outputs["Image"], mix.inputs[6])
+        ng.links.new(mix.outputs[2], out.inputs[0]); sc.compositing_node_group = ng
+    else:
+        sc.use_nodes = True; nt = sc.node_tree
+        rl = nt.nodes["Render Layers"]; comp = nt.nodes["Composite"]
+        mix = nt.nodes.new("CompositorNodeMixRGB"); mix.inputs[2].default_value = haze
+        nt.links.new(rl.outputs["Mist"], mix.inputs[0]); nt.links.new(rl.outputs["Image"], mix.inputs[1]); nt.links.new(mix.outputs[0], comp.inputs[0])
+try: build_comp()
+except Exception as e: print("COMP FAIL", e)
 bpy.ops.wm.save_as_mainfile(filepath=OUT_BLEND)
 print("saved", OUT_BLEND)
 if OUT_PNG:
+    import os
+    if os.environ.get("NO_COMP"): sc.render.use_compositing = False
     sc.render.filepath = OUT_PNG; bpy.ops.render.render(write_still=True); print("rendered", OUT_PNG)
