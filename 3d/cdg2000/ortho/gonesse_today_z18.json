@@ -1,0 +1,37 @@
+{
+  "layer": "ORTHOIMAGERY.ORTHOPHOTOS",
+  "tile_matrix_set": "PM_0_19",
+  "zoom": 18,
+  "tile_cols": [
+    132859,
+    132881
+  ],
+  "tile_rows": [
+    90032,
+    90050
+  ],
+  "width_px": 5888,
+  "height_px": 4864,
+  "pixel_size_m_3857": 0.5971642834779395,
+  "pixel_size_m_ground_approx": 0.3918851315377399,
+  "bbox_3857": {
+    "minx": 273185.9390912205,
+    "miny": 6271046.674572431,
+    "maxx": 276702.04239233956,
+    "maxy": 6273951.281647267
+  },
+  "bbox_lonlat": {
+    "minlon": 2.4540710449218803,
+    "minlat": 48.97751295870069,
+    "maxlon": 2.4856567382812638,
+    "maxlat": 48.99463598353405
+  },
+  "requested_bbox_lonlat": {
+    "minlon": 2.455,
+    "minlat": 48.978,
+    "maxlon": 2.485,
+    "maxlat": 48.994
+  },
+  "source": "IGN G\u00e9oplateforme WMTS https://data.geopf.fr/wmts",
+  "missing_tiles_filled_grey128": []
+}

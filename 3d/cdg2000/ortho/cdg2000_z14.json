@@ -1,0 +1,423 @@
+{
+  "layer": "ORTHOIMAGERY.ORTHOPHOTOS2000",
+  "tile_matrix_set": "PM_6_18",
+  "zoom": 14,
+  "tile_cols": [
+    8294,
+    8321
+  ],
+  "tile_rows": [
+    5617,
+    5637
+  ],
+  "width_px": 7168,
+  "height_px": 5376,
+  "pixel_size_m_3857": 9.554628535647032,
+  "pixel_size_m_ground_approx": 6.26965877561575,
+  "bbox_3857": {
+    "minx": 249490.46032281592,
+    "miny": 6247045.4476908855,
+    "maxx": 317978.037666332,
+    "maxy": 6298411.130698523
+  },
+  "bbox_lonlat": {
+    "minlon": 2.2412109375000058,
+    "minlat": 48.83579746243093,
+    "maxlon": 2.856445312499989,
+    "maxlat": 49.13859653703879
+  },
+  "requested_bbox_lonlat": {
+    "minlon": 2.25,
+    "minlat": 48.85,
+    "maxlon": 2.85,
+    "maxlat": 49.13
+  },
+  "source": "IGN G\u00e9oplateforme WMTS https://data.geopf.fr/wmts",
+  "missing_tiles_filled_grey128": [
+    {
+      "row": 5617,
+      "col": 8309,
+      "mosaic_row": 0,
+      "mosaic_col": 15,
+      "reason": "served as plain white tile (no coverage in this layer)"
+    },
+    {
+      "row": 5617,
+      "col": 8310,
+      "mosaic_row": 0,
+      "mosaic_col": 16,
+      "reason": "served as plain white tile (no coverage in this layer)"
+    },
+    {
+      "row": 5617,
+      "col": 8311,
+      "mosaic_row": 0,
+      "mosaic_col": 17,
+      "reason": "served as plain white tile (no coverage in this layer)"
+    },
+    {
+      "row": 5617,
+      "col": 8312,
+      "mosaic_row": 0,
+      "mosaic_col": 18,
+      "reason": "served as plain white tile (no coverage in this layer)"
+    },
+    {
+      "row": 5617,
+      "col": 8313,
+      "mosaic_row": 0,
+      "mosaic_col": 19,
+      "reason": "served as plain white tile (no coverage in this layer)"
+    },
+    {
+      "row": 5617,
+      "col": 8314,
+      "mosaic_row": 0,
+      "mosaic_col": 20,
+      "reason": "served as plain white tile (no coverage in this layer)"
+    },
+    {
+      "row": 5617,
+      "col": 8315,
+      "mosaic_row": 0,
+      "mosaic_col": 21,
+      "reason": "served as plain white tile (no coverage in this layer)"
+    },
+    {
+      "row": 5617,
+      "col": 8316,
+      "mosaic_row": 0,
+      "mosaic_col": 22,
+      "reason": "served as plain white tile (no coverage in this layer)"
+    },
+    {
+      "row": 5617,
+      "col": 8317,
+      "mosaic_row": 0,
+      "mosaic_col": 23,
+      "reason": "served as plain white tile (no coverage in this layer)"
+    },
+    {
+      "row": 5617,
+      "col": 8318,
+      "mosaic_row": 0,
+      "mosaic_col": 24,
+      "reason": "served as plain white tile (no coverage in this layer)"
+    },
+    {
+      "row": 5617,
+      "col": 8319,
+      "mosaic_row": 0,
+      "mosaic_col": 25,
+      "reason": "served as plain white tile (no coverage in this layer)"
+    },
+    {
+      "row": 5617,
+      "col": 8320,
+      "mosaic_row": 0,
+      "mosaic_col": 26,
+      "reason": "served as plain white tile (no coverage in this layer)"
+    },
+    {
+      "row": 5617,
+      "col": 8321,
+      "mosaic_row": 0,
+      "mosaic_col": 27,
+      "reason": "served as plain white tile (no coverage in this layer)"
+    },
+    {
+      "row": 5618,
+      "col": 8309,
+      "mosaic_row": 1,
+      "mosaic_col": 15,
+      "reason": "served as plain white tile (no coverage in this layer)"
+    },
+    {
+      "row": 5618,
+      "col": 8310,
+      "mosaic_row": 1,
+      "mosaic_col": 16,
+      "reason": "served as plain white tile (no coverage in this layer)"
+    },
+    {
+      "row": 5618,
+      "col": 8313,
+      "mosaic_row": 1,
+      "mosaic_col": 19,
+      "reason": "served as plain white tile (no coverage in this layer)"
+    },
+    {
+      "row": 5618,
+      "col": 8314,
+      "mosaic_row": 1,
+      "mosaic_col": 20,
+      "reason": "served as plain white tile (no coverage in this layer)"
+    },
+    {
+      "row": 5618,
+      "col": 8315,
+      "mosaic_row": 1,
+      "mosaic_col": 21,
+      "reason": "served as plain white tile (no coverage in this layer)"
+    },
+    {
+      "row": 5618,
+      "col": 8316,
+      "mosaic_row": 1,
+      "mosaic_col": 22,
+      "reason": "served as plain white tile (no coverage in this layer)"
+    },
+    {
+      "row": 5618,
+      "col": 8317,
+      "mosaic_row": 1,
+      "mosaic_col": 23,
+      "reason": "served as plain white tile (no coverage in this layer)"
+    },
+    {
+      "row": 5618,
+      "col": 8318,
+      "mosaic_row": 1,
+      "mosaic_col": 24,
+      "reason": "served as plain white tile (no coverage in this layer)"
+    },
+    {
+      "row": 5618,
+      "col": 8319,
+      "mosaic_row": 1,
+      "mosaic_col": 25,
+      "reason": "served as plain white tile (no coverage in this layer)"
+    },
+    {
+      "row": 5618,
+      "col": 8320,
+      "mosaic_row": 1,
+      "mosaic_col": 26,
+      "reason": "served as plain white tile (no coverage in this layer)"
+    },
+    {
+      "row": 5618,
+      "col": 8321,
+      "mosaic_row": 1,
+      "mosaic_col": 27,
+      "reason": "served as plain white tile (no coverage in this layer)"
+    },
+    {
+      "row": 5619,
+      "col": 8314,
+      "mosaic_row": 2,
+      "mosaic_col": 20,
+      "reason": "served as plain white tile (no coverage in this layer)"
+    },
+    {
+      "row": 5619,
+      "col": 8315,
+      "mosaic_row": 2,
+      "mosaic_col": 21,
+      "reason": "served as plain white tile (no coverage in this layer)"
+    },
+    {
+      "row": 5619,
+      "col": 8316,
+      "mosaic_row": 2,
+      "mosaic_col": 22,
+      "reason": "served as plain white tile (no coverage in this layer)"
+    },
+    {
+      "row": 5619,
+      "col": 8317,
+      "mosaic_row": 2,
+      "mosaic_col": 23,
+      "reason": "served as plain white tile (no coverage in this layer)"
+    },
+    {
+      "row": 5619,
+      "col": 8321,
+      "mosaic_row": 2,
+      "mosaic_col": 27,
+      "reason": "served as plain white tile (no coverage in this layer)"
+    }
+  ],
+  "coverage_note": "No HTTP 404s. The layer has no coverage in the north-east corner (roughly north of 49.08N, east of 2.40E, i.e. the Oise side). 29 tiles came back plain white and were replaced with grey 128. In 29 tiles crossing the coverage edge, pixels with luma >= 245 (the white no-data fill) were set to grey 128 as well; a few genuinely white objects in those edge tiles may also have turned grey.",
+  "capture": {
+    "pva_year": 2000,
+    "note": "checked via GetFeatureInfo in CDG/Gonesse area; date_vol gives year only"
+  },
+  "jpeg": "stitched with ffmpeg tile filter, -q:v 3 (~quality 88), not downscaled",
+  "edge_tiles_white_pixels_greyed": [
+    {
+      "row": 5617,
+      "col": 8305,
+      "mosaic_row": 0,
+      "mosaic_col": 11
+    },
+    {
+      "row": 5617,
+      "col": 8306,
+      "mosaic_row": 0,
+      "mosaic_col": 12
+    },
+    {
+      "row": 5617,
+      "col": 8307,
+      "mosaic_row": 0,
+      "mosaic_col": 13
+    },
+    {
+      "row": 5617,
+      "col": 8308,
+      "mosaic_row": 0,
+      "mosaic_col": 14
+    },
+    {
+      "row": 5618,
+      "col": 8306,
+      "mosaic_row": 1,
+      "mosaic_col": 12
+    },
+    {
+      "row": 5618,
+      "col": 8307,
+      "mosaic_row": 1,
+      "mosaic_col": 13
+    },
+    {
+      "row": 5618,
+      "col": 8308,
+      "mosaic_row": 1,
+      "mosaic_col": 14
+    },
+    {
+      "row": 5618,
+      "col": 8311,
+      "mosaic_row": 1,
+      "mosaic_col": 17
+    },
+    {
+      "row": 5618,
+      "col": 8312,
+      "mosaic_row": 1,
+      "mosaic_col": 18
+    },
+    {
+      "row": 5619,
+      "col": 8308,
+      "mosaic_row": 2,
+      "mosaic_col": 14
+    },
+    {
+      "row": 5619,
+      "col": 8309,
+      "mosaic_row": 2,
+      "mosaic_col": 15
+    },
+    {
+      "row": 5619,
+      "col": 8310,
+      "mosaic_row": 2,
+      "mosaic_col": 16
+    },
+    {
+      "row": 5619,
+      "col": 8311,
+      "mosaic_row": 2,
+      "mosaic_col": 17
+    },
+    {
+      "row": 5619,
+      "col": 8312,
+      "mosaic_row": 2,
+      "mosaic_col": 18
+    },
+    {
+      "row": 5619,
+      "col": 8313,
+      "mosaic_row": 2,
+      "mosaic_col": 19
+    },
+    {
+      "row": 5619,
+      "col": 8318,
+      "mosaic_row": 2,
+      "mosaic_col": 24
+    },
+    {
+      "row": 5619,
+      "col": 8319,
+      "mosaic_row": 2,
+      "mosaic_col": 25
+    },
+    {
+      "row": 5619,
+      "col": 8320,
+      "mosaic_row": 2,
+      "mosaic_col": 26
+    },
+    {
+      "row": 5620,
+      "col": 8309,
+      "mosaic_row": 3,
+      "mosaic_col": 15
+    },
+    {
+      "row": 5620,
+      "col": 8310,
+      "mosaic_row": 3,
+      "mosaic_col": 16
+    },
+    {
+      "row": 5620,
+      "col": 8314,
+      "mosaic_row": 3,
+      "mosaic_col": 20
+    },
+    {
+      "row": 5620,
+      "col": 8315,
+      "mosaic_row": 3,
+      "mosaic_col": 21
+    },
+    {
+      "row": 5620,
+      "col": 8316,
+      "mosaic_row": 3,
+      "mosaic_col": 22
+    },
+    {
+      "row": 5620,
+      "col": 8317,
+      "mosaic_row": 3,
+      "mosaic_col": 23
+    },
+    {
+      "row": 5620,
+      "col": 8318,
+      "mosaic_row": 3,
+      "mosaic_col": 24
+    },
+    {
+      "row": 5620,
+      "col": 8320,
+      "mosaic_row": 3,
+      "mosaic_col": 26
+    },
+    {
+      "row": 5620,
+      "col": 8321,
+      "mosaic_row": 3,
+      "mosaic_col": 27
+    },
+    {
+      "row": 5621,
+      "col": 8316,
+      "mosaic_row": 4,
+      "mosaic_col": 22
+    },
+    {
+      "row": 5621,
+      "col": 8317,
+      "mosaic_row": 4,
+      "mosaic_col": 23
+    }
+  ]
+}
