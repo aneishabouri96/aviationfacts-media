@@ -1,12 +1,12 @@
 """CDG 2000 reconstruction - runway 26R (BEA: 4215 x 45 m, first 600 m tarmac, then 7.5 m slabs).
 Local frame of the 'RWY26R' empty: +X = take-off direction 26R (true ~266 deg), origin = threshold 26R,
 +Y = left of the aircraft. Run: python runway26r.py [out.blend] [render.png]"""
-import bpy, math, sys
+import bpy, math, sys, os
 from mathutils import Vector
 
 L, W, SH = 4215.0, 45.0, 7.5        # runway length/width, shoulder width
 TARMAC = 600.0
-HDG_TRUE = 266.0
+HDG_TRUE = 265.4   # measured on IGN 2000 orthophoto (east end -> west end)
 SUN_AZ, SUN_EL = 243.3, 45.8        # 25.7.2000 14:42 UTC, 49.0N 2.52E
 
 argv = sys.argv[sys.argv.index("--")+1:] if "--" in sys.argv else sys.argv[1:]
@@ -115,6 +115,18 @@ def mat_paint():
     b.inputs["Roughness"].default_value = 0.6
     return m
 
+def mat_far():
+    m, nt, b = node_mat("Far_ground")
+    co = nt.nodes.new("ShaderNodeTexCoord").outputs["Object"]
+    n = nt.nodes.new("ShaderNodeTexVoronoi"); n.inputs["Scale"].default_value = 0.0025
+    nt.links.new(co, n.inputs["Vector"])
+    r = nt.nodes.new("ShaderNodeValToRGB")
+    r.color_ramp.elements[0].color = (0.16, 0.15, 0.08, 1); r.color_ramp.elements[1].color = (0.36, 0.30, 0.17, 1)
+    nt.links.new(n.outputs["Distance"] if "Distance" in n.outputs else n.outputs[0], r.inputs[0])
+    nt.links.new(n.outputs["Color"], r.inputs[0])
+    nt.links.new(r.outputs[0], b.inputs["Base Color"]); b.inputs["Roughness"].default_value = 1.0
+    return m
+
 def mat_grass():
     m, nt, b = node_mat("Grass_July")
     co = nt.nodes.new("ShaderNodeTexCoord").outputs["Object"]
@@ -185,7 +197,50 @@ rect("Shoulder_L", -60, L+60, W/2, W/2+SH, -0.01, M_SHO, C_RWY)
 rect("Shoulder_R", -60, L+60, -W/2-SH, -W/2, -0.01, M_SHO, C_RWY)
 rect("Blastpad_E", -60, 0, -W/2, W/2, -0.005, M_SHO, C_RWY)
 rect("Blastpad_W", L, L+60, -W/2, W/2, -0.005, M_SHO, C_RWY)
-g = rect("Grass", -3000, L+3000, -2500, 2500, -0.03, M_GRASS, C_ENV)
+g = rect("FarGround", -200000, L+200000, -200000, 200000, -0.6, mat_far(), C_ENV)
+
+# ---------- IGN 2000 orthophoto ground (Licence Ouverte 2.0, credit IGN) ----------
+import os, json
+ORTHO = os.environ.get("ORTHO_DIR", os.path.join(os.path.dirname(os.path.abspath(__file__)), "ortho"))
+jp = os.path.join(ORTHO, "cdg2000_z17.json")
+if os.path.exists(jp):
+    J = json.load(open(jp)); P = J["pixel_size_m_3857"]; K = math.cos(math.radians(48.996))   # mercator -> ground metres
+    W_PX, H_PX = J["width_px"], J["height_px"]
+    ORG_PX = (16032.0, 2485.0)   # physical east end of runway 26R (start of the 600 m tarmac), measured on the photo
+    def pxw(x, y): return ((x-ORG_PX[0])*P*K, -(y-ORG_PX[1])*P*K)
+    x0, y1 = pxw(0, 0); x1, y0 = pxw(W_PX, H_PX)
+    me = bpy.data.meshes.new("Ortho2000")
+    me.from_pydata([(x0, y0, -0.05), (x1, y0, -0.05), (x1, y1, -0.05), (x0, y1, -0.05)], [], [(0, 1, 2, 3)])
+    uv = me.uv_layers.new(); 
+    for li, (u, v) in zip(range(4), [(0, 0), (1, 0), (1, 1), (0, 1)]): uv.data[li].uv = (u, v)
+    me.update()
+    m, nt, b = node_mat("Ortho2000_IGN")
+    img = nt.nodes.new("ShaderNodeTexImage"); img.image = bpy.data.images.load(os.path.join(ORTHO, "cdg2000_z17.jpg"))
+    img.interpolation = "Cubic"
+    # brighten/neutralise a little, then add fine procedural detail so close-ups are not blurry
+    hsv = nt.nodes.new("ShaderNodeHueSaturation"); hsv.inputs["Saturation"].default_value = 0.9; hsv.inputs["Value"].default_value = 0.85
+    gm = nt.nodes.new("ShaderNodeMix"); gm.data_type = "RGBA"; gm.blend_type = "MULTIPLY"; gm.inputs["Factor"].default_value = 1.0
+    gm.inputs["B"].default_value = (1.06, 0.97, 0.93, 1)
+    nt.links.new(img.outputs["Color"], gm.inputs["A"]); nt.links.new(gm.outputs["Result"], hsv.inputs["Color"])
+    co = nt.nodes.new("ShaderNodeTexCoord").outputs["Object"]
+    fn = nt.nodes.new("ShaderNodeTexNoise"); fn.inputs["Scale"].default_value = 1.2; fn.inputs["Detail"].default_value = 8
+    nt.links.new(co, fn.inputs["Vector"])
+    fr = nt.nodes.new("ShaderNodeMapRange"); fr.inputs["To Min"].default_value = 0.8; fr.inputs["To Max"].default_value = 1.2
+    nt.links.new(fn.outputs["Fac"], fr.inputs["Value"])
+    mul = nt.nodes.new("ShaderNodeMix"); mul.data_type = "RGBA"; mul.blend_type = "MULTIPLY"; mul.inputs["Factor"].default_value = 0.5
+    nt.links.new(hsv.outputs["Color"], mul.inputs["A"])
+    cc = nt.nodes.new("ShaderNodeCombineColor")
+    for i in range(3): nt.links.new(fr.outputs[0], cc.inputs[i])
+    nt.links.new(cc.outputs[0], mul.inputs["B"]); nt.links.new(mul.outputs["Result"], b.inputs["Base Color"])
+    b.inputs["Roughness"].default_value = 0.95
+    bf = nt.nodes.new("ShaderNodeTexNoise"); bf.inputs["Scale"].default_value = 15; nt.links.new(co, bf.inputs["Vector"])
+    bump = nt.nodes.new("ShaderNodeBump"); bump.inputs["Strength"].default_value = 0.5; bump.inputs["Distance"].default_value = 0.05
+    nt.links.new(bf.outputs["Fac"], bump.inputs["Height"]); nt.links.new(bump.outputs[0], b.inputs["Normal"])
+    me.materials.append(m)
+    ob = bpy.data.objects.new("Ortho2000_IGN", me); C_ENV.objects.link(ob)   # world frame: +X east, +Y north
+    print("ortho plane", x0, x1, y0, y1)
+else:
+    print("no ortho found at", jp)
 
 # ---------- markings (ICAO Annex 14, 45 m runway) ----------
 Z = 0.012
@@ -225,11 +280,24 @@ def end_marks(sign, x_thr, digits, letter):
         ob.scale = (1.0, 1.0, 1.0)
         ob.data.materials.append(M_PAINT)
 
-end_marks(+1, 0.0, "26", "R")
+THR26R = 655.0   # displaced threshold 26R measured on the IGN 2000 photo (arrows in front of it)
+end_marks(+1, THR26R, "26", "R")
+# displaced-threshold arrows (pointing in take-off direction) + transverse threshold bar
+arr_rects, arr_tris = [], []
+x = 40.0
+while x + 20 < THR26R - 20:
+    arr_rects.append((x, x+14, -0.45, 0.45)); arr_tris.append(((x+14, -1.6), (x+20, 0.0), (x+14, 1.6))); x += 66
+multi_rect("Displaced_arrows", arr_rects, Z, M_PAINT, C_MARK)
+me = bpy.data.meshes.new("Displaced_arrowheads"); vv, ff = [], []
+for t in arr_tris:
+    i = len(vv); vv += [(t[0][0], t[0][1], Z), (t[1][0], t[1][1], Z), (t[2][0], t[2][1], Z)]; ff.append((i, i+1, i+2))
+me.from_pydata(vv, [], ff); me.update(); me.materials.append(M_PAINT)
+oh = bpy.data.objects.new("Displaced_arrowheads", me); C_MARK.objects.link(oh); oh.parent = root
+multi_rect("Threshold_bar_26R", [(THR26R-1.8, THR26R, -W/2+1.4, W/2-1.4)], Z, M_PAINT, C_MARK)
 end_marks(-1, L, "08", "L")
 # centreline: 30 m stripe / 20 m gap, 0.9 m wide, between the designations
 cl = []
-x = 90.0
+x = THR26R + 90.0
 while x + 30 < L - 90:
     cl.append((x, x+30, -0.45, 0.45)); x += 50
 multi_rect("Centreline", cl, Z, M_PAINT, C_MARK)
@@ -290,13 +358,21 @@ wnt.links.new(sky.outputs[0], bg.inputs[0]); bg.inputs[1].default_value = 0.05
 print("sky type", sky.sky_type)
 
 # ---------- test camera: 1.7 m above shoulder at 1,800 m, looking back down the runway (towards threshold) ----------
-cd = bpy.data.cameras.new("CAM_test"); cd.lens = 28; cd.clip_end = 20000
+cd = bpy.data.cameras.new("CAM_test"); cd.lens = 35; cd.clip_end = 20000
 cam = bpy.data.objects.new("CAM_test", cd); sc.collection.objects.link(cam); cam.parent = root
-cam.location = (1760.0, -27.0, 1.2)
+cam.location = (1790.0, -34.0, 1.3)
 tgt = bpy.data.objects.new("CAM_test_target", None); sc.collection.objects.link(tgt); tgt.parent = root
-tgt.location = (1500.0, 10.0, 0.0)
+tgt.location = (1000.0, 4.0, 4.0)
 tc = cam.constraints.new("TRACK_TO"); tc.target = tgt; tc.track_axis = "TRACK_NEGATIVE_Z"; tc.up_axis = "UP_Y"
 sc.camera = cam
+# aerial overview camera: 600 m up south-east of the threshold, looking WSW along the take-off path to Gonesse
+ca = bpy.data.cameras.new("CAM_aerial"); ca.lens = 30; ca.clip_end = 40000
+cama = bpy.data.objects.new("CAM_aerial", ca); sc.collection.objects.link(cama); cama.parent = root
+cama.location = (-900.0, -1300.0, 650.0)
+tga = bpy.data.objects.new("CAM_aerial_target", None); sc.collection.objects.link(tga); tga.parent = root
+tga.location = (2600.0, 300.0, 0.0)
+t2 = cama.constraints.new("TRACK_TO"); t2.target = tga; t2.track_axis = "TRACK_NEGATIVE_Z"; t2.up_axis = "UP_Y"
+if os.environ.get("CAM") == "aerial": sc.camera = cama
 
 sc.render.engine = "CYCLES"; sc.cycles.device = "CPU"; sc.cycles.samples = 48; sc.cycles.use_denoising = True
 sc.render.resolution_x, sc.render.resolution_y = 1280, 720
@@ -328,7 +404,43 @@ try: build_comp()
 except Exception as e: print("COMP FAIL", e)
 bpy.ops.wm.save_as_mainfile(filepath=OUT_BLEND)
 print("saved", OUT_BLEND)
+def render_hazed(out_png, haze=(0.66, 0.71, 0.80), dist=12000.0, maxf=0.75):
+    import numpy as np
+    sc.render.use_compositing = False
+    sc.render.image_settings.file_format = "PNG"; sc.render.image_settings.color_depth = "16"
+    sc.render.filepath = out_png; bpy.ops.render.render(write_still=True)
+    # depth pass via material override (emission = view distance / 50 km)
+    dm = bpy.data.materials.new("DEPTH"); dm.use_nodes = True; nt = dm.node_tree
+    for n in list(nt.nodes): nt.nodes.remove(n)
+    cam = nt.nodes.new("ShaderNodeCameraData"); dv = nt.nodes.new("ShaderNodeMath"); dv.operation = "DIVIDE"; dv.inputs[1].default_value = 50000
+    em = nt.nodes.new("ShaderNodeEmission"); out = nt.nodes.new("ShaderNodeOutputMaterial")
+    nt.links.new(cam.outputs["View Distance"], dv.inputs[0]); nt.links.new(dv.outputs[0], em.inputs["Color"]); nt.links.new(em.outputs[0], out.inputs[0])
+    vl = sc.view_layers[0]; vl.material_override = dm
+    old = (sc.cycles.samples, sc.view_settings.view_transform, sc.view_settings.look, sc.view_settings.exposure, sc.cycles.use_denoising)
+    wst = sc.world.node_tree.nodes["Background"].inputs[1].default_value
+    sc.world.node_tree.nodes["Background"].inputs[1].default_value = 0.0
+    sc.cycles.samples = 4; sc.cycles.use_denoising = False; sc.view_settings.view_transform = "Raw"; sc.view_settings.exposure = 0
+    sc.render.image_settings.file_format = "OPEN_EXR"; sc.render.image_settings.color_depth = "32"
+    dp = out_png + ".depth.exr"; sc.render.filepath = dp; bpy.ops.render.render(write_still=True)
+    vl.material_override = None
+    sc.cycles.samples, sc.view_settings.view_transform, _, sc.view_settings.exposure, sc.cycles.use_denoising = old
+    try: sc.view_settings.look = old[2]
+    except Exception: pass
+    sc.world.node_tree.nodes["Background"].inputs[1].default_value = wst
+    a = bpy.data.images.load(out_png); a.colorspace_settings.name = "Non-Color"; d = bpy.data.images.load(dp)
+    w, h = a.size
+    A = np.empty(w*h*4, np.float32); a.pixels.foreach_get(A); A = A.reshape(h, w, 4)
+    d.colorspace_settings.name = "Non-Color"
+    D = np.empty(w*h*4, np.float32); d.pixels.foreach_get(D); D = D.reshape(h, w, 4)[..., 0] * 50000.0
+    D[D <= 0] = 1e6   # sky
+    f = (1 - np.exp(-D / dist)) * maxf
+    f[D >= 1e6] = 0.0
+    A[..., :3] = A[..., :3] * (1 - f[..., None]) + np.array(haze, np.float32) * f[..., None]
+    o = bpy.data.images.new("hazed", w, h, alpha=True, float_buffer=True); o.colorspace_settings.name = "Non-Color"
+    o.pixels.foreach_set(A.ravel()); o.filepath_raw = out_png; o.file_format = "PNG"
+    sc.render.image_settings.file_format = "PNG"; sc.render.image_settings.color_depth = "16"
+    o.save()
+    os.remove(dp); print("rendered", out_png)
+
 if OUT_PNG:
-    import os
-    if os.environ.get("NO_COMP"): sc.render.use_compositing = False
-    sc.render.filepath = OUT_PNG; bpy.ops.render.render(write_still=True); print("rendered", OUT_PNG)
+    render_hazed(OUT_PNG)
