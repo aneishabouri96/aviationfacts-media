@@ -1,0 +1,1044 @@
+ORTHOIMAGERY.EDUGEO.AJACCIO1975
+  Title: Photographie - AJACCIO 1975
+  Abstract: Photographie - Ajaccio 1975
+  Formats: image/png
+  TMS: PM_6_16[6-16]
+
+ORTHOIMAGERY.EDUGEO.AJACCIO1990
+  Title: Photographie - AJACCIO 1990
+  Abstract: Photographie - Ajaccio 1990
+  Formats: image/png
+  TMS: PM_6_16[6-16]
+
+ORTHOIMAGERY.EDUGEO.ARCACHON2010
+  Title: SPOT ARCACHON 2010
+  Abstract: Zone d'ARCACHON - 2010
+  Formats: image/png
+  TMS: PM_6_16[6-16]
+
+ORTHOIMAGERY.EDUGEO.ARRAS-LENS-BETHUNE2008
+  Title: SPOT ARRAS LENS BETHUNE 2008
+  Abstract: Zone de ARRAS LENS BETHUNE - 2008
+  Formats: image/png
+  TMS: PM_6_16[6-16]
+
+ORTHOIMAGERY.EDUGEO.BELFORT-MONTBELLIARD1951
+  Title: Photographie - BELFORT MONTBELLIARD 1951
+  Abstract: Photographie - BELFORT MONTBELLIARD 1951
+  Formats: image/png
+  TMS: PM_6_16[6-16]
+
+ORTHOIMAGERY.EDUGEO.BERRY-SUD1950
+  Title: Photographie - BERRY SUD 1950
+  Abstract: Photographie - BERRY SUD 1950
+  Formats: image/png
+  TMS: PM_6_16[6-16]
+
+ORTHOIMAGERY.EDUGEO.BERRY-SUD1970
+  Title: Photographie - BERRY SUD 1970
+  Abstract: Photographie - BERRY SUD 1970
+  Formats: image/png
+  TMS: PM_6_16[6-16]
+
+ORTHOIMAGERY.EDUGEO.BETHUNE1963
+  Title: Photographie - BETHUNE 1963
+  Abstract: Photographie - BETHUNE 1963
+  Formats: image/png
+  TMS: PM_6_16[6-16]
+
+ORTHOIMAGERY.EDUGEO.BETHUNE1964
+  Title: Photographie - BETHUNE 1964
+  Abstract: Photographie - BETHUNE 1964
+  Formats: image/png
+  TMS: PM_6_16[6-16]
+
+ORTHOIMAGERY.EDUGEO.BETHUNE1988
+  Title: Photographie - BETHUNE 1988
+  Abstract: Photographie - BETHUNE 1988
+  Formats: image/png
+  TMS: PM_6_16[6-16]
+
+ORTHOIMAGERY.EDUGEO.BIARRITZ1977
+  Title: Photographie - Biarritz 1977
+  Abstract: Photographie de Biarritz 1977
+  Formats: image/png
+  TMS: PM_6_16[6-16]
+
+ORTHOIMAGERY.EDUGEO.BIARRTITZ1979
+  Title: Photographie - BIARRTITZ 1979
+  Abstract: Photographie - Biarritz 1979
+  Formats: image/png
+  TMS: PM_6_16[6-16]
+
+ORTHOIMAGERY.EDUGEO.BORDEAUX2003
+  Title: SPOT BORDEAUX 2003
+  Abstract: Zone de Bordeaux 2003
+  Formats: image/png
+  TMS: PM_6_16[6-16]
+
+ORTHOIMAGERY.EDUGEO.BOURG-ST-MAURICE1956
+  Title: Photographie - BOURG SAINT MAURICE 1956
+  Abstract: Photographie - BOURG SAINT MAURICE 1956
+  Formats: image/png
+  TMS: PM_6_16[6-16]
+
+ORTHOIMAGERY.EDUGEO.CAEN1991
+  Title: Photographie - CAEN 1991
+  Abstract: Photographie - CAEN 1991
+  Formats: image/png
+  TMS: PM_6_16[6-16]
+
+ORTHOIMAGERY.EDUGEO.CAP-D-AGDE1968
+  Title: Photographie - Le Cap d'Agde 1968
+  Abstract: Photographie du Cap d'Agde 1968
+  Formats: image/png
+  TMS: PM_6_16[6-16]
+
+ORTHOIMAGERY.EDUGEO.CAP-D-AGDE2008
+  Title: SPOT Cap d'Agde 2008
+  Abstract: Zone du Cap d'Agde - 2008
+  Formats: image/png
+  TMS: PM_6_16[6-16]
+
+ORTHOIMAGERY.EDUGEO.CAP-DAGE1981
+  Title: Photographie - Le Cap d'Agde 1981
+  Abstract: Photographie du Cap d'Agde 1981
+  Formats: image/png
+  TMS: PM_6_16[6-16]
+
+ORTHOIMAGERY.EDUGEO.CLERMONT-FERRAND1965
+  Title: Photographie - CLERMONT FERRAND 1965
+  Abstract: Photographie - CLERMONT FERRAND 1965
+  Formats: image/png
+  TMS: PM_6_16[6-16]
+
+ORTHOIMAGERY.EDUGEO.CLERMONT-FERRAND1985
+  Title: Photographie - CLERMONT FERRAND 1985
+  Abstract: Photographie - CLERMONT FERRAND 1985
+  Formats: image/png
+  TMS: PM_6_16[6-16]
+
+ORTHOIMAGERY.EDUGEO.CREIL-SUD-PICARDIE1975
+  Title: Photographie - CREIL SUD PICARDIE 1975
+  Abstract: Photographie - CREIL SUD PICARDIE 1975
+  Formats: image/png
+  TMS: PM_6_16[6-16]
+
+ORTHOIMAGERY.EDUGEO.DIJON1971
+  Title: Photographie - Dijon 1971
+  Abstract: Photographie de Dijon 1971
+  Formats: image/png
+  TMS: PM_6_16[6-16]
+
+ORTHOIMAGERY.EDUGEO.GRENOBLE1966
+  Title: Photographie - Grenoble 1966
+  Abstract: Photographie de Grenoble 1966
+  Formats: image/png
+  TMS: PM_6_16[6-16]
+
+ORTHOIMAGERY.EDUGEO.GRENOBLE1989
+  Title: Photographie - Grenoble 1989
+  Abstract: Photographie de Grenoble 1989
+  Formats: image/png
+  TMS: PM_6_16[6-16]
+
+ORTHOIMAGERY.EDUGEO.GUADELOUPE1984
+  Title: Photographie - GUADELOUPE 1984
+  Abstract: Photographie - GUADELOUPE 1984
+  Formats: image/png
+  TMS: PM_6_16[6-16]
+
+ORTHOIMAGERY.EDUGEO.GUYANE1955
+  Title: Photographie - GUYANE 1955
+  Abstract: Photographie - Guyane 1955
+  Formats: image/png
+  TMS: PM_6_16[6-16]
+
+ORTHOIMAGERY.EDUGEO.LA-REUNION1961
+  Title: Photographie - LA REUNION 1961
+  Abstract: Photographie - LA REUNION 1961
+  Formats: image/png
+  TMS: PM_6_16[6-16]
+
+ORTHOIMAGERY.EDUGEO.LA-REUNION1980
+  Title: Photographie - LA REUNION 1980
+  Abstract: Photographie - LA REUNION 1980
+  Formats: image/png
+  TMS: PM_6_16[6-16]
+
+ORTHOIMAGERY.EDUGEO.LA-REUNION1989
+  Title: Photographie - LA REUNION 1989
+  Abstract: Photographie - LA REUNION 1989
+  Formats: image/png
+  TMS: PM_6_16[6-16]
+
+ORTHOIMAGERY.EDUGEO.LA-REUNION2010
+  Title: SPOT Ls Réunion 2010
+  Abstract: Zone de la Réunion - 2010
+  Formats: image/png
+  TMS: PM_6_16[6-16]
+
+ORTHOIMAGERY.EDUGEO.LA-ROCHELLE-ROCHEFORT1973
+  Title: Photographie - LA-ROCHELLE-ROCHEFORT 1973
+  Abstract: Photographie de La Rochelle Rochefort 1973
+  Formats: image/png
+  TMS: PM_6_16[6-16]
+
+ORTHOIMAGERY.EDUGEO.LE-HAVRE1955
+  Title: Photographie - Le Havre 1955
+  Abstract: Photographie du Havre 1955
+  Formats: image/png
+  TMS: PM_6_16[6-16]
+
+ORTHOIMAGERY.EDUGEO.LE-HAVRE1964
+  Title: Photographie - Le Havre 1964
+  Abstract: Photographie du Havre 1964
+  Formats: image/png
+  TMS: PM_6_16[6-16]
+
+ORTHOIMAGERY.EDUGEO.LE-HAVRE2008
+  Title: SPOT LE HAVRE 2008
+  Abstract: Zone du HAVRE - 2008
+  Formats: image/png
+  TMS: PM_6_16[6-16]
+
+ORTHOIMAGERY.EDUGEO.LIMOGES1974
+  Title: Photographie - Limoges 1974
+  Abstract: Photographie de Limoges 1974
+  Formats: image/png
+  TMS: PM_6_16[6-16]
+
+ORTHOIMAGERY.EDUGEO.LYON1965
+  Title: Photographie - LYON 1965
+  Abstract: Photographie - LYON 1965
+  Formats: image/png
+  TMS: PM_6_18[6-18]
+
+ORTHOIMAGERY.EDUGEO.LYON1984
+  Title: Photographie - LYON 1984
+  Abstract: Photographie - LYON 1984
+  Formats: image/png
+  TMS: PM_6_16[6-16]
+
+ORTHOIMAGERY.EDUGEO.LYON1988
+  Title: Photographie - LYON 1988
+  Abstract: Photographie - LYON 1988
+  Formats: image/png
+  TMS: PM_6_16[6-16]
+
+ORTHOIMAGERY.EDUGEO.LYON2008
+  Title: SPOT LYON 2008
+  Abstract: Zone de LYON - 2008
+  Formats: image/png
+  TMS: PM_6_16[6-16]
+
+ORTHOIMAGERY.EDUGEO.MARNE-LA-VALLEE1965
+  Title: Photographie - Marne La Vallée 1965
+  Abstract: Photographie de Marne la Vallée 1965
+  Formats: image/png
+  TMS: PM_6_16[6-16]
+
+ORTHOIMAGERY.EDUGEO.MARNE-LA-VALLEE1977
+  Title: Photographie - Marne La Vallée 1977
+  Abstract: Photographie de Marne la Vallée 1977
+  Formats: image/png
+  TMS: PM_6_16[6-16]
+
+ORTHOIMAGERY.EDUGEO.MARNE-LA-VALLEE1987
+  Title: Photographie - Marne la Vallée 1987
+  Abstract: Photographie de Marne la Vallée 1987
+  Formats: image/png
+  TMS: PM_6_16[6-16]
+
+ORTHOIMAGERY.EDUGEO.MARSEILLE-MARTIGUES1969
+  Title: Photographie - MARSEILLE MARTIGUES 1969
+  Abstract: Photographie MARSEILLE MARTIGUES1969
+  Formats: image/png
+  TMS: PM_6_16[6-16]
+
+ORTHOIMAGERY.EDUGEO.MARSEILLE-MARTIGUES1980
+  Title: Photographie - MARSEILLE MARTIGUES 1980
+  Abstract: Photographie MARSEILLE MARTIGUES1980
+  Formats: image/png
+  TMS: PM_6_16[6-16]
+
+ORTHOIMAGERY.EDUGEO.MARSEILLE-MARTIGUES1987
+  Title: Photographie - MARSEILLE MARTIGUES 1987
+  Abstract: Photographie MARSEILLE MARTIGUES1987
+  Formats: image/png
+  TMS: PM_6_16[6-16]
+
+ORTHOIMAGERY.EDUGEO.MARSEILLE-MARTIGUES1988
+  Title: Photographie - MARSEILLE MARTIGUES 1988
+  Abstract: Photographie MARSEILLE MARTIGUES1988
+  Formats: image/png
+  TMS: PM_6_16[6-16]
+
+ORTHOIMAGERY.EDUGEO.MARSEILLE-MARTIGUES2010
+  Title: SPOT MARSEILLE-MARTIGUES 2010
+  Abstract: Zone de MARSEILLE-MARTIGUES - 2010
+  Formats: image/png
+  TMS: PM_6_16[6-16]
+
+ORTHOIMAGERY.EDUGEO.MARTINIQUE1988
+  Title: Photographie - La Martinique 1988
+  Abstract: Photographie de la Martinique 1988
+  Formats: image/png
+  TMS: PM_6_16[6-16]
+
+ORTHOIMAGERY.EDUGEO.METZ-NANCY1982
+  Title: Photographie - METZ NANCY 1982
+  Abstract: Photographie - METZ NANCY 1982
+  Formats: image/png
+  TMS: PM_6_18[6-18]
+
+ORTHOIMAGERY.EDUGEO.NANTES1971
+  Title: Photographie - Nantes 1971
+  Abstract: Photographie de Nantes 1971
+  Formats: image/png
+  TMS: PM_6_16[6-16]
+
+ORTHOIMAGERY.EDUGEO.PARIS1949
+  Title: Photographie - Paris 1949
+  Abstract: Photographie - Paris 1949
+  Formats: image/png
+  TMS: PM_6_18[6-18]
+
+ORTHOIMAGERY.EDUGEO.PARIS1965
+  Title: Photographie - Paris 1965
+  Abstract: Photographie - Paris 1965
+  Formats: image/png
+  TMS: PM_6_16[6-16]
+
+ORTHOIMAGERY.EDUGEO.PARIS2010SPOT
+  Title: SPOT PARIS 2010
+  Abstract: Zone de Paris - SPOT 2010
+  Formats: image/png
+  TMS: PM_6_16[6-16]
+
+ORTHOIMAGERY.EDUGEO.REIMS1963
+  Title: Photographie - Reims 1963
+  Abstract: Photographie de Reims 1963
+  Formats: image/png
+  TMS: PM_6_16[6-16]
+
+ORTHOIMAGERY.EDUGEO.REIMS1973
+  Title: Photographie - Reims 1973
+  Abstract: Photographie de Reims 1973
+  Formats: image/png
+  TMS: PM_6_16[6-16]
+
+ORTHOIMAGERY.EDUGEO.REIMS1988
+  Title: Photographie - Reims 1988
+  Abstract: Photographie de Reims 1988
+  Formats: image/png
+  TMS: PM_6_16[6-16]
+
+ORTHOIMAGERY.EDUGEO.REIMS2010
+  Title: SPOT REIMS 2010
+  Abstract: Zone de Paris - REIMS 2010
+  Formats: image/png
+  TMS: PM_6_16[6-16]
+
+ORTHOIMAGERY.EDUGEO.ROISSY1965
+  Title: Photographie - ROISSY 1965
+  Abstract: Photographie - ROISSY 1965
+  Formats: image/png
+  TMS: PM_6_18[6-18]
+
+ORTHOIMAGERY.EDUGEO.ROISSY1987
+  Title: Photographie - ROISSY 1987
+  Abstract: Photographie - ROISSY 1987
+  Formats: image/png
+  TMS: PM_6_18[6-18]
+
+ORTHOIMAGERY.EDUGEO.STRASBOURG1975
+  Title: Photographie - Strasbourg 1975
+  Abstract: Photographie de Strasbourg 1975
+  Formats: image/png
+  TMS: PM_6_16[6-16]
+
+ORTHOIMAGERY.EDUGEO.STRASBOURG1985
+  Title: Photographie - Strasbourg 1985
+  Abstract: Photographie de Strasbourg 1985
+  Formats: image/png
+  TMS: PM_6_16[6-16]
+
+ORTHOIMAGERY.EDUGEO.STRASBOURG2010
+  Title: SPOT STRASBOURG 2010
+  Abstract: Zone de Paris - STRASBOURG 2010
+  Formats: image/png
+  TMS: PM_6_16[6-16]
+
+ORTHOIMAGERY.EDUGEO.TOULON-HYERES1972
+  Title: Photographie - TOULON-HYERES 1972
+  Abstract: Photographie de TOULON-HYERES 1972
+  Formats: image/png
+  TMS: PM_6_16[6-16]
+
+ORTHOIMAGERY.EDUGEO.TOULOUSE1954
+  Title: Photographie -Toulouse 1954
+  Abstract: Photographie de Toulouse 1954
+  Formats: image/png
+  TMS: PM_6_16[6-16]
+
+ORTHOIMAGERY.EDUGEO.VALEE-DU-DRAC2010
+  Title: SPOT Vallée du Drac 2010
+  Abstract: Zone de la Vallée du Drac - 2010
+  Formats: image/png
+  TMS: PM_6_16[6-16]
+
+ORTHOIMAGERY.EDUGEO.VANNES-GOLFE-DU-MORBIHAN1970
+  Title: Photographie - VANNES GOLFE DU MORBIHAN 1970
+  Abstract: Photographie - VANNES GOLFE DU MORBIHAN 1970
+  Formats: image/png
+  TMS: PM_6_18[6-18]
+
+ORTHOIMAGERY.EDUGEO.VERSAILLES1965
+  Title: Photographie - Versailles 1965
+  Abstract: Photographie - Versailles 1965
+  Formats: image/png
+  TMS: PM_6_18[6-18]
+
+ORTHOIMAGERY.EDUGEO.VERSAILLES1989
+  Title: Photographie - Versailles 1989
+  Abstract: Photographie de Versailles 1989
+  Formats: image/png
+  TMS: PM_6_16[6-16]
+
+ORTHOIMAGERY.ORTHO-SAT.PLEIADES.2012
+  Title: PLEIADES - 2012
+  Abstract: Agrégation des images Pléiades de l'année 2012.
+  Formats: image/png
+  TMS: PM_0_18[0-18]
+
+ORTHOIMAGERY.ORTHO-SAT.PLEIADES.2013
+  Title: PLEIADES - 2013
+  Abstract: Agrégation des images Pleiades de l'année 2013
+  Formats: image/png
+  TMS: PM_0_18[0-18]
+
+ORTHOIMAGERY.ORTHO-SAT.PLEIADES.2014
+  Title: PLEIADES - 2014
+  Abstract: Agrégation des images Pleiades de l'année 2014
+  Formats: image/png
+  TMS: PM_0_18[0-18]
+
+ORTHOIMAGERY.ORTHO-SAT.PLEIADES.2015
+  Title: PLEIADES - 2015
+  Abstract: Agrégation des images Pleiades de l'année 2015
+  Formats: image/png
+  TMS: PM_0_18[0-18]
+
+ORTHOIMAGERY.ORTHO-SAT.PLEIADES.2016
+  Title: PLEIADES - 2016
+  Abstract: Agrégation des images Pleiades de l'année 2016
+  Formats: image/png
+  TMS: PM_0_18[0-18]
+
+ORTHOIMAGERY.ORTHO-SAT.PLEIADES.2017
+  Title: PLEIADES - 2017
+  Abstract: Agrégation des images Pleiades de l'année 2017
+  Formats: image/png
+  TMS: PM_0_18[0-18]
+
+ORTHOIMAGERY.ORTHO-SAT.PLEIADES.2018
+  Title: PLEIADES - 2018
+  Abstract: Agrégation des images Pleiades de l'année 2018
+  Formats: image/png
+  TMS: PM_0_18[0-18]
+
+ORTHOIMAGERY.ORTHO-SAT.PLEIADES.2019
+  Title: PLEIADES - 2019
+  Abstract: Agrégation des images Pleiades de l'année 2019
+  Formats: image/png
+  TMS: PM_0_18[0-18]
+
+ORTHOIMAGERY.ORTHO-SAT.PLEIADES.2020
+  Title: PLEIADES - 2020
+  Abstract: Agrégation des images Pleiades de l'année 2020
+  Formats: image/png
+  TMS: PM_0_18[0-18]
+
+ORTHOIMAGERY.ORTHO-SAT.PLEIADES.2021
+  Title: PLEIADES - 2021
+  Abstract: Agrégation des images Pleiades de l'année 2021
+  Formats: image/png
+  TMS: PM_0_18[0-18]
+
+ORTHOIMAGERY.ORTHO-SAT.PLEIADES.2022
+  Title: PLEIADES - 2022
+  Abstract: Agrégation des images Pleiades de l'année 2022
+  Formats: image/png
+  TMS: PM_0_18[0-18]
+
+ORTHOIMAGERY.ORTHO-SAT.PLEIADES.2023
+  Title: PLEIADES - 2023
+  Abstract: Agrégation des images Pleiades de l'année 2023
+  Formats: image/png
+  TMS: PM_0_18[0-18]
+
+ORTHOIMAGERY.ORTHO-SAT.PLEIADES.2024
+  Title: PLEIADES - 2024
+  Abstract: Agrégation des images Pleiades de l'année 2024
+  Formats: image/png
+  TMS: PM_0_18[0-18]
+
+ORTHOIMAGERY.ORTHO-SAT.PLEIADES.2025
+  Title: PLEIADES - 2025
+  Abstract: Agrégation des images Pleiades de l'année 2025
+  Formats: image/png
+  TMS: PM_0_18[0-18]
+
+ORTHOIMAGERY.ORTHO-SAT.PLEIADES.2026
+  Title: PLEIADES - 2026
+  Abstract: Agrégation des images PLEIADES 2026
+  Formats: image/png
+  TMS: PM_0_18[0-18]
+
+ORTHOIMAGERY.ORTHO-SAT.PLEIADES.MAYOTTE.2024-06
+  Title: Imagerie Pléiades sur Mayotte - juin 2024
+  Abstract: Imagerie Pléiades sur Mayotte - juin 2024
+  Formats: image/jpeg
+  TMS: PM_4_18[4-18]
+
+ORTHOIMAGERY.ORTHO-SAT.PLEIADES.MAYOTTE.2025-06
+  Title: Imagerie Pléiades sur Mayotte - juin 2025
+  Abstract: Agrégation des images Pléiades sur Mayotte 2025-06
+  Formats: image/png
+  TMS: PM_0_18[0-18]
+
+ORTHOIMAGERY.ORTHO-SAT.RAPIDEYE.2010
+  Title: RAPIDEYE 2010
+  Abstract: Image satellitaire de la France métropolitaine effectuée en 2010 par les satellites de télédétection RapidEye dans le cadre du projet EQUIPEX GEOSUD.
+  Formats: image/jpeg
+  TMS: PM_0_15[0-15]
+
+ORTHOIMAGERY.ORTHO-SAT.RAPIDEYE.2011
+  Title: RAPIDEYE 2011
+  Abstract: Image satellitaire de la France métropolitaine effectuée en 2011 par les satellites de télédétection RapidEye dans le cadre du projet EQUIPEX GEOSUD.
+  Formats: image/jpeg
+  TMS: PM_0_15[0-15]
+
+ORTHOIMAGERY.ORTHO-SAT.SPOT.2013
+  Title: SPOT 2013
+  Abstract: Agrégation des images Spot de l'année 2013
+  Formats: image/jpeg
+  TMS: PM_0_17[0-17]
+
+ORTHOIMAGERY.ORTHO-SAT.SPOT.2014
+  Title: SPOT 2014
+  Abstract: Agrégation des images Spot de l'année 2014. Financeurs de la couverture SPOT 6-7 : CNES, IGN, GEOSUD
+  Formats: image/jpeg
+  TMS: PM_0_17[0-17]
+
+ORTHOIMAGERY.ORTHO-SAT.SPOT.2015
+  Title: SPOT 2015
+  Abstract: Agrégation des images Spot de l'année 2015. Financeurs de la télémesure SPOT 6-7 : CIRAD, CNES, CNRS, IGN, IRD, Irstea, GEOSUD
+  Formats: image/jpeg
+  TMS: PM_0_17[0-17]
+
+ORTHOIMAGERY.ORTHO-SAT.SPOT.2016
+  Title: SPOT 2016
+  Abstract: Agrégation des images Spot de l'année 2016. Financeurs de la télémesure SPOT 6-7 : CIRAD, CNES, CNRS, IGN, IRD, Irstea, GEOSUD
+  Formats: image/jpeg
+  TMS: PM_0_17[0-17]
+
+ORTHOIMAGERY.ORTHO-SAT.SPOT.2017
+  Title: SPOT 2017
+  Abstract: Agrégation des images Spot de l'année 2017
+  Formats: image/jpeg
+  TMS: PM_0_17[0-17]
+
+ORTHOIMAGERY.ORTHO-SAT.SPOT.2018
+  Title: SPOT 2018
+  Abstract: Agrégation des images Spot de l'année 2018
+  Formats: image/jpeg
+  TMS: PM_0_17[0-17]
+
+ORTHOIMAGERY.ORTHO-SAT.SPOT.2019
+  Title: SPOT 2019
+  Abstract: Agrégation des images SPOT 2019
+  Formats: image/jpeg
+  TMS: PM_0_17[0-17]
+
+ORTHOIMAGERY.ORTHO-SAT.SPOT.2020
+  Title: SPOT 2020
+  Abstract: Agrégation des images SPOT 2020
+  Formats: image/jpeg
+  TMS: PM_0_17[0-17]
+
+ORTHOIMAGERY.ORTHO-SAT.SPOT.2021
+  Title: SPOT 2021
+  Abstract: Agrégation des images SPOT 2021
+  Formats: image/jpeg
+  TMS: PM_0_17[0-17]
+
+ORTHOIMAGERY.ORTHO-SAT.SPOT.2022
+  Title: SPOT 2022
+  Abstract: Agrégation des images SPOT 2022
+  Formats: image/jpeg
+  TMS: PM_0_17[0-17]
+
+ORTHOIMAGERY.ORTHO-SAT.SPOT.2023
+  Title: SPOT 2023
+  Abstract: Agrégation des images SPOT 2023
+  Formats: image/jpeg
+  TMS: PM_0_17[0-17]
+
+ORTHOIMAGERY.ORTHO-SAT.SPOT.2024
+  Title: SPOT 2024
+  Abstract: Agrégation des images SPOT 2024
+  Formats: image/jpeg
+  TMS: PM_0_17[0-17]
+
+ORTHOIMAGERY.ORTHO-SAT.SPOT.2025
+  Title: SPOT 2025
+  Abstract: Agrégation des images SPOT 2025
+  Formats: image/jpeg
+  TMS: PM_0_17[0-17]
+
+ORTHOIMAGERY.ORTHOPHOS.RESTRICTEDAREAS
+  Title: Zones interdites à la captation aérienne des données
+  Abstract: Zones interdites à la captation aérienne des données (ZICAD) fixées par voie d'arrêté (arrêté du 17 novembre 2025 fixant la liste des zones interdites à la prise de vue aérienne par appareil photographique, cinématographique ou tout autre capteur). Édition : 2025-11-01
+  Formats: image/png
+  TMS: PM_6_16[6-16]
+
+ORTHOIMAGERY.ORTHOPHOTOS
+  Title: Photographies aériennes
+  Abstract: Photographies aériennes. Date de prise de vue aérienne disponible via cet url: https://data.geopf.fr/annexes/ressources/fiches/photographies-aeriennes-RVB/geoportail_dates_des_prises_de_vues_aeriennes-RVB.pdf
+  Formats: image/jpeg
+  TMS: PM_0_19[0-19]
+
+ORTHOIMAGERY.ORTHOPHOTOS.1950-1965
+  Title: Photographies aériennes 1950-1965
+  Abstract: Couverture en photographies aériennes de la France des années 50, telle qu'elle se présentait avant les grands aménagements des années 60. Cette couverture a été réalisée à partir des photographies aériennes historiques numérisées par l'IGN. Elle est disponible sur la France métropolitaine, les départements et régions d'Outre-Mer (la Guyane n'est que partiellement couverte) et les collectivités d'Outre-Mer sauf la Polynésie française. Les photographies sont orthorectifiées, c'est-à-dire corrigées des déformations dues à la prise de vue et au relief du terrain, et assemblées pour fournir une visualisation continue superposable avec le Référentiel à Grande Echelle (RGE®) ou les cartes.
+  Formats: image/png
+  TMS: PM_0_18[0-18]
+
+ORTHOIMAGERY.ORTHOPHOTOS.1965-1980
+  Title: Photographies aériennes 1965-1980
+  Abstract: Couverture en photographies aériennes de la France des années 1965 à 1980. Cette couverture a été réalisée à partir des photographies aériennes historiques numérisées par l'IGN. Elle est disponible sur la France métropolitaine, les départements et régions d'Outre-Mer (la Guyane n'est que partiellement couverte) et les collectivités d'Outre-Mer sauf la Polynésie française. Les photographies sont orthorectifiées, c'est-à-dire corrigées des déformations dues à la prise de vue et au relief du terrain, et assemblées pour fournir une visualisation continue superposable avec le Référentiel à Grande Echelle (RGE®) ou les cartes.
+  Formats: image/png
+  TMS: PM_3_18[3-18]
+
+ORTHOIMAGERY.ORTHOPHOTOS.1980-1995
+  Title: Photographies aériennes 1980-1995
+  Abstract: Couverture en photographies aériennes de la France des années 1980 à 1995. Cette couverture a été réalisée à partir des photographies aériennes historiques numérisées par l'IGN. Elle est disponible sur la France métropolitaine, les départements et régions d'Outre-Mer (la Guyane n'est que partiellement couverte) et les collectivités d'Outre-Mer sauf la Polynésie française. Les photographies sont orthorectifiées, c'est-à-dire corrigées des déformations dues à la prise de vue et au relief du terrain, et assemblées pour fournir une visualisation continue superposable avec le Référentiel à Grande Echelle (RGE®) ou les cartes.
+  Formats: image/png
+  TMS: PM_3_18[3-18]
+
+ORTHOIMAGERY.ORTHOPHOTOS.BDORTHO
+  Title: BD ORTHO® 50 cm
+  Abstract: Le produit BD ORTHO® est une collection de mosaïques d'orthophotographies numériques en couleurs ou en Infra Rouge couleurs, rectifiées dans la projection adaptée au territoire couvert. Date de prise de vue aérienne disponible via cet url: https://data.geopf.fr/annexes/ressources/fiches/photographies-aeriennes-RVB/geoportail_dates_des_prises_de_vues_aeriennes-RVB.pdf
+  Formats: image/jpeg
+  TMS: PM_6_18[6-18]
+
+ORTHOIMAGERY.ORTHOPHOTOS.COAST2000
+  Title: Ortholittorale 2000
+  Abstract: Donnée issue du Référentiel géographique du littoral. Zone de couverture de l'orthophotographie : côte de la mer du Nord, de la Manche et de l'Atlantique.
+  Formats: image/png
+  TMS: PM_6_18[6-18]
+
+ORTHOIMAGERY.ORTHOPHOTOS.GENEVE
+  Title: Suisse - photographies aériennes du canton de Genève (SITG)
+  Abstract: Photographie aérienne du canton de Genève.
+  Formats: image/png
+  TMS: PM_6_20[6-20]
+
+ORTHOIMAGERY.ORTHOPHOTOS.ILESDUNORD
+  Title: Données ortho-réctifiées antérieures au passage d'Irma
+  Abstract: Ce flux regroupe des données ortho-rectifiées issues des prises de vue aériennes de Saint Martin (2017) et Saint Barthélémy (2016).
+  Formats: image/png
+  TMS: PM_0_19[0-19]
+
+ORTHOIMAGERY.ORTHOPHOTOS.IRC
+  Title: BD ORTHO® IRC 20 cm
+  Abstract: BDORTHO en infrarouge fausses couleurs. Date de prise de vue aérienne disponible via cet url : https://data.geopf.fr/annexes/ressources/fiches/photographies-aeriennes-IRC/geoportail_dates_des_prises_de_vues_aeriennes-IRC.pdf
+  Formats: image/jpeg
+  TMS: PM_6_19[6-19]
+
+ORTHOIMAGERY.ORTHOPHOTOS.IRC-EXPRESS.2023
+  Title: ortho-express IRC 2023
+  Abstract: L’Ortho Express est une mosaïque d’ortho‐images numériques. Elle se différencie des autres produits orthophotographiques de l’IGN par le fait que, par souci de minimiser les délais de sa production, elle résulte d’un traitement massivement automatisé . L’Ortho Express vise en premier lieu à répondre à une exigence sur les délais de production. Il s’agit donc d’un produit dont les caractéristiques techniques sont contraintes par cette exigence forte.
+  Formats: image/jpeg
+  TMS: PM_0_19[0-19]
+
+ORTHOIMAGERY.ORTHOPHOTOS.IRC-EXPRESS.2024
+  Title: Ortho-express IRC 2024
+  Abstract: L’Ortho Express est une mosaïque d’ortho‐images numériques. Elle se différencie des autres produits orthophotographiques de l’IGN par le fait que, par souci de minimiser les délais de sa production, elle résulte d’un traitement massivement automatisé . L’Ortho Express vise en premier lieu à répondre à une exigence sur les délais de production. Il s’agit donc d’un produit dont les caractéristiques techniques sont contraintes par cette exigence forte.
+  Formats: image/jpeg
+  TMS: PM_0_19[0-19]
+
+ORTHOIMAGERY.ORTHOPHOTOS.IRC-EXPRESS.2025
+  Title: Ortho-express IRC 2025
+  Abstract: L’Ortho Express est une mosaïque d’ortho‐images numériques. Elle se différencie des autres produits orthophotographiques de l’IGN par le fait que, par souci de minimiser les délais de sa production, elle résulte d’un traitement massivement automatisé . L’Ortho Express vise en premier lieu à répondre à une exigence sur les délais de production. Il s’agit donc d’un produit dont les caractéristiques techniques sont contraintes par cette exigence forte.
+  Formats: image/jpeg
+  TMS: PM_0_19[0-19]
+
+ORTHOIMAGERY.ORTHOPHOTOS.IRC-EXPRESS.2026
+  Title: Ortho-express IRC 2026
+  Abstract: L’Ortho Express est une mosaïque d’ortho‐images numériques. Elle se différencie des autres produits orthophotographiques de l’IGN par le fait que, par souci de minimiser les délais de sa production, elle résulte d’un traitement massivement automatisé . L’Ortho Express vise en premier lieu à répondre à une exigence sur les délais de production. Il s’agit donc d’un produit dont les caractéristiques techniques sont contraintes par cette exigence forte ; édition 2026
+  Formats: image/jpeg
+  TMS: PM_0_19[0-19]
+
+ORTHOIMAGERY.ORTHOPHOTOS.IRC.2012
+  Title: BDORTHO 2012 en infrarouge fausses couleurs
+  Abstract: BDORTHO 2012 en infrarouge fausses couleurs
+  Formats: image/jpeg
+  TMS: PM_6_18[6-18]
+
+ORTHOIMAGERY.ORTHOPHOTOS.IRC.2013
+  Title: BDORTHO 2013 en infrarouge fausses couleurs
+  Abstract: BDORTHO 2013 en infrarouge fausses couleurs.
+  Formats: image/jpeg
+  TMS: PM_6_18[6-18]
+
+ORTHOIMAGERY.ORTHOPHOTOS.IRC.2014
+  Title: BDORTHO 2014 en infrarouge fausses couleurs
+  Abstract: BDORTHO 2014 en infrarouge fausses couleurs.
+  Formats: image/jpeg
+  TMS: PM_6_18[6-18]
+
+ORTHOIMAGERY.ORTHOPHOTOS.IRC.2015
+  Title: BDORTHO 2015 en infrarouge fausses couleurs
+  Abstract: BDORTHO 2015 en infrarouge fausses couleurs.
+  Formats: image/jpeg
+  TMS: PM_0_19[0-19]
+
+ORTHOIMAGERY.ORTHOPHOTOS.IRC.2016
+  Title: BDORTHO 2016 en infrarouge fausses couleurs
+  Abstract: BDORTHO 2016 en infrarouge fausses couleurs.
+  Formats: image/jpeg
+  TMS: PM_6_18[6-18]
+
+ORTHOIMAGERY.ORTHOPHOTOS.IRC.2017
+  Title: BDORTHO 2017 en infrarouge fausses couleurs
+  Abstract: BDORTHO 2017 en infrarouge fausses couleurs
+  Formats: image/jpeg
+  TMS: PM_6_18[6-18]
+
+ORTHOIMAGERY.ORTHOPHOTOS.IRC.2018
+  Title: BDORTHO 2018 en infrarouge fausses couleurs
+  Abstract: BDORTHO 2018 en infrarouge fausses couleurs.
+  Formats: image/jpeg
+  TMS: PM_6_19[6-19]
+
+ORTHOIMAGERY.ORTHOPHOTOS.IRC.2019
+  Title: BDORTHO 2019 en infrarouge fausses couleurs
+  Abstract: BDORTHO 2019 en infrarouge fausses couleurs.
+  Formats: image/jpeg
+  TMS: PM_6_19[6-19]
+
+ORTHOIMAGERY.ORTHOPHOTOS.IRC.2020
+  Title: BDORTHO 2020 en infrarouge fausses couleurs
+  Abstract: BDORTHO 2020 en infrarouge fausses couleurs.
+  Formats: image/jpeg
+  TMS: PM_6_19[6-19]
+
+ORTHOIMAGERY.ORTHOPHOTOS.IRC.2021
+  Title: BDORTHO 2021 en infrarouge fausses couleurs
+  Abstract: BDORTHO 2021 en infrarouge fausses couleurs
+  Formats: image/jpeg
+  TMS: PM_6_19[6-19]
+
+ORTHOIMAGERY.ORTHOPHOTOS.IRC.2022
+  Title: BDORTHO 2022 en infrarouge fausses couleurs
+  Abstract: BDORTHO FRA 2022 calculé jusqu'au niveau 19
+  Formats: image/jpeg
+  TMS: PM_6_19[6-19]
+
+ORTHOIMAGERY.ORTHOPHOTOS.IRC.2023
+  Title: BDORTHO 2023 en infrarouge fausses couleurs
+  Abstract: BDORTHO 2023 en infrarouge fausses couleurs
+  Formats: image/jpeg
+  TMS: PM_6_19[6-19]
+
+ORTHOIMAGERY.ORTHOPHOTOS.IRC.2024
+  Title: BDORTHO 2024 en infrarouge fausses couleurs
+  Abstract: BDORTHO 2024 en infrarouge fausses couleurs
+  Formats: image/jpeg
+  TMS: PM_6_19[6-19]
+
+ORTHOIMAGERY.ORTHOPHOTOS.LOW_RES.CRS84
+  Title: Planet Observer
+  Abstract: Image satellite retravaillée pour obtenir une couverture mondiale esthétique.
+  Formats: image/jpeg
+  TMS: WGS84G_PO_0_12[0-12]
+
+ORTHOIMAGERY.ORTHOPHOTOS.NCL
+  Title: BDORTHO-NC V2
+  Abstract: La BDORTHO-NC est une orthophotographie du territoire de Nouvelle-Calédonie réalisée par la DITTT pour le compte du Gouvernement de Nouvelle-Calédonie.
+  Formats: image/jpeg
+  TMS: PM_0_18[0-18]
+
+ORTHOIMAGERY.ORTHOPHOTOS.ORTHO-ASP_PAC2020
+  Title: ORTHO-ASP_PAC2020
+  Abstract: ortho ASP PAC 2020
+  Formats: image/jpeg
+  TMS: PM_0_18[0-18]
+
+ORTHOIMAGERY.ORTHOPHOTOS.ORTHO-ASP_PAC2021
+  Title: ORTHO-ASP_PAC2021
+  Abstract: orthos ASP PAC 2021
+  Formats: image/jpeg
+  TMS: PM_0_18[0-18]
+
+ORTHOIMAGERY.ORTHOPHOTOS.ORTHO-ASP_PAC2022
+  Title: ORTHO-ASP_PAC2022
+  Abstract: orthos ASP PAC 2022
+  Formats: image/jpeg
+  TMS: PM_0_18[0-18]
+
+ORTHOIMAGERY.ORTHOPHOTOS.ORTHO-ASP_PAC2024
+  Title: ORTHO-ASP_PAC2024
+  Abstract: orthos ASP PAC 2024
+  Formats: image/jpeg
+  TMS: PM_6_18[6-18]
+
+ORTHOIMAGERY.ORTHOPHOTOS.ORTHO-ASP_PAC2025
+  Title: ORTHO-ASP_PAC2025
+  Abstract: ortho ASP PAC 2025
+  Formats: image/jpeg
+  TMS: PM_0_18[0-18]
+
+ORTHOIMAGERY.ORTHOPHOTOS.ORTHO-ASP_PAC2026
+  Title: Ortho ASP PAC 2026
+  Abstract: orthos ASP PAC 2026
+  Formats: image/jpeg
+  TMS: PM_0_18[0-18]
+
+ORTHOIMAGERY.ORTHOPHOTOS.ORTHO-EXPRESS.2023
+  Title: ortho-express 2023
+  Abstract: L’Ortho Express est une mosaïque d’ortho‐images numériques. Elle se différencie des autres produits orthophotographiques de l’IGN par le fait que, par souci de minimiser les délais de sa production, elle résulte d’un traitement massivement automatisé . L’Ortho Express vise en premier lieu à répondre à une exigence sur les délais de production. Il s’agit donc d’un produit dont les caractéristiques techniques sont contraintes par cette exigence forte.
+  Formats: image/jpeg
+  TMS: PM_0_19[0-19]
+
+ORTHOIMAGERY.ORTHOPHOTOS.ORTHO-EXPRESS.2024
+  Title: Ortho-express 2024
+  Abstract: L’Ortho Express est une mosaïque d’ortho‐images numériques. Elle se différencie des autres produits orthophotographiques de l’IGN par le fait que, par souci de minimiser les délais de sa production, elle résulte d’un traitement massivement automatisé . L’Ortho Express vise en premier lieu à répondre à une exigence sur les délais de production. Il s’agit donc d’un produit dont les caractéristiques techniques sont contraintes par cette exigence forte.
+  Formats: image/jpeg
+  TMS: PM_0_19[0-19]
+
+ORTHOIMAGERY.ORTHOPHOTOS.ORTHO-EXPRESS.2025
+  Title: Ortho-express RVB 2025
+  Abstract: L’Ortho Express est une mosaïque d’ortho‐images numériques. Elle se différencie des autres produits orthophotographiques de l’IGN par le fait que, par souci de minimiser les délais de sa production, elle résulte d’un traitement massivement automatisé . L’Ortho Express vise en premier lieu à répondre à une exigence sur les délais de production. Il s’agit donc d’un produit dont les caractéristiques techniques sont contraintes par cette exigence forte.
+  Formats: image/jpeg
+  TMS: PM_0_19[0-19]
+
+ORTHOIMAGERY.ORTHOPHOTOS.PRE.IRMA
+  Title: Données ortho-réctifiées antérieures au passage d'Irma
+  Abstract: Ce flux regroupe des données ortho-rectifiées issues des prises de vue aériennes de Saint Martin (2017) et Saint Barthélémy (2016).
+  Formats: image/png
+  TMS: PM_0_19[0-19]
+
+ORTHOIMAGERY.ORTHOPHOTOS.RAPIDEYE
+  Title: GEOSUD / RapidEye (2011)
+  Abstract: Image satellitaire de la France métropolitaine effectuée en 2011 par les satellites de télédétection RapidEye dans le cadre du projet EQUIPEX GEOSUD.
+  Formats: image/jpeg
+  TMS: PM_0_15[0-15]
+
+ORTHOIMAGERY.ORTHOPHOTOS.RVB-EXPRESS.2026
+  Title: Ortho-express RVB 2026
+  Abstract: L’Ortho Express est une mosaïque d’ortho‐images numériques. Elle se différencie des autres produits orthophotographiques de l’IGN par le fait que, par souci de minimiser les délais de sa production, elle résulte d’un traitement massivement automatisé . L’Ortho Express vise en premier lieu à répondre à une exigence sur les délais de production. Il s’agit donc d’un produit dont les caractéristiques techniques sont contraintes par cette exigence forte ; édition 2026
+  Formats: image/jpeg
+  TMS: PM_0_19[0-19]
+
+ORTHOIMAGERY.ORTHOPHOTOS.SOCLE-ASP.2018
+  Title: bdortho-asp ortho-socle 2018
+  Abstract: bdortho-asp et ortho-socle 2018
+  Formats: image/jpeg
+  TMS: PM_0_19[0-19]
+
+ORTHOIMAGERY.ORTHOPHOTOS.SPOT5
+  Title: Spot 5
+  Abstract: Cette couche est formée d'images prises par le satellite SPOT 5 en 2009 et 2010 depuis une altitude de 800 km. La résolution des images initiales est de 2,5 mètres/pixel, ce qui permet d'identifier l'existence de bâtiments, routes et chemins, et sa précision est homogène avec celle du référentiel à Grande Echelle. Le satellite SPOT 5 est exploité depuis 2002 par le Centre national d'études spatiales (CNES) et les images sont distribuées par la société Spot Image (Astrium GEO-Information Services). L'expertise de l'IGN menée à la demande du CNES a permis d'affiner les performances géométriques du capteur SPOT5, dans l'intérêt de tous les utilisateurs. La couche " SPOT 5 " visible sur Géoportail est issue de la co-édition Reference3D® entre Spot Image et l'IGN. Aucune légende n'est associée à cette couche. La radiométrie des images est traitée par des couleurs naturelles.
+  Formats: image/png
+  TMS: PM_6_16[6-16]
+
+ORTHOIMAGERY.ORTHOPHOTOS.URGENCE.ALEX
+  Title: Orthophotographie d’urgence Alex
+  Abstract: Orthophotographie réalisée suite au passage de la tempête Alex dans les Alpes Maritimes
+  Formats: image/jpeg
+  TMS: PM_6_20[6-20]
+
+ORTHOIMAGERY.ORTHOPHOTOS2000
+  Title: Photographies aériennes 2000
+  Abstract: Prises de vues aériennes des territoires disponibles à la fin de l'année 2000.
+  Formats: image/jpeg
+  TMS: PM_6_18[6-18]
+
+ORTHOIMAGERY.ORTHOPHOTOS2000-2005
+  Title: Photographies aériennes 2000-2005
+  Abstract: Prises de vues aériennes des territoires pour les années 2000 à 2005
+  Formats: image/jpeg
+  TMS: PM_6_18[6-18]
+
+ORTHOIMAGERY.ORTHOPHOTOS2001
+  Title: Photographies aériennes 2001
+  Abstract: Prises de vues aériennes des territoires disponibles à la fin de l'année 2001.
+  Formats: image/jpeg
+  TMS: PM_6_18[6-18]
+
+ORTHOIMAGERY.ORTHOPHOTOS2002
+  Title: Photographies aériennes 2002
+  Abstract: Prises de vues aériennes des territoires disponibles à la fin de l'année 2002
+  Formats: image/jpeg
+  TMS: PM_6_18[6-18]
+
+ORTHOIMAGERY.ORTHOPHOTOS2003
+  Title: Photographies aériennes 2003
+  Abstract: Prises de vues aériennes des territoires disponibles à la fin de l'année 2003.
+  Formats: image/jpeg
+  TMS: PM_6_18[6-18]
+
+ORTHOIMAGERY.ORTHOPHOTOS2004
+  Title: Photographies aériennes 2004
+  Abstract: Prises de vues aériennes des territoires disponibles à la fin de l'année 2004.
+  Formats: image/jpeg
+  TMS: PM_6_18[6-18]
+
+ORTHOIMAGERY.ORTHOPHOTOS2005
+  Title: Photographies aériennes 2005
+  Abstract: Prises de vues aériennes des territoires disponibles à la fin de l'année 2005.
+  Formats: image/jpeg
+  TMS: PM_6_18[6-18]
+
+ORTHOIMAGERY.ORTHOPHOTOS2006
+  Title: Photographies aériennes 2006
+  Abstract: Prises de vues aériennes des territoires disponibles à la fin de l'année 2006.
+  Formats: image/jpeg
+  TMS: PM_6_18[6-18]
+
+ORTHOIMAGERY.ORTHOPHOTOS2006-2010
+  Title: Photographies aériennes 2006-2010
+  Abstract: Prises de vues aériennes des territoires disponibles à la fin des années 2006 à 2010
+  Formats: image/jpeg
+  TMS: PM_6_18[6-18]
+
+ORTHOIMAGERY.ORTHOPHOTOS2007
+  Title: Photographies aériennes 2007
+  Abstract: Prises de vues aériennes des territoires disponibles à la fin de l'année 2007.
+  Formats: image/jpeg
+  TMS: PM_6_18[6-18]
+
+ORTHOIMAGERY.ORTHOPHOTOS2008
+  Title: Photographies aériennes 2008
+  Abstract: Prises de vues aériennes des territoires disponibles à la fin de l'année 2008.
+  Formats: image/jpeg
+  TMS: PM_6_18[6-18]
+
+ORTHOIMAGERY.ORTHOPHOTOS2009
+  Title: Photographies aériennes 2009
+  Abstract: Prises de vues aériennes des territoires disponibles à la fin de l'année 2009.
+  Formats: image/jpeg
+  TMS: PM_6_18[6-18]
+
+ORTHOIMAGERY.ORTHOPHOTOS2010
+  Title: Photographies aériennes 2010
+  Abstract: Prises de vues aériennes des territoires disponibles à la fin de l'année 2010.
+  Formats: image/jpeg
+  TMS: PM_6_18[6-18]
+
+ORTHOIMAGERY.ORTHOPHOTOS2011
+  Title: Photographies aériennes 2011
+  Abstract: Prises de vues aériennes des territoires disponibles à la fin de l'année 2011.
+  Formats: image/jpeg
+  TMS: PM_6_18[6-18]
+
+ORTHOIMAGERY.ORTHOPHOTOS2011-2015
+  Title: Photographies aériennes 2011-2015
+  Abstract: Prises de vues aériennes des territoires disponibles à la fin des années 2011 à 2015
+  Formats: image/jpeg
+  TMS: PM_6_18[6-18]
+
+ORTHOIMAGERY.ORTHOPHOTOS2012
+  Title: Photographies aériennes 2012
+  Abstract: Prises de vues aériennes des territoires disponibles à la fin de l'année 2012.
+  Formats: image/jpeg
+  TMS: PM_6_18[6-18]
+
+ORTHOIMAGERY.ORTHOPHOTOS2013
+  Title: Photographies aériennes 2013
+  Abstract: Prises de vues aériennes des territoires disponibles à la fin de l'année 2013.
+  Formats: image/jpeg
+  TMS: PM_0_18[0-18]
+
+ORTHOIMAGERY.ORTHOPHOTOS2014
+  Title: Photographies aériennes 2014
+  Abstract: Prises de vues aériennes des territoires disponibles à la fin de l'année 2014.
+  Formats: image/jpeg
+  TMS: PM_0_18[0-18]
+
+ORTHOIMAGERY.ORTHOPHOTOS2015
+  Title: Photographies aériennes 2015
+  Abstract: Prises de vues aériennes des territoires disponibles à la fin de l'année 2015.
+  Formats: image/jpeg
+  TMS: PM_0_18[0-18]
+
+ORTHOIMAGERY.ORTHOPHOTOS2016
+  Title: Photographies aériennes 2016
+  Abstract: Prises de vues aériennes des territoires disponibles à la fin de l'année 2016 (travail en cours).
+  Formats: image/jpeg
+  TMS: PM_0_18[0-18]
+
+ORTHOIMAGERY.ORTHOPHOTOS2016-2020
+  Title: Photographies aériennes 2016-2020
+  Abstract: Prises de vues aériennes des territoires disponibles à la fin de l'année 2016-2020
+  Formats: image/jpeg
+  TMS: PM_6_19[6-19]
+
+ORTHOIMAGERY.ORTHOPHOTOS2017
+  Title: Photographies aériennes 2017
+  Abstract: Prises de vues aériennes des territoires disponibles à la fin de l'année 2017.
+  Formats: image/jpeg
+  TMS: PM_0_18[0-18]
+
+ORTHOIMAGERY.ORTHOPHOTOS2018
+  Title: Photographies aériennes 2018
+  Abstract: Prises de vues aériennes des territoires disponibles à la fin de l'année 2018.
+  Formats: image/jpeg
+  TMS: PM_0_18[0-18]
+
+ORTHOIMAGERY.ORTHOPHOTOS2019
+  Title: Photographies aériennes 2019
+  Abstract: Prises de vues aériennes des territoires disponibles à la fin de l'année 2019
+  Formats: image/jpeg
+  TMS: PM_6_18[6-18]
+
+ORTHOIMAGERY.ORTHOPHOTOS2020
+  Title: Photographies aériennes 2020
+  Abstract: Prises de vues aériennes des territoires disponibles à la fin de l'année 2020
+  Formats: image/jpeg
+  TMS: PM_6_19[6-19]
+
+ORTHOIMAGERY.ORTHOPHOTOS2021
+  Title: Photographies aériennes 2021
+  Abstract: Prises de vues aériennes des territoires disponibles à la fin de l'année 2021
+  Formats: image/jpeg
+  TMS: PM_6_19[6-19]
+
+ORTHOIMAGERY.ORTHOPHOTOS2021-2023
+  Title: Photographies aériennes 2021-2023
+  Abstract: Prises de vues aériennes des territoires pour les années 2021 à 2023
+  Formats: image/jpeg
+  TMS: PM_6_19[6-19]
+
+ORTHOIMAGERY.ORTHOPHOTOS2022
+  Title: Photographies aériennes 2022
+  Abstract: Prises de vues aériennes des territoires disponibles à la fin de l'année 2022
+  Formats: image/jpeg
+  TMS: PM_6_19[6-19]
+
+ORTHOIMAGERY.ORTHOPHOTOS2023
+  Title: Photographies aériennes 2023
+  Abstract: Prises de vues aériennes des territoires disponibles à la fin de l'année 2023
+  Formats: image/jpeg
+  TMS: PM_6_19[6-19]
+
+ORTHOIMAGERY.ORTHOPHOTOS2024
+  Title: Photographies aériennes 2024
+  Abstract: Prises de vues aériennes des territoires disponibles à la fin de l'année 2024
+  Formats: image/jpeg
+  TMS: PM_6_19[6-19]
+

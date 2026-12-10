@@ -1,0 +1,43 @@
+{
+  "layer": "ORTHOIMAGERY.ORTHOPHOTOS2000",
+  "tile_matrix_set": "PM_6_18",
+  "zoom": 17,
+  "tile_cols": [
+    66424,
+    66489
+  ],
+  "tile_rows": [
+    45004,
+    45026
+  ],
+  "width_px": 16896,
+  "height_px": 5888,
+  "pixel_size_m_3857": 1.194328566955879,
+  "pixel_size_m_ground_approx": 0.7836286964261701,
+  "bbox_3857": {
+    "minx": 271504.3244689442,
+    "miny": 6270588.05240272,
+    "maxx": 291683.69993623346,
+    "maxy": 6277620.259004956
+  },
+  "bbox_lonlat": {
+    "minlon": 2.4389648437499836,
+    "minlat": 48.97480878533133,
+    "maxlon": 2.620239257812508,
+    "maxlat": 49.01625665778159
+  },
+  "requested_bbox_lonlat": {
+    "minlon": 2.44,
+    "minlat": 48.975,
+    "maxlon": 2.62,
+    "maxlat": 49.015
+  },
+  "source": "IGN G\u00e9oplateforme WMTS https://data.geopf.fr/wmts",
+  "failed_tiles": 0,
+  "capture": {
+    "pva_year": 2000,
+    "date_vol_field": "2000-01-01 (year only, exact flight date not given)",
+    "note": "GetFeatureInfo: dep 95 -> pva 2000; area east of ~2.60E (Seine-et-Marne side) is labelled dep 93, pva 2000"
+  },
+  "jpeg": "stitched with ffmpeg tile filter, -q:v 3 (~quality 88); Pillow not installed"
+}
