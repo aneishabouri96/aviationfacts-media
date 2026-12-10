@@ -1,0 +1,292 @@
+"""CDG 2000 reconstruction - runway 26R (BEA: 4215 x 45 m, first 600 m tarmac, then 7.5 m slabs).
+Local frame of the 'RWY26R' empty: +X = take-off direction 26R (true ~266 deg), origin = threshold 26R,
++Y = left of the aircraft. Run: python runway26r.py [out.blend] [render.png]"""
+import bpy, math, sys
+from mathutils import Vector
+
+L, W, SH = 4215.0, 45.0, 7.5        # runway length/width, shoulder width
+TARMAC = 600.0
+HDG_TRUE = 266.0
+SUN_AZ, SUN_EL = 243.3, 45.8        # 25.7.2000 14:42 UTC, 49.0N 2.52E
+
+argv = sys.argv[sys.argv.index("--")+1:] if "--" in sys.argv else sys.argv[1:]
+OUT_BLEND = argv[0] if len(argv) > 0 else "/home/user/cdg/out/cdg2000_runway.blend"
+OUT_PNG = argv[1] if len(argv) > 1 else ""
+
+bpy.ops.wm.read_factory_settings(use_empty=True)
+sc = bpy.context.scene
+
+def coll(name):
+    c = bpy.data.collections.new(name); sc.collection.children.link(c); return c
+
+C_RWY, C_MARK, C_LIGHT, C_ENV = coll("Runway26R"), coll("Markings"), coll("Lights"), coll("Environment")
+
+root = bpy.data.objects.new("RWY26R", None)
+sc.collection.objects.link(root)
+root.rotation_euler = (0, 0, math.radians(90 - HDG_TRUE))   # local +X -> true heading 266
+
+# ---------- materials ----------
+def node_mat(name):
+    m = bpy.data.materials.new(name); m.use_nodes = True
+    nt = m.node_tree; bsdf = nt.nodes["Principled BSDF"]
+    if "Specular IOR Level" in bsdf.inputs: bsdf.inputs["Specular IOR Level"].default_value = 0.25
+    return m, nt, bsdf
+
+def tex_coord_obj(nt):
+    tc = nt.nodes.new("ShaderNodeTexCoord"); return tc.outputs["Object"]
+
+def mat_concrete():
+    m, nt, b = node_mat("Concrete_slabs")
+    co = tex_coord_obj(nt)
+    brick = nt.nodes.new("ShaderNodeTexBrick")
+    brick.offset = 0.0; brick.squash = 1.0
+    brick.inputs["Scale"].default_value = 1/7.5
+    brick.inputs["Mortar Size"].default_value = 0.012
+    brick.inputs["Brick Width"].default_value = 1.0
+    brick.inputs["Row Height"].default_value = 1.0
+    brick.inputs["Color1"].default_value = (0.50, 0.49, 0.46, 1)
+    brick.inputs["Color2"].default_value = (0.58, 0.57, 0.54, 1)
+    brick.inputs["Mortar"].default_value = (0.12, 0.12, 0.11, 1)
+    brick.inputs["Bias"].default_value = 0.0
+    nt.links.new(co, brick.inputs["Vector"])
+    noise = nt.nodes.new("ShaderNodeTexNoise"); noise.inputs["Scale"].default_value = 0.35
+    noise.inputs["Detail"].default_value = 8
+    nt.links.new(co, noise.inputs["Vector"])
+    mix = nt.nodes.new("ShaderNodeMix"); mix.data_type = "RGBA"; mix.blend_type = "MULTIPLY"
+    mix.inputs["Factor"].default_value = 0.35
+    nt.links.new(brick.outputs["Color"], mix.inputs["A"]); nt.links.new(noise.outputs["Color"], mix.inputs["B"])
+    # rubber deposits along the centreline near both touchdown zones (gradient along X)
+    sep = nt.nodes.new("ShaderNodeSeparateXYZ"); nt.links.new(co, sep.inputs[0])
+    absy = nt.nodes.new("ShaderNodeMath"); absy.operation = "ABSOLUTE"; nt.links.new(sep.outputs["Y"], absy.inputs[0])
+    band = nt.nodes.new("ShaderNodeMapRange"); band.inputs["From Min"].default_value = 3.0; band.inputs["From Max"].default_value = 9.0
+    band.inputs["To Min"].default_value = 1.0; band.inputs["To Max"].default_value = 0.0
+    nt.links.new(absy.outputs[0], band.inputs["Value"])
+    # zones: x in [150,1000] and [L-1000, L-150]
+    def zone(a, bb):
+        r = nt.nodes.new("ShaderNodeMapRange"); r.interpolation_type = "SMOOTHSTEP"
+        r.inputs["From Min"].default_value = a; r.inputs["From Max"].default_value = bb
+        nt.links.new(sep.outputs["X"], r.inputs["Value"]); return r.outputs[0]
+    z1a = zone(150, 400); z1b = zone(1000, 700)
+    z2a = zone(L-1000, L-700); z2b = zone(L-150, L-400)
+    m1 = nt.nodes.new("ShaderNodeMath"); m1.operation = "MULTIPLY"; nt.links.new(z1a, m1.inputs[0]); nt.links.new(z1b, m1.inputs[1])
+    m2 = nt.nodes.new("ShaderNodeMath"); m2.operation = "MULTIPLY"; nt.links.new(z2a, m2.inputs[0]); nt.links.new(z2b, m2.inputs[1])
+    zs = nt.nodes.new("ShaderNodeMath"); zs.operation = "ADD"; nt.links.new(m1.outputs[0], zs.inputs[0]); nt.links.new(m2.outputs[0], zs.inputs[1])
+    streak = nt.nodes.new("ShaderNodeTexNoise"); streak.inputs["Scale"].default_value = 2.0
+    mapst = nt.nodes.new("ShaderNodeMapping"); mapst.inputs["Scale"].default_value = (0.02, 1.0, 1.0)
+    nt.links.new(co, mapst.inputs["Vector"]); nt.links.new(mapst.outputs[0], streak.inputs["Vector"])
+    f1 = nt.nodes.new("ShaderNodeMath"); f1.operation = "MULTIPLY"; nt.links.new(zs.outputs[0], f1.inputs[0]); nt.links.new(band.outputs[0], f1.inputs[1])
+    f2 = nt.nodes.new("ShaderNodeMath"); f2.operation = "MULTIPLY"; nt.links.new(f1.outputs[0], f2.inputs[0]); nt.links.new(streak.outputs["Fac"], f2.inputs[1])
+    f3 = nt.nodes.new("ShaderNodeMath"); f3.operation = "MULTIPLY"; f3.inputs[1].default_value = 1.4; f3.use_clamp = True
+    nt.links.new(f2.outputs[0], f3.inputs[0])
+    rub = nt.nodes.new("ShaderNodeMix"); rub.data_type = "RGBA"
+    rub.inputs["B"].default_value = (0.05, 0.05, 0.05, 1)
+    nt.links.new(f3.outputs[0], rub.inputs["Factor"]); nt.links.new(mix.outputs["Result"], rub.inputs["A"])
+    nt.links.new(rub.outputs["Result"], b.inputs["Base Color"])
+    b.inputs["Roughness"].default_value = 0.85
+    bump = nt.nodes.new("ShaderNodeBump"); bump.inputs["Strength"].default_value = 0.25
+    nt.links.new(brick.outputs["Fac"], bump.inputs["Height"]); nt.links.new(bump.outputs[0], b.inputs["Normal"])
+    return m
+
+def mat_asphalt(name, base=0.075):
+    m, nt, b = node_mat(name)
+    co = tex_coord_obj(nt)
+    n = nt.nodes.new("ShaderNodeTexNoise"); n.inputs["Scale"].default_value = 0.6; n.inputs["Detail"].default_value = 10
+    nt.links.new(co, n.inputs["Vector"])
+    ramp = nt.nodes.new("ShaderNodeValToRGB")
+    ramp.color_ramp.elements[0].color = (base*0.7, base*0.7, base*0.7, 1)
+    ramp.color_ramp.elements[1].color = (base*1.6, base*1.55, base*1.5, 1)
+    nt.links.new(n.outputs["Fac"], ramp.inputs[0]); nt.links.new(ramp.outputs[0], b.inputs["Base Color"])
+    b.inputs["Roughness"].default_value = 0.9
+    fine = nt.nodes.new("ShaderNodeTexNoise"); fine.inputs["Scale"].default_value = 40
+    nt.links.new(co, fine.inputs["Vector"])
+    bump = nt.nodes.new("ShaderNodeBump"); bump.inputs["Strength"].default_value = 0.15
+    nt.links.new(fine.outputs["Fac"], bump.inputs["Height"]); nt.links.new(bump.outputs[0], b.inputs["Normal"])
+    return m
+
+def mat_paint():
+    m, nt, b = node_mat("Paint_white")
+    co = tex_coord_obj(nt)
+    n = nt.nodes.new("ShaderNodeTexNoise"); n.inputs["Scale"].default_value = 3; n.inputs["Detail"].default_value = 6
+    nt.links.new(co, n.inputs["Vector"])
+    ramp = nt.nodes.new("ShaderNodeValToRGB")
+    ramp.color_ramp.elements[0].position = 0.35; ramp.color_ramp.elements[0].color = (0.45, 0.45, 0.44, 1)
+    ramp.color_ramp.elements[1].position = 0.6; ramp.color_ramp.elements[1].color = (0.80, 0.80, 0.78, 1)
+    nt.links.new(n.outputs["Fac"], ramp.inputs[0]); nt.links.new(ramp.outputs[0], b.inputs["Base Color"])
+    b.inputs["Roughness"].default_value = 0.6
+    return m
+
+def mat_grass():
+    m, nt, b = node_mat("Grass_July")
+    tc = nt.nodes.new("ShaderNodeTexCoord")
+    n = nt.nodes.new("ShaderNodeTexNoise"); n.inputs["Scale"].default_value = 0.02; n.inputs["Detail"].default_value = 12
+    nt.links.new(tc.outputs["Object"], n.inputs["Vector"])
+    ramp = nt.nodes.new("ShaderNodeValToRGB")
+    ramp.color_ramp.elements[0].color = (0.10, 0.13, 0.04, 1)
+    ramp.color_ramp.elements[1].color = (0.30, 0.28, 0.12, 1)
+    nt.links.new(n.outputs["Fac"], ramp.inputs[0]); nt.links.new(ramp.outputs[0], b.inputs["Base Color"])
+    b.inputs["Roughness"].default_value = 0.95
+    f = nt.nodes.new("ShaderNodeTexNoise"); f.inputs["Scale"].default_value = 25
+    nt.links.new(tc.outputs["Object"], f.inputs["Vector"])
+    bump = nt.nodes.new("ShaderNodeBump"); bump.inputs["Strength"].default_value = 0.4
+    nt.links.new(f.outputs["Fac"], bump.inputs["Height"]); nt.links.new(bump.outputs[0], b.inputs["Normal"])
+    return m
+
+def mat_light(name, col, strength):
+    m, nt, b = node_mat(name)
+    b.inputs["Base Color"].default_value = (0.2, 0.2, 0.2, 1)
+    b.inputs["Emission Color"].default_value = col
+    b.inputs["Emission Strength"].default_value = strength
+    return m
+
+M_CON, M_ASP, M_SHO, M_PAINT, M_GRASS = mat_concrete(), mat_asphalt("Asphalt_tarmac"), mat_asphalt("Asphalt_shoulder", 0.11), mat_paint(), mat_grass()
+M_LW, M_LMETAL = mat_light("Light_white", (1, 0.95, 0.85, 1), 3.0), mat_asphalt("Light_metal", 0.3)
+
+# ---------- geometry helpers ----------
+def rect(name, x0, x1, y0, y1, z, mat, col, sub=(1, 1)):
+    me = bpy.data.meshes.new(name)
+    verts = [(x0, y0, z), (x1, y0, z), (x1, y1, z), (x0, y1, z)]
+    me.from_pydata(verts, [], [(0, 1, 2, 3)]); me.update()
+    me.materials.append(mat)
+    ob = bpy.data.objects.new(name, me); col.objects.link(ob); ob.parent = root
+    return ob
+
+def multi_rect(name, rects, z, mat, col):
+    """many rectangles in one mesh: rects = [(x0,x1,y0,y1), ...]"""
+    me = bpy.data.meshes.new(name); verts, faces = [], []
+    for (x0, x1, y0, y1) in rects:
+        i = len(verts); verts += [(x0, y0, z), (x1, y0, z), (x1, y1, z), (x0, y1, z)]; faces.append((i, i+1, i+2, i+3))
+    me.from_pydata(verts, [], faces); me.update(); me.materials.append(mat)
+    ob = bpy.data.objects.new(name, me); col.objects.link(ob); ob.parent = root
+    return ob
+
+# ---------- surfaces ----------
+rect("Tarmac_first600m", 0, TARMAC, -W/2, W/2, 0.0, M_ASP, C_RWY)
+rect("Concrete_slabs", TARMAC, L, -W/2, W/2, 0.0, M_CON, C_RWY)
+rect("Shoulder_L", -60, L+60, W/2, W/2+SH, -0.01, M_SHO, C_RWY)
+rect("Shoulder_R", -60, L+60, -W/2-SH, -W/2, -0.01, M_SHO, C_RWY)
+rect("Blastpad_E", -60, 0, -W/2, W/2, -0.005, M_SHO, C_RWY)
+rect("Blastpad_W", L, L+60, -W/2, W/2, -0.005, M_SHO, C_RWY)
+g = rect("Grass", -3000, L+3000, -2500, 2500, -0.03, M_GRASS, C_ENV)
+
+# ---------- markings (ICAO Annex 14, 45 m runway) ----------
+Z = 0.012
+def end_marks(sign, x_thr, digits, letter):
+    """sign=+1 for 26R end (runway extends to +X), -1 for 08L end."""
+    rs = []
+    # threshold piano keys: 12 stripes 30 m x 1.8 m, starting 6 m from threshold
+    ys = []
+    for k in range(6):
+        y = 1.8 + k*3.6           # central gap 3.6 m
+        ys += [y, -y-1.8]
+    for y in ys:
+        a, b = x_thr + sign*6, x_thr + sign*36
+        rs.append((min(a, b), max(a, b), y, y+1.8))
+    # aiming point at 400 m: 60 x 10 m, inner edges 9 m from CL
+    for y in (9.0, -19.0):
+        a, b = x_thr + sign*400, x_thr + sign*460
+        rs.append((min(a, b), max(a, b), y, y+10))
+    # touchdown zone pairs
+    tdz = [(150, 3), (300, 3), (550, 2), (700, 2), (850, 1), (1000, 1)]
+    for d, n in tdz:
+        for side in (1, -1):
+            for j in range(n):
+                y0 = 9.0 + j*3.3
+                y = y0 if side > 0 else -y0-1.8
+                a, b = x_thr + sign*d, x_thr + sign*(d+22.5)
+                rs.append((min(a, b), max(a, b), y, y+1.8))
+    multi_rect(f"Marks_end_{digits}{letter}", rs, Z, M_PAINT, C_MARK)
+    # designation: letter closest to threshold, number beyond (seen from approach)
+    for txt, dist in ((letter, 48), (digits, 63)):
+        cu = bpy.data.curves.new(f"txt_{txt}", "FONT"); cu.body = txt
+        cu.align_x = "CENTER"; cu.align_y = "CENTER"; cu.size = 13.0
+        ob = bpy.data.objects.new(f"Desig_{digits}{letter}_{txt}", cu); C_MARK.objects.link(ob); ob.parent = root
+        ob.location = (x_thr + sign*dist, 0, Z)
+        # text reads upright for approaching pilot: its 'up' points along travel direction
+        ob.rotation_euler = (0, 0, math.radians(-90 if sign > 0 else 90))
+        ob.scale = (1.0, 1.0, 1.0)
+        ob.data.materials.append(M_PAINT)
+
+end_marks(+1, 0.0, "26", "R")
+end_marks(-1, L, "08", "L")
+# centreline: 30 m stripe / 20 m gap, 0.9 m wide, between the designations
+cl = []
+x = 90.0
+while x + 30 < L - 90:
+    cl.append((x, x+30, -0.45, 0.45)); x += 50
+multi_rect("Centreline", cl, Z, M_PAINT, C_MARK)
+multi_rect("Edge_stripes", [(0, L, W/2-1.4, W/2-0.5), (0, L, -W/2+0.5, -W/2+1.4)], Z, M_PAINT, C_MARK)
+
+# ---------- lights: edge every 60 m (raised), centreline every 15 m (inset) ----------
+def instanced(name, mesh, positions, col):
+    for i, p in enumerate(positions):
+        ob = bpy.data.objects.new(f"{name}_{i:04d}", mesh); col.objects.link(ob); ob.parent = root; ob.location = p
+
+bpy.ops.mesh.primitive_cylinder_add(vertices=12, radius=0.09, depth=0.35)
+edge = bpy.context.active_object; edge.data.name = "EdgeLight"; edge.data.materials.append(M_LMETAL)
+bpy.ops.mesh.primitive_uv_sphere_add(segments=12, ring_count=6, radius=0.08, location=(0, 0, 0.2))
+dome = bpy.context.active_object; dome.data.materials.append(M_LW)
+bpy.ops.object.select_all(action="DESELECT"); edge.select_set(True); dome.select_set(True)
+bpy.context.view_layer.objects.active = edge; bpy.ops.object.join()
+edge_mesh = edge.data
+for v in edge_mesh.vertices: v.co.z += 0.175
+bpy.data.objects.remove(edge)
+pos = []
+x = 0.0
+while x <= L:
+    pos += [(x, W/2+1.5, 0), (x, -W/2-1.5, 0)]; x += 60
+instanced("EdgeL", edge_mesh, pos, C_LIGHT)
+bpy.ops.mesh.primitive_cylinder_add(vertices=12, radius=0.15, depth=0.02)
+cl_ob = bpy.context.active_object; cl_mesh = cl_ob.data; cl_mesh.name = "CLLight"; cl_mesh.materials.append(M_LW)
+bpy.data.objects.remove(cl_ob)
+instanced("CLL", cl_mesh, [(x, 0.0, 0.01) for x in [i*15.0 for i in range(1, int(L/15))]], C_LIGHT)
+
+# ---------- strip marker (BEA: shoulder, slab 152 = ~1,740 m) -> placeholder empty for later ----------
+strip = bpy.data.objects.new("MARK_strip_slab152", None); sc.collection.objects.link(strip)
+strip.parent = root; strip.location = (TARMAC + 152*7.5, 3.9, 0.02)   # under left main gear (track ~7.7 m)
+strip.empty_display_size = 2
+
+# ---------- sun + sky ----------
+sun_vec = Vector((math.sin(math.radians(SUN_AZ))*math.cos(math.radians(SUN_EL)),
+                  math.cos(math.radians(SUN_AZ))*math.cos(math.radians(SUN_EL)),
+                  math.sin(math.radians(SUN_EL))))
+ld = bpy.data.lights.new("Sun_1442UTC", "SUN"); ld.energy = 4.0; ld.angle = math.radians(0.55)
+ls = bpy.data.objects.new("Sun_1442UTC", ld); C_ENV.objects.link(ls)
+ls.rotation_euler = (-sun_vec).to_track_quat("-Z", "Y").to_euler()
+world = bpy.data.worlds.new("Sky_2000-07-25"); sc.world = world; world.use_nodes = True
+wnt = world.node_tree; bg = wnt.nodes["Background"]
+sky = wnt.nodes.new("ShaderNodeTexSky")
+try:
+    for t in ("MULTIPLE_SCATTERING", "SINGLE_SCATTERING", "NISHITA"):
+        try: sky.sky_type = t; break
+        except Exception: pass
+    sky.sun_disc = False
+    sky.sun_elevation = math.radians(SUN_EL)
+    sky.sun_rotation = math.radians(90 - SUN_AZ)   # blender: from +X ccw
+    sky.altitude = 100
+    if hasattr(sky, "air_density"): sky.air_density = 1.0
+    if hasattr(sky, "aerosol_density"): sky.aerosol_density = 1.6
+except Exception as e:
+    print("sky warn", e)
+wnt.links.new(sky.outputs[0], bg.inputs[0]); bg.inputs[1].default_value = 0.35
+print("sky type", sky.sky_type)
+
+# ---------- test camera: 1.7 m above shoulder at 1,800 m, looking back down the runway (towards threshold) ----------
+cd = bpy.data.cameras.new("CAM_test"); cd.lens = 35; cd.clip_end = 20000
+cam = bpy.data.objects.new("CAM_test", cd); sc.collection.objects.link(cam); cam.parent = root
+cam.location = (1800.0, -38.0, 1.7)
+tgt = bpy.data.objects.new("CAM_test_target", None); sc.collection.objects.link(tgt); tgt.parent = root
+tgt.location = (1000.0, 6.0, 0.0)
+tc = cam.constraints.new("TRACK_TO"); tc.target = tgt; tc.track_axis = "TRACK_NEGATIVE_Z"; tc.up_axis = "UP_Y"
+sc.camera = cam
+
+sc.render.engine = "CYCLES"; sc.cycles.device = "CPU"; sc.cycles.samples = 48; sc.cycles.use_denoising = True
+sc.render.resolution_x, sc.render.resolution_y = 1280, 720
+sc.view_settings.view_transform = "AgX"
+sc.view_settings.exposure = -1.0
+try: sc.view_settings.look = "AgX - Medium High Contrast"
+except Exception: pass
+# haze: simple mist via volume is slow -> rely on sky; distance fog added in compositing later
+bpy.ops.wm.save_as_mainfile(filepath=OUT_BLEND)
+print("saved", OUT_BLEND)
+if OUT_PNG:
+    sc.render.filepath = OUT_PNG; bpy.ops.render.render(write_still=True); print("rendered", OUT_PNG)
