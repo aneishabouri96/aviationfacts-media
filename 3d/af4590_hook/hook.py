@@ -163,7 +163,7 @@ for m_ in bpy.data.materials:
     if m_.name.startswith("metaal") and m_.use_nodes:
         bs = [n for n in m_.node_tree.nodes if n.type == "BSDF_PRINCIPLED"]
         if bs:
-            bs[0].inputs["Base Color"].default_value = (0.36, 0.33, 0.30, 1); bs[0].inputs["Metallic"].default_value = 1.0
+            bs[0].inputs["Base Color"].default_value = (0.55, 0.52, 0.48, 1); bs[0].inputs["Metallic"].default_value = 1.0
             bs[0].inputs["Roughness"].default_value = 0.38
 print("AC OBJS", len(ac_objs))
 
@@ -601,6 +601,16 @@ det.rotation_euler = (Vector((-6.0, 3.0, 2.0)) - Vector(det.location)).to_track_
 # E) fire look-dev camera (aircraft-relative, port side, level with the plume)
 fx = cam("CAM_fxdev", 28); fx.parent = ac; fx.location = (-30.0, 70.0, 6.0)
 fx.rotation_euler = (Vector((-55.0, 4.0, 10.0)) - Vector(fx.location)).to_track_quat("-Z", "Y").to_euler()
+BOUNCE = float(os.environ.get("BOUNCE", "450"))
+if BOUNCE > 0:
+    bl = bpy.data.lights.new("GroundBounce", "AREA"); bl.shape = "RECTANGLE"; bl.size = 60.0; bl.size_y = 30.0
+    bl.energy = BOUNCE * 60 * 30 / 10.0; bl.color = (1.0, 0.95, 0.88); bl.use_shadow = False
+    blo = bpy.data.objects.new("GroundBounce", bl); C_FX.objects.link(blo); blo.parent = ac; blo.location = (-6.0, 0.0, -0.6)
+    blo.rotation_euler = (0.0, 0.0, 0.0)   # area lights emit along local -Z; flip to shine upwards
+    blo.rotation_euler = (math.pi, 0.0, 0.0)
+    try:
+        blo.light_linking.receiver_collection = C_AC
+    except Exception as e: print("light linking", e)
 # ---------------- part 3 cameras ----------------
 def follow(o, frames, off, tgt, shake=0.0, ground=True):
     for f in frames:
@@ -627,15 +637,16 @@ dr = cam("CAM_drift", 70); _q = U * 2750.0 + LEFT * 80.0; dr.location = (_q.x, _
 for f in range(FB_, 3 * FPS + 1, 2):
     p, _, _, _ = state(f / FPS); look(dr, p + Vector((0, 0, 3.0))); dr.keyframe_insert("rotation_euler", frame=f)
 # 3.9 ground camera south-east of Gonesse: the aircraft banks left, sinks and disappears behind trees/roofs (impact not shown)
-gn = cam("CAM_gonesse", 85); _c = CRASH + Vector((float(os.environ.get("GON_DX", "900")), float(os.environ.get("GON_DY", "-1050"))))
+gn = cam("CAM_gonesse", float(os.environ.get("GON_LENS", "85"))); _c = CRASH + Vector((float(os.environ.get("GON_DX", "750")), float(os.environ.get("GON_DY", "-800"))))
 gn.location = Vector((_c.x, _c.y, (TERR0(_c.x, _c.y) if TERR0 else 0.0) + float(os.environ.get("GON_Z", "1.7"))))
 for f in range(int(50 * FPS), int(T_END * FPS) + 3 * FPS, 2):
     tt = min(f / FPS, T_END - 1.5); p, _, _, _ = state(tt); look(gn, p + Vector((0, 0, 4.0))); gn.keyframe_insert("rotation_euler", frame=f)
 # 3.2 close-up of engine 2 (left inner) while standing: slow push towards the nozzle / reverser buckets
-e2 = cam("CAM_eng2", 50); e2.data.dof.use_dof = True; e2.data.dof.aperture_fstop = 2.0
+e2 = cam("CAM_eng2", 45); e2.data.dof.use_dof = True; e2.data.dof.aperture_fstop = 2.0
 for f in range(F_MIN, F_MIN + 181, 2):
-    k = (f - F_MIN) / 180.0; follow(e2, [f], (-23.5 + 3.0 * k, 4.6 + 1.6 * (1 - k), 1.6 + 0.4 * k), (-16.4, 4.6, 2.7), ground=True)
-    e2.data.dof.focus_distance = (Vector((-16.4, 4.6, 2.7)) - Vector((-23.5 + 3.0 * k, 4.6 + 1.6 * (1 - k), 1.6 + 0.4 * k))).length
+    k = (f - F_MIN) / 180.0; _cp = (-25.0 + 2.5 * k, 10.5 - 1.5 * k, 1.5 + 0.3 * k); _tp = (-15.5, 4.8, 2.6)
+    follow(e2, [f], _cp, _tp, ground=True)
+    e2.data.dof.focus_distance = (Vector(_tp) - Vector(_cp)).length
     e2.data.dof.keyframe_insert("focus_distance", frame=f)
 # ---------------- render settings ----------------
 def add_glare():
@@ -684,9 +695,31 @@ else:
 bpy.ops.wm.save_as_mainfile(filepath=OUT)
 print("saved", OUT, "path length", round(TOTAL), "m, flight time", round(TOTAL / V, 1), "s")
 
+import importlib.util as _iu2
+def _cdgmod(name):
+    sp_ = _iu2.spec_from_file_location(name, os.path.join(CDG, name + ".py")); m_ = _iu2.module_from_spec(sp_); sp_.loader.exec_module(m_); return m_
+_grass = _cdgmod("grass") if os.environ.get("GRASS", "1") == "1" else None
+_clouds = _cdgmod("clouds") if os.environ.get("VCLOUDS", "1") == "1" else None
+def shot_env(camo):
+    """grass blades around the camera + volumetric cumulus where it looks (CDG thread modules)"""
+    bpy.context.view_layer.update()
+    for g in [o for o in bpy.data.objects if o.name.startswith("Grass_near_")]: bpy.data.objects.remove(g)
+    if _grass:
+        cp = camo.matrix_world.translation
+        for ter, img in (("Terrain_cdg2000_z17", "cdg2000_z17.jpg"),):
+            to = bpy.data.objects.get(ter)
+            if not to: continue
+            bb = [to.matrix_world @ Vector(c) for c in to.bound_box]
+            if min(v.x for v in bb) < cp.x < max(v.x for v in bb) and min(v.y for v in bb) < cp.y < max(v.y for v in bb) and cp.z - max(v.z for v in bb) < 60:
+                try: _grass.add_grass(sc, camo, terrain=ter, image=img); print("grass on", ter)
+                except Exception as e: print("grass fail", e)
+                break
+    if _clouds:
+        try: _clouds.add_view_clouds(sc, camo, seed=sum(map(ord, camo.name)))
+        except Exception as e: print("clouds fail", e)
 for i in range(0, len(JOBS), 3):
     shot, frame, png = JOBS[i], int(JOBS[i+1]), JOBS[i+2]
-    sc.camera = bpy.data.objects[shot]; show_mullions(); sc.frame_set(frame)
+    sc.camera = bpy.data.objects[shot]; show_mullions(); sc.frame_set(frame); shot_env(sc.camera)
     sc.render.filepath = png; sc.render.image_settings.file_format = "PNG"
     bpy.ops.render.render(write_still=True); print("rendered", png)
 if os.environ.get("DEBUG_BBOX"):
@@ -701,7 +734,7 @@ if os.environ.get("DEBUG_BBOX"):
 if os.environ.get("ANIM"):   # ANIM="CAM_chase 690 779 /path/frames/f_" ; several separated by ';'
     for job in os.environ["ANIM"].split(";"):
         cam_, a_, b_, out_ = job.split()
-        sc.camera = bpy.data.objects[cam_]; show_mullions()
+        sc.camera = bpy.data.objects[cam_]; show_mullions(); sc.frame_set(int(float(a_))); shot_env(sc.camera)
         sc.render.use_motion_blur = os.environ.get("MBLUR", "1") == "1"; sc.render.image_settings.file_format = "PNG"
         slow_ = float(os.environ.get("SLOW", "1")); step_ = float(os.environ.get("STEP", "1")) / slow_
         n_ = int((float(b_) - float(a_)) / step_) + 1

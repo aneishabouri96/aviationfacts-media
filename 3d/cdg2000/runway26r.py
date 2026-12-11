@@ -275,7 +275,13 @@ def add_ortho(stem, z):
     me.from_pydata([(x0, y0, z), (x1, y0, z), (x1, y1, z), (x0, y1, z)], [], [(0, 1, 2, 3)])
     uv = me.uv_layers.new()
     for li, (u, v) in enumerate([(0, 0), (1, 0), (1, 1), (0, 1)]): uv.data[li].uv = (u, v)
-    me.update(); me.materials.append(ortho_material("Ortho_" + stem, ip))
+    if stem in ("cdg2000_z17", "gonesse2000_z18") and not os.environ.get("PHOTO_GROUND"):
+        import importlib.util as _iu
+        _sp = _iu.spec_from_file_location("ground", os.path.join(os.path.dirname(os.path.abspath(__file__)), "ground.py"))
+        _gr = _iu.module_from_spec(_sp); _sp.loader.exec_module(_gr)
+        me.update(); me.materials.append(_gr.airfield_material("Ground_" + stem, ip))
+    else:
+        me.update(); me.materials.append(ortho_material("Ortho_" + stem, ip))
     ob = bpy.data.objects.new("Ortho_" + stem, me); C_ENV.objects.link(ob)   # world frame: +X east, +Y north
     print("ortho", stem, round(x0), round(x1), round(y0), round(y1)); return ob
 
@@ -296,7 +302,24 @@ if os.path.exists(j17):
         for st, ob in ORTHO_OBS.items():
             if ob and st in TERR: bpy.data.objects.remove(ob)
         if os.path.exists(os.path.join(DATA, "city.json")): city3d.make_buildings(S, C_ENV, DEM17)
+        if not os.environ.get("T1_V1"):
+            _st = importlib.util.spec_from_file_location("t1", os.path.join(os.path.dirname(os.path.abspath(__file__)), "t1.py")); _t1 = importlib.util.module_from_spec(_st); _st.loader.exec_module(_t1)
+            _t1.make_t1(S, C_ENV, DEM17, city3d.world_to_lonlat)
         if os.path.exists(os.path.join(DATA, "veg.json")) and not os.environ.get("NO_TREES"): city3d.make_trees(S, C_ENV, DEM17)
+        if os.path.exists(os.path.join(DATA, "roads.json")) and not os.environ.get("NO_ROADS"):
+            _sr = importlib.util.spec_from_file_location("roads", os.path.join(os.path.dirname(os.path.abspath(__file__)), "roads.py")); _rd = importlib.util.module_from_spec(_sr); _sr.loader.exec_module(_rd)
+            _rd.make_roads(S, C_ENV)
+        _a320 = os.environ.get("A320_GLB", "/mnt/project-files/3d/modelle/airbus_a320-200_v2.glb")
+        if os.path.exists(_a320) and not os.environ.get("NO_APRON"):
+            _sa = importlib.util.spec_from_file_location("apron", os.path.join(os.path.dirname(os.path.abspath(__file__)), "apron.py")); _ap = importlib.util.module_from_spec(_sa); _sa.loader.exec_module(_ap)
+            _ap.make_apron(S, C_ENV, DEM17, city3d.world_to_lonlat, city3d.runway_flatten)
+        if os.path.exists(os.path.join(DATA, "ext_city.json")) and not os.environ.get("NO_FAR"):
+            _here = os.path.dirname(os.path.abspath(__file__))
+            _s2 = importlib.util.spec_from_file_location("buildings2", os.path.join(_here, "buildings2.py")); _b2 = importlib.util.module_from_spec(_s2); _s2.loader.exec_module(_b2)
+            _s3 = importlib.util.spec_from_file_location("far_city", os.path.join(_here, "far_city.py")); _fc = importlib.util.module_from_spec(_s3); _s3.loader.exec_module(_fc)
+            DEM14 = city3d.DEM(os.path.join(DATA, "dem14.bil"), 1400, 1000, 2.24, 48.835, 2.86, 49.14, Z0)
+            _fc.make_far_buildings(S, C_ENV, DEM14, city3d.world_to_lonlat, _b2)
+            if "GN_Trees" in bpy.data.node_groups: _fc.make_far_trees(S, C_ENV, DEM14, city3d.world_to_lonlat)
 else:
     print("no ortho found in", ORTHO)
 
@@ -421,7 +444,7 @@ try:
     sky.sun_rotation = math.radians(90 - SUN_AZ)   # blender: from +X ccw
     sky.altitude = 100
     if hasattr(sky, "air_density"): sky.air_density = 1.0
-    if hasattr(sky, "aerosol_density"): sky.aerosol_density = 1.6
+    if hasattr(sky, "aerosol_density"): sky.aerosol_density = 0.8
 except Exception as e:
     print("sky warn", e)
 wnt.links.new(sky.outputs[0], bg.inputs[0]); bg.inputs[1].default_value = 0.05

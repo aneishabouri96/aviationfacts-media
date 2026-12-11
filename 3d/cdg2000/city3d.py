@@ -181,7 +181,7 @@ def point_in_poly(x, y, poly):
         if (y1 > y) != (y2 > y) and x < (x2-x1)*(y-y1)/(y2-y1+1e-12) + x1: ins = not ins
     return ins
 
-def make_trees(S, coll, dem, density_wood=1/55.0, hedge_step=5.0, max_trees=120000):
+def make_trees(S, coll, dem, density_wood=1/24.0, hedge_step=4.0, max_trees=320000):
     v = json.load(open(os.path.join(S["dd"], "veg.json")))["features"]
     rnd = random.Random(11); pts = []
     ox, oy = S["org"]

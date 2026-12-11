@@ -4,7 +4,10 @@ def render_hazed(sc, out_png, haze=(0.66, 0.71, 0.80), dist=26000.0, maxf=0.9):
     import numpy as np
     sc.render.use_compositing = False
     sc.render.image_settings.file_format = "PNG"; sc.render.image_settings.color_depth = "16"
-    sc.render.filepath = out_png; bpy.ops.render.render(write_still=True)
+    stage = os.environ.get("HAZE_STAGE", "both")   # beauty | depth | both (separate processes save RAM)
+    if stage in ("beauty", "both"):
+        sc.render.filepath = out_png; bpy.ops.render.render(write_still=True)
+    if stage == "beauty": print("beauty only", out_png); return
     # depth pass via material override (emission = view distance / 50 km)
     dm = bpy.data.materials.new("DEPTH"); dm.use_nodes = True; nt = dm.node_tree
     for n in list(nt.nodes): nt.nodes.remove(n)

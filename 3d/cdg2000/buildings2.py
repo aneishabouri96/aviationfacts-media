@@ -1,3 +1,4 @@
+import os
 """Detailed buildings for the CDG 2000 scene (v2): building types, window-grid facades, pitched roofs on houses,
 parapets and rooftop plant on flat roofs. Data: IGN BD TOPO (Licence Ouverte 2.0)."""
 import bpy, bmesh, json, math, os, random
@@ -164,9 +165,9 @@ def facade_material():
     if "Specular IOR Level" in b.inputs: b.inputs["Specular IOR Level"].default_value = 0.4
     return m
 
-def roof_flat_material(S):
-    m = bpy.data.materials.new("Building_roofs_flat"); m.use_nodes = True; nt = m.node_tree; L = nt.links; b = nt.nodes["Principled BSDF"]
-    img = _n(nt, "ShaderNodeTexImage"); img.image = bpy.data.images.load(os.path.join(S["od"], "cdg2000_z17.jpg"), check_existing=True)
+def roof_flat_material(S, photo="cdg2000_z17"):
+    m = bpy.data.materials.new("Building_roofs_flat_" + photo); m.use_nodes = True; nt = m.node_tree; L = nt.links; b = nt.nodes["Principled BSDF"]
+    img = _n(nt, "ShaderNodeTexImage"); img.image = bpy.data.images.load(os.path.join(S["od"], photo + ".jpg"), check_existing=True)
     img.interpolation = "Cubic"
     uvn = _n(nt, "ShaderNodeUVMap", uv_map="ortho"); L.new(uvn.outputs[0], img.inputs[0])
     hs = _n(nt, "ShaderNodeHueSaturation"); hs.inputs["Saturation"].default_value = 1.1; hs.inputs["Value"].default_value = 0.78
@@ -180,10 +181,10 @@ def roof_flat_material(S):
     b.inputs["Roughness"].default_value = 0.8
     return m
 
-def roof_tile_material(S):
+def roof_tile_material(S, photo="cdg2000_z17"):
     """pitched roofs: photo colour pushed toward tile/slate, with tile rows (UV 'fac': u along ridge, v up the slope)"""
-    m = bpy.data.materials.new("Building_roofs_tiles"); m.use_nodes = True; nt = m.node_tree; L = nt.links; b = nt.nodes["Principled BSDF"]
-    img = _n(nt, "ShaderNodeTexImage"); img.image = bpy.data.images.load(os.path.join(S["od"], "cdg2000_z17.jpg"), check_existing=True)
+    m = bpy.data.materials.new("Building_roofs_tiles_" + photo); m.use_nodes = True; nt = m.node_tree; L = nt.links; b = nt.nodes["Principled BSDF"]
+    img = _n(nt, "ShaderNodeTexImage"); img.image = bpy.data.images.load(os.path.join(S["od"], photo + ".jpg"), check_existing=True)
     uvn = _n(nt, "ShaderNodeUVMap", uv_map="ortho"); L.new(uvn.outputs[0], img.inputs[0])
     bi = _n(nt, "ShaderNodeAttribute", attribute_name="binfo", attribute_type="GEOMETRY")
     bs = _n(nt, "ShaderNodeSeparateColor"); L.new(bi.outputs["Color"], bs.inputs[0])
@@ -211,11 +212,12 @@ WALLS = {HOUSE: [(0.78, 0.72, 0.60), (0.80, 0.77, 0.70), (0.72, 0.64, 0.52), (0.
          GLASS: [(0.66, 0.66, 0.64), (0.58, 0.59, 0.60)],
          PLAIN: [(0.60, 0.58, 0.54), (0.50, 0.50, 0.48)]}
 
-def make_buildings(S, coll, dem, world_to_lonlat):
-    d = json.load(open(os.path.join(S["dd"], "city.json")))
-    W, H = S["J"]["width_px"], S["J"]["height_px"]; P = S["P"]
+def make_buildings(S, coll, dem, world_to_lonlat, blist=None, photo="cdg2000_z17", name="Buildings2000", details=True):
+    d = {"buildings": blist} if blist is not None else json.load(open(os.path.join(S["dd"], "city.json")))
+    bb = json.load(open(os.path.join(S["od"], photo + ".json")))["bbox_3857"]; ox, oy = S["org"]
+    ux0, ux1, uy0, uy1 = bb["minx"], bb["maxx"], bb["miny"], bb["maxy"]
     def uv_of(x, y):
-        px = x/(P*K) + 16032.0; py = -y/(P*K) + 2485.0; return (px/W, 1 - py/H)
+        return ((x/K + ox - ux0)/(ux1 - ux0), (y/K + oy - uy0)/(uy1 - uy0))
     bm = bmesh.new()
     uvo = bm.loops.layers.uv.new("ortho"); uvf = bm.loops.layers.uv.new("fac")
     wcl = bm.loops.layers.float_color.new("wallcol"); bil = bm.loops.layers.float_color.new("binfo")
@@ -251,14 +253,21 @@ def make_buildings(S, coll, dem, world_to_lonlat):
         cx0 = sum(p[0] for p in pts)/len(pts); cy0 = sum(p[1] for p in pts)/len(pts)
         airport = (-6500 < cx0 < 1500 and -3200 < cy0 < 4200)
         t = classify(b, airport)
-        if airport and 26000 < abs(b["area"]) < 34000 and abs(cx0 + 5050) < 150 and abs(cy0 - 1746) < 150: t = BLOCK   # Terminal 1: raw concrete
+        if airport and 26000 < abs(b["area"]) < 34000 and abs(cx0 + 5050) < 150 and abs(cy0 - 1746) < 150:   # Terminal 1: dedicated model in t1.py
+            if not os.environ.get("T1_V1"): continue
+            t = BLOCK
+        if airport and not os.environ.get("T1_V1") and 2300 < abs(b["area"]) < 2800 and any(math.hypot(cx0 - sx, cy0 - sy) < 30 for sx, sy in ((-5214, 1904), (-4917, 1934), (-5238, 1609), (-5284, 1761), (-4838, 1639))):
+            continue   # T1 satellites: dedicated model in t1.py
+        if airport and not os.environ.get("T1_V1") and 1300 < abs(b["area"]) < 1700 and math.hypot(cx0 + 4825, cy0 - 1626) < 25:
+            continue   # post-2000 block on satellite 7 site
         stats[t] += 1
-        zs = [dem.at(*world_to_lonlat(S, x, y)) for x, y in pts[::max(1, len(pts)//6)]]
+        zs = [dem.at(*world_to_lonlat(S, x, y)) for x, y in pts[::max(1, len(pts)//(6 if details else 3))]]
         zb = min(zs) - 0.8; h = max(2.5, b["h"]); zg = max(zs); zt = zg + h
         r = rnd.random(); pal = WALLS[t]; wc = (*pal[int(r*len(pal)) % len(pal)], 1)
         j = rnd.uniform(0.92, 1.06); wc = (wc[0]*j, wc[1]*j, wc[2]*j, 1)
         bi = (t/4.0, rnd.random(), 0, 1)
         (ocx, ocy), ang, hu, hv, oar = obb(pts)
+        if oar < 1.0: continue
         pitched = (t == HOUSE and hv < 9.0 and abs(poly_area(pts))/oar > 0.72)
         try:
             bot = [bm.verts.new((x, y, zb)) for x, y in pts]
@@ -290,7 +299,7 @@ def make_buildings(S, coll, dem, world_to_lonlat):
                 walls(bot, top, wc, bi, zg)
                 f = bm.faces.new(top); f.material_index = 1; setl(f, wc, bi, lambda v: (0, 0))
                 area = abs(poly_area(pts))
-                if t in (BLOCK, GLASS, SHED) and area > 60 and hv > 3.0:
+                if details and t in (BLOCK, GLASS, SHED) and area > 60 and hv > 3.0:
                     # parapet: inset ring, inner roof dropped by 0.6 m
                     res = bmesh.ops.inset_region(bm, faces=[f], thickness=min(0.45, hv*0.15), depth=0.0, use_even_offset=True)
                     for v in f.verts: v.co.z -= 0.6
@@ -315,7 +324,8 @@ def make_buildings(S, coll, dem, world_to_lonlat):
         except ValueError:
             continue
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-    me = bpy.data.meshes.new("Buildings2000"); bm.to_mesh(me); bm.free()
-    me.materials.append(facade_material()); me.materials.append(roof_flat_material(S)); me.materials.append(roof_tile_material(S))
-    ob = bpy.data.objects.new("Buildings2000", me); coll.objects.link(ob)
+    me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free()
+    fm = bpy.data.materials.get("Building_facades") or facade_material()
+    me.materials.append(fm); me.materials.append(roof_flat_material(S, photo)); me.materials.append(roof_tile_material(S, photo))
+    ob = bpy.data.objects.new(name, me); coll.objects.link(ob)
     print("buildings v2", stats, "roof boxes", nboxes, "faces", len(me.polygons)); return ob
