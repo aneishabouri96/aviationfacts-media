@@ -420,3 +420,9 @@ if os.environ.get("DEBUG_BBOX"):
         for c in oe.bound_box:
             w = oe.matrix_world @ Vector(c); mn = Vector(map(min, mn, w)); mx = Vector(map(max, mx, w))
     print("AC bbox f240", mn, mx, "ac at", ac.matrix_world.translation)
+if os.environ.get("ANIM"):   # ANIM="CAM_chase 690 779 /path/frames/f_"
+    cam_, a_, b_, out_ = os.environ["ANIM"].split()
+    sc.camera = bpy.data.objects[cam_]; sc.frame_start, sc.frame_end = int(a_), int(b_)
+    sc.render.use_motion_blur = os.environ.get("MBLUR", "1") == "1"
+    sc.render.filepath = out_; sc.render.image_settings.file_format = "PNG"
+    bpy.ops.render.render(animation=True); print("anim done")
