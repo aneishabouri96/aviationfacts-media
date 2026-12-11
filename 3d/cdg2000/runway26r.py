@@ -205,27 +205,61 @@ ORTHO = os.environ.get("ORTHO_DIR", os.path.join(os.path.dirname(os.path.abspath
 K = math.cos(math.radians(48.996))           # web-mercator metres -> ground metres at CDG
 ORIGIN_3857 = None                            # mercator position of the physical east end of runway 26R
 def ortho_material(name, img_path):
-    m, nt, b = node_mat(name)
-    img = nt.nodes.new("ShaderNodeTexImage"); img.image = bpy.data.images.load(img_path); img.interpolation = "Cubic"
+    """2000 orthophoto with colour grade (warmer, highlights compressed) + close-range detail:
+    concrete slab seams and grain on pavement, mottling and bump on grass."""
+    m, nt, b = node_mat(name); L = nt.links
+    img = nt.nodes.new("ShaderNodeTexImage"); img.image = bpy.data.images.load(img_path, check_existing=True); img.interpolation = "Cubic"
     img.extension = "EXTEND"
-    gm = nt.nodes.new("ShaderNodeMix"); gm.data_type = "RGBA"; gm.blend_type = "MULTIPLY"; gm.inputs["Factor"].default_value = 1.0
-    gm.inputs["B"].default_value = (1.06, 0.97, 0.93, 1)
-    nt.links.new(img.outputs["Color"], gm.inputs["A"])
-    hsv = nt.nodes.new("ShaderNodeHueSaturation"); hsv.inputs["Saturation"].default_value = 0.9; hsv.inputs["Value"].default_value = 0.85
-    bc = nt.nodes.new("ShaderNodeBrightContrast"); bc.inputs["Bright"].default_value = -0.03; bc.inputs["Contrast"].default_value = 0.18
-    nt.links.new(gm.outputs["Result"], bc.inputs["Color"]); nt.links.new(bc.outputs["Color"], hsv.inputs["Color"])
+    def mx(fac, a, bb, blend="MIX"):
+        n = nt.nodes.new("ShaderNodeMix"); n.data_type = "RGBA"; n.blend_type = blend
+        for sock, v in ((n.inputs[0], fac), (n.inputs[6], a), (n.inputs[7], bb)):
+            if isinstance(v, (int, float, tuple)): sock.default_value = v
+            else: L.new(v, sock)
+        return n.outputs[2]
+    def mth(op, a, bb=None, clamp=False):
+        n = nt.nodes.new("ShaderNodeMath"); n.operation = op; n.use_clamp = clamp
+        for i, v in enumerate((a, bb)):
+            if v is None: continue
+            if isinstance(v, (int, float)): n.inputs[i].default_value = v
+            else: L.new(v, n.inputs[i])
+        return n.outputs[0]
+    warm = mx(1.0, img.outputs["Color"], (1.05, 0.99, 0.88, 1), "MULTIPLY")
+    cur = nt.nodes.new("ShaderNodeRGBCurve"); c = cur.mapping.curves[3]
+    c.points[0].location = (0, 0); c.points[1].location = (1, 0.80); c.points.new(0.25, 0.22); c.points.new(0.6, 0.56)
+    cur.mapping.update(); L.new(warm, cur.inputs["Color"])
+    hsv = nt.nodes.new("ShaderNodeHueSaturation"); hsv.inputs["Saturation"].default_value = 1.12; hsv.inputs["Value"].default_value = 0.9
+    L.new(cur.outputs[0], hsv.inputs["Color"])
+    # pavement mask from the photo: low saturation and not dark-green
+    sh = nt.nodes.new("ShaderNodeSeparateColor"); sh.mode = "HSV"; L.new(img.outputs["Color"], sh.inputs[0])
+    pav = mth("MULTIPLY", mth("LESS_THAN", sh.outputs[1], 0.13), mth("GREATER_THAN", sh.outputs[2], 0.30))
     co = nt.nodes.new("ShaderNodeTexCoord").outputs["Object"]
-    fn = nt.nodes.new("ShaderNodeTexNoise"); fn.inputs["Scale"].default_value = 1.2; fn.inputs["Detail"].default_value = 8
-    nt.links.new(co, fn.inputs["Vector"])
-    fr = nt.nodes.new("ShaderNodeMapRange"); fr.inputs["To Min"].default_value = 0.85; fr.inputs["To Max"].default_value = 1.15
-    nt.links.new(fn.outputs["Fac"], fr.inputs["Value"])
-    mul = nt.nodes.new("ShaderNodeMix"); mul.data_type = "RGBA"; mul.blend_type = "MULTIPLY"; mul.inputs["Factor"].default_value = 0.5
-    nt.links.new(hsv.outputs["Color"], mul.inputs["A"])
+    rot = nt.nodes.new("ShaderNodeVectorRotate"); rot.rotation_type = "Z_AXIS"; rot.inputs["Angle"].default_value = 3.0613
+    L.new(co, rot.inputs["Vector"])
+    sp = nt.nodes.new("ShaderNodeSeparateXYZ"); L.new(rot.outputs[0], sp.inputs[0])
+    seam = mth("MAXIMUM", mth("LESS_THAN", mth("FRACT", mth("DIVIDE", sp.outputs[0], 7.5)), 0.012),
+                          mth("LESS_THAN", mth("FRACT", mth("DIVIDE", sp.outputs[1], 7.5)), 0.012))
+    def noise(scale, lo, hi, detail=6):
+        n = nt.nodes.new("ShaderNodeTexNoise"); n.inputs["Scale"].default_value = scale; n.inputs["Detail"].default_value = detail
+        L.new(co, n.inputs["Vector"])
+        r = nt.nodes.new("ShaderNodeMapRange"); r.inputs["To Min"].default_value = lo; r.inputs["To Max"].default_value = hi
+        L.new(n.outputs["Fac"], r.inputs["Value"]); return r.outputs[0], n.outputs["Fac"]
+    grain, _ = noise(5.0, 0.93, 1.06, 3)
+    stain, _ = noise(0.06, 0.88, 1.08, 4)
+    mott, _ = noise(0.6, 0.82, 1.16, 8)
+    mott2, gh = noise(2.5, 0.9, 1.08, 4)
+    pav_sh = mth("MULTIPLY", mth("MULTIPLY", grain, stain), mth("SUBTRACT", 1.0, mth("MULTIPLY", seam, 0.28)))
+    grs_sh = mth("MULTIPLY", mott, mott2)
+    shade = nt.nodes.new("ShaderNodeMix"); shade.data_type = "FLOAT"; L.new(pav, shade.inputs[0])
+    L.new(grs_sh, shade.inputs[2]); L.new(pav_sh, shade.inputs[3])
     cc = nt.nodes.new("ShaderNodeCombineColor")
-    for i in range(3): nt.links.new(fr.outputs[0], cc.inputs[i])
-    nt.links.new(cc.outputs[0], mul.inputs["B"]); nt.links.new(mul.outputs["Result"], b.inputs["Base Color"])
-    b.inputs["Roughness"].default_value = 0.97
-    if "Specular IOR Level" in b.inputs: b.inputs["Specular IOR Level"].default_value = 0.1
+    for i in range(3): L.new(shade.outputs[0], cc.inputs[i])
+    L.new(mx(1.0, hsv.outputs[0], cc.outputs[0], "MULTIPLY"), b.inputs["Base Color"])
+    bump = nt.nodes.new("ShaderNodeBump"); bump.inputs["Distance"].default_value = 0.05
+    L.new(mth("MULTIPLY", gh, mth("SUBTRACT", 1.0, pav)), bump.inputs["Height"])
+    bump.inputs["Strength"].default_value = 0.35; L.new(bump.outputs[0], b.inputs["Normal"])
+    rough = nt.nodes.new("ShaderNodeMix"); rough.data_type = "FLOAT"; L.new(pav, rough.inputs[0])
+    rough.inputs[2].default_value = 0.97; rough.inputs[3].default_value = 0.82; L.new(rough.outputs[0], b.inputs["Roughness"])
+    if "Specular IOR Level" in b.inputs: b.inputs["Specular IOR Level"].default_value = 0.15
     return m
 
 def add_ortho(stem, z):
@@ -365,6 +399,13 @@ strip.empty_display_size = 2
 sun_vec = Vector((math.sin(math.radians(SUN_AZ))*math.cos(math.radians(SUN_EL)),
                   math.cos(math.radians(SUN_AZ))*math.cos(math.radians(SUN_EL)),
                   math.sin(math.radians(SUN_EL))))
+if not os.environ.get("NO_CLOUDS"):
+    import importlib.util as _iu
+    _sp = _iu.spec_from_file_location("clouds", os.path.join(os.path.dirname(os.path.abspath(__file__)), "clouds.py"))
+    _cl = _iu.module_from_spec(_sp); _sp.loader.exec_module(_cl)
+    if os.environ.get("VOLUME_CLOUDS"):
+        _cc = coll("Clouds_2-8Cu_540m"); _cl.add_clouds(_cc)
+        bpy.context.scene.cycles.volume_max_steps = 96; bpy.context.scene.cycles.volume_step_rate = 2.0
 ld = bpy.data.lights.new("Sun_1442UTC", "SUN"); ld.energy = 8.0; ld.angle = math.radians(0.55)
 ls = bpy.data.objects.new("Sun_1442UTC", ld); C_ENV.objects.link(ls)
 ls.rotation_euler = (-sun_vec).to_track_quat("-Z", "Y").to_euler()
@@ -385,6 +426,8 @@ except Exception as e:
     print("sky warn", e)
 wnt.links.new(sky.outputs[0], bg.inputs[0]); bg.inputs[1].default_value = 0.05
 print("sky type", sky.sky_type)
+if not os.environ.get("NO_CLOUDS"):
+    _az = math.radians(90 - SUN_AZ); _cl.add_sky_clouds(world, sky, bg, sun_dir=(math.cos(_az), math.sin(_az), 0))
 
 # ---------- test camera: 1.7 m above shoulder at 1,800 m, looking back down the runway (towards threshold) ----------
 cd = bpy.data.cameras.new("CAM_test"); cd.lens = 35; cd.clip_end = 20000
@@ -405,9 +448,9 @@ if os.environ.get("CAM") == "aerial": sc.camera = cama
 
 sc.render.engine = "CYCLES"; sc.cycles.device = "CPU"; sc.cycles.samples = 48; sc.cycles.use_denoising = True
 sc.render.resolution_x, sc.render.resolution_y = 1280, 720
-sc.view_settings.view_transform = "AgX"
-sc.view_settings.exposure = -0.5
-try: sc.view_settings.look = "AgX - Medium High Contrast"
+sc.view_settings.view_transform = "Khronos PBR Neutral"
+sc.view_settings.exposure = -1.0
+try: sc.view_settings.look = "None"
 except Exception: pass
 # haze: simple mist via volume is slow -> rely on sky; distance fog added in compositing later
 vl = sc.view_layers[0]; vl.use_pass_mist = True

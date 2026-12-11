@@ -12,6 +12,8 @@ def render_hazed(sc, out_png, haze=(0.66, 0.71, 0.80), dist=26000.0, maxf=0.9):
     em = nt.nodes.new("ShaderNodeEmission"); out = nt.nodes.new("ShaderNodeOutputMaterial")
     nt.links.new(cam.outputs["View Distance"], dv.inputs[0]); nt.links.new(dv.outputs[0], em.inputs["Color"]); nt.links.new(em.outputs[0], out.inputs[0])
     vl = sc.view_layers[0]; vl.material_override = dm
+    hid = [o for o in sc.objects if o.name.startswith("Cloud_") and not o.hide_render]
+    for o in hid: o.hide_render = True
     old = (sc.cycles.samples, sc.view_settings.view_transform, sc.view_settings.look, sc.view_settings.exposure, sc.cycles.use_denoising)
     wst = sc.world.node_tree.nodes["Background"].inputs[1].default_value
     sc.world.node_tree.nodes["Background"].inputs[1].default_value = 0.0
@@ -19,6 +21,7 @@ def render_hazed(sc, out_png, haze=(0.66, 0.71, 0.80), dist=26000.0, maxf=0.9):
     sc.render.image_settings.file_format = "OPEN_EXR"; sc.render.image_settings.color_depth = "32"
     dp = out_png + ".depth.exr"; sc.render.filepath = dp; bpy.ops.render.render(write_still=True)
     vl.material_override = None
+    for o in hid: o.hide_render = False
     sc.cycles.samples, sc.view_settings.view_transform, _, sc.view_settings.exposure, sc.cycles.use_denoising = old
     try: sc.view_settings.look = old[2]
     except Exception: pass
