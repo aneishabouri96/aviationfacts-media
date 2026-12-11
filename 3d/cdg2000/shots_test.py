@@ -57,4 +57,4 @@ for s in SHOTS:
     if s in GRASS_SHOTS:
         bpy.context.view_layer.update(); gr = grass.add_grass(sc, c)
     hp.render_hazed(sc, os.path.join(OUT, f"shot_{s}.png"))
-bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, "cdg2000_concorde_test.blend"))
+if not os.environ.get("NOSAVE"): bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, "cdg2000_concorde_test.blend"))
