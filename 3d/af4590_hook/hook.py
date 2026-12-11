@@ -263,9 +263,17 @@ smoke.data.materials.append(mat_smoke(SMOKE_LEN, SMOKE_R, 4.0))
 # smoke trail should stay roughly level, not pitch with the aircraft (it lags behind): counter the pitch a bit
 fire.rotation_euler = (0, math.radians(4.0), 0); smoke.rotation_euler = (0, math.radians(10.0), 0)
 # optional: baked Mantaflow sim (VDB from firesim.py) replaces the shader cones
-FIRE_VDB = os.environ.get("FIRE_VDB")      # path to one noise_XXXX.vdb (or data_XXXX.vdb)
+FIRE_VDB = os.environ.get("FIRE_VDB")      # path to one noise_XXXX.vdb, or with FIRE_SEQ=1 the first file of a sequence
 if FIRE_VDB and os.path.exists(FIRE_VDB):
     vd = bpy.data.volumes.new("FireSim"); vd.filepath = FIRE_VDB
+    if os.environ.get("FIRE_SEQ") == "1":
+        import re, glob as _g
+        files = sorted(_g.glob(os.path.join(os.path.dirname(FIRE_VDB), "*.vdb")))
+        first = int(re.findall(r"(\d+)\.vdb$", files[0])[0])
+        vd.is_sequence = True; vd.frame_duration = len(files)
+        vd.frame_start = int(os.environ.get("SEQ_START", "0"))     # scene frame showing the first file
+        vd.frame_offset = first - 1; vd.sequence_mode = os.environ.get("SEQ_MODE", "REPEAT")
+        print("VDB sequence", len(files), "files from", first, "at scene frame", vd.frame_start)
     vd.grids.load(); names = [g.name for g in vd.grids]; print("VDB grids", names)
     def pick(*cands):
         for c in cands:
