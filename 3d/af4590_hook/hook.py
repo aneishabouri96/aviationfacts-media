@@ -709,8 +709,11 @@ elif Q == "test":
     sc.render.use_motion_blur = False; sc.render.resolution_x, sc.render.resolution_y = 960, 540
     sc.cycles.max_bounces = 4; sc.cycles.volume_bounces = 0
 else:
-    sc.cycles.samples = 64; sc.cycles.volume_step_rate = 2.0; sc.cycles.volume_max_steps = 256
-    sc.render.use_motion_blur = True; sc.render.resolution_x, sc.render.resolution_y = 1920, 1080
+    sc.cycles.samples = int(os.environ.get("SAMPLES", "48")); sc.cycles.volume_step_rate = float(os.environ.get("VSTEP", "3.0")); sc.cycles.volume_max_steps = 160
+    sc.render.use_motion_blur = os.environ.get("MBLUR", "1") == "1"; sc.render.resolution_x, sc.render.resolution_y = 1920, 1080
+    sc.cycles.max_bounces = 6; sc.cycles.volume_bounces = 0
+if hasattr(sc.cycles, "volume_biased"): sc.cycles.volume_biased = os.environ.get("VBIASED", "1") == "1"   # ray marching, much faster for fire/smoke
+VOL_SET = (sc.cycles.volume_step_rate, sc.cycles.volume_max_steps)
 bpy.ops.wm.save_as_mainfile(filepath=OUT)
 print("saved", OUT, "path length", round(TOTAL), "m, flight time", round(TOTAL / V, 1), "s")
 
@@ -736,6 +739,7 @@ def shot_env(camo):
     if _clouds:
         try: _clouds.add_view_clouds(sc, camo, seed=sum(map(ord, camo.name)))
         except Exception as e: print("clouds fail", e)
+        sc.cycles.volume_step_rate, sc.cycles.volume_max_steps = VOL_SET   # clouds.py lowers the step rate to 1.0 (slow for the fire)
 for i in range(0, len(JOBS), 3):
     shot, frame, png = JOBS[i], int(JOBS[i+1]), JOBS[i+2]
     sc.camera = bpy.data.objects[shot]; show_mullions(); sc.frame_set(frame); shot_env(sc.camera)
