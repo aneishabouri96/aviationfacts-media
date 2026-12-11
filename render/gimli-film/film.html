@@ -1,0 +1,193 @@
+<!doctype html><html><head><meta charset="utf-8">
+<!-- Gimli Glider long video: full-timeline compositor. renderAt(t) draws one frame at absolute time t (s).
+     3D shots come from ../s1/index.html in iframes (same origin); photos from bilder/; map from map.json. -->
+<style>html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#000}canvas{position:absolute;inset:0}iframe{position:absolute;left:0;top:0;width:1920px;height:1080px;border:0;visibility:hidden}
+@font-face{font-family:Barlow;src:url(fonts/BarlowCondensed-700.woff);font-weight:700}@font-face{font-family:Barlow;src:url(fonts/BarlowCondensed-800.woff);font-weight:800}@font-face{font-family:Barlow;src:url(fonts/BarlowCondensed-500.woff);font-weight:500}
+@font-face{font-family:Inter;src:url(fonts/Inter-400.woff);font-weight:400}@font-face{font-family:Inter;src:url(fonts/Inter-600.woff);font-weight:600}@font-face{font-family:Mono;src:url(fonts/JetBrainsMono-700.woff);font-weight:700}
+</style></head><body><canvas id="c" width="1920" height="1080"></canvas>
+<script>
+const W=1920,H=1080,cv=document.getElementById('c'),g=cv.getContext('2d');
+const Y='#FFCC00',NAVY='#0b1220',RED='#e0313b',AMB='#ffb000';
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),sm=x=>{x=cl(x);return x*x*(3-2*x)},lerp=(a,b,t)=>a+(b-a)*t,ease=x=>{x=cl(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2};
+let TL={};
+// ---------- assets ----------
+const IMG={};const PH=['01-cgaun-1984-toronto','02-cgaun-1983','03-landung-faa','04-landung-front','05-mojave-2008','06-cgaun-mia-1998','07-cockpit-767','08-overhead-767','09-gimli-airfield-dc3','10-cockpit-767-300er'];
+function loadImg(n){return new Promise(r=>{const i=new Image();i.onload=()=>{IMG[n]=i;r()};i.onerror=()=>r();i.src='bilder/'+n+'.jpg';});}
+let MAP=null;
+const FR={};function mkFrame(key,q){return new Promise(r=>{const f=document.createElement('iframe');f.src='3d/index.html?nonote&'+q;document.body.append(f);FR[key]=f;
+ const chk=()=>{try{if(f.contentWindow.ready===true){r();return;}}catch(e){}setTimeout(chk,100)};chk();});}
+const SHOTS={
+ open:'shot=open&dur=9&tl=99&tr=99&dim=99', engOn:'shot=engine&dur=3&tl=99&tr=99&dim=99', quit:'shot=open&dur=7&tl=2.4&tr=4.0&dim=5.2',
+ sideOff:'shot=side&dur=6&tl=-99&tr=-99&dim=-99', frontOff:'shot=front&dur=8&tl=-99&tr=-99&dim=-99', awayOff:'shot=away&dur=7&tl=-99&tr=-99&dim=-99',
+ reg:'shot=reg&dur=8&tl=99&tr=99&dim=99', climb:'shot=open&dur=6&tl=99&tr=99&dim=99', engDown:'shot=engine&dur=5.5&tl=1.2&tr=99&dim=99', rightQuit:'shot=open&dur=5&tl=-99&tr=1.0&dim=2.4',
+ slip:'shot=front&dur=18&tl=-99&tr=-99&dim=-99&slip=1', sideOff2:'shot=side&dur=7&tl=-99&tr=-99&dim=-99'};
+// ---------- drawing helpers ----------
+function bg(c=NAVY){g.fillStyle=c;g.fillRect(0,0,W,H);}
+function vign(a=.5){const gr=g.createRadialGradient(W/2,H/2,H*.35,W/2,H/2,H*.95);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,`rgba(0,0,0,${a})`);g.fillStyle=gr;g.fillRect(0,0,W,H);}
+function grid(a=.06){g.strokeStyle=`rgba(140,170,220,${a})`;g.lineWidth=1;for(let x=0;x<W;x+=60){g.beginPath();g.moveTo(x,0);g.lineTo(x,H);g.stroke()}for(let y=0;y<H;y+=60){g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke()}}
+function txt(s,x,y,{size=64,font='Barlow',weight=800,color='#fff',align='center',alpha=1,shadow=true,ls=0}={}){g.save();g.globalAlpha*=alpha;g.font=`${weight} ${size}px ${font}`;g.textAlign=align;g.textBaseline='middle';g.fillStyle=color;
+ if(ls)g.letterSpacing=ls+'px';if(shadow){g.shadowColor='rgba(0,0,0,.75)';g.shadowBlur=18;g.shadowOffsetY=3;}g.fillText(s,x,y);g.restore();}
+function inA(lt,d=.45){return sm(lt/d);} // fade/slide-in amount
+// photo with smooth pan/zoom: a/b = [cx,cy,zoom] (cx,cy in 0..1 of the image)
+function photo(n,lt,dur,a=[.5,.5,1.05],b=[.5,.5,1.18],grade=0){const im=IMG[n];if(!im){bg('#222');txt('['+n+']',W/2,H/2,{size:40,weight:500});return;}
+ const k=ease(lt/dur);const cx=lerp(a[0],b[0],k),cy=lerp(a[1],b[1],k),z=lerp(a[2],b[2],k);const s=Math.max(W/im.width,H/im.height)*z;const dw=im.width*s,dh=im.height*s;
+ let x=W/2-cx*dw,y=H/2-cy*dh;x=Math.min(0,Math.max(W-dw,x));y=Math.min(0,Math.max(H-dh,y));g.drawImage(im,x,y,dw,dh);
+ if(grade){g.fillStyle=`rgba(5,10,25,${grade})`;g.fillRect(0,0,W,H);}vign(.55);}
+function credit(s,alpha=1){txt(s,W-40,H-28,{size:20,font:'Inter',weight:400,color:'rgba(255,255,255,.75)',align:'right',alpha,shadow:true});}
+function lowerThird(t1,t2,lt,dur){const a=inA(lt,.5)*(1-inA(lt-dur+.5,.5));if(a<=0)return;const x=120,y=H-210;g.save();g.globalAlpha=a;g.fillStyle=Y;g.fillRect(x,y-58,8,120);
+ txt(t1,x+34,y-18,{size:64,align:'left'});txt(t2,x+36,y+38,{size:34,font:'Inter',weight:600,color:'#e7ecf5',align:'left'});g.restore();}
+function bigQ(lines,lt,dur,col='#fff'){const a=inA(lt,.6)*(1-inA(lt-dur+.6,.6));lines.forEach((l,i)=>txt(l,W/2,H/2-((lines.length-1)*55)+i*110,{size:96,color:i==lines.length-1?Y:col,alpha:a}));}
+function card(t1,t2,lt,dur){const a=inA(lt,.5)*(1-inA(lt-dur+.5,.5));g.save();g.globalAlpha=a*.78;g.fillStyle='#070b14';g.fillRect(0,H/2-150,W,300);g.restore();
+ txt(t1,W/2,H/2-40,{size:92,alpha:a,color:Y});if(t2)txt(t2,W/2,H/2+60,{size:40,font:'Inter',weight:600,alpha:a});}
+// ---------- map ----------
+const BB={lon0:-112,lon1:-70,lat0:42,lat1:58};
+function proj(lon,lat,v){const lat0=50;const x=(lon-v.cx)*Math.cos(lat0*Math.PI/180)*v.s+W/2,y=-(lat-v.cy)*v.s+H/2;return [x,y];}
+const CITY={Montreal:[-73.57,45.50],Ottawa:[-75.70,45.42],Edmonton:[-113.49,53.55],Winnipeg:[-97.14,49.90],Gimli:[-96.99,50.63],'Red Lake':[-93.79,51.03]};
+function mapBase(v){bg('#0a1626');g.lineJoin='round';
+ const poly=(L,fill,stroke,lw)=>{for(const r of L){g.beginPath();r.forEach((c,i)=>{const p=proj(c[0],c[1],v);i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1])});if(fill){g.fillStyle=fill;g.fill();}if(stroke){g.strokeStyle=stroke;g.lineWidth=lw;g.stroke();}}};
+ poly(MAP.land,'#16263a','rgba(120,150,190,.35)',1.2);poly(MAP.lakes,'#0a1626','rgba(120,150,190,.35)',1);
+ g.setLineDash([6,8]);poly(MAP.prov,null,'rgba(160,180,210,.25)',1.2);poly(MAP.border,null,'rgba(200,210,230,.45)',1.6);g.setLineDash([]);grid(.035);}
+function city(n,v,a=1,big=false,side=1){const p=proj(...CITY[n],v);g.save();g.globalAlpha=a;g.fillStyle=big?Y:'#fff';g.beginPath();g.arc(p[0],p[1],big?11:8,0,7);g.fill();g.restore();
+ txt(n.toUpperCase(),p[0]+side*22,p[1]-2,{size:big?44:36,align:side>0?'left':'right',alpha:a,color:big?Y:'#fff'});}
+function route(pts,v,k,{color=Y,dash=false,lw=6}={}){const P=pts.map(n=>Array.isArray(n)?proj(n[0],n[1],v):proj(...CITY[n],v));let tot=0;const seg=[];for(let i=1;i<P.length;i++){const d=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);seg.push(d);tot+=d;}
+ let rem=tot*cl(k);g.save();g.strokeStyle=color;g.lineWidth=lw;g.lineCap='round';if(dash)g.setLineDash([14,14]);g.beginPath();g.moveTo(...P[0]);let end=P[0],ang=0;
+ for(let i=1;i<P.length&&rem>0;i++){const f=Math.min(1,rem/seg[i-1]);end=[lerp(P[i-1][0],P[i][0],f),lerp(P[i-1][1],P[i][1],f)];ang=Math.atan2(P[i][1]-P[i-1][1],P[i][0]-P[i-1][0]);g.lineTo(...end);rem-=seg[i-1];}
+ g.stroke();g.restore();return {end,ang};}
+function planeIcon(x,y,ang,s=1,col='#fff'){g.save();g.translate(x,y);g.rotate(ang+Math.PI/2);g.scale(s,s);g.fillStyle=col;g.shadowColor='rgba(0,0,0,.6)';g.shadowBlur=10;g.beginPath();
+ g.moveTo(0,-26);g.lineTo(4,-18);g.lineTo(4,-6);g.lineTo(26,6);g.lineTo(26,11);g.lineTo(4,5);g.lineTo(3,18);g.lineTo(10,24);g.lineTo(10,27);g.lineTo(0,24);g.lineTo(-10,27);g.lineTo(-10,24);g.lineTo(-3,18);g.lineTo(-4,5);g.lineTo(-26,11);g.lineTo(-26,6);g.lineTo(-4,-6);g.lineTo(-4,-18);g.closePath();g.fill();g.restore();}
+// ---------- instrument graphics ----------
+function gauge(x,y,r,label,val,blank,warn=false){g.save();g.translate(x,y);g.fillStyle='#05080d';g.strokeStyle='#4a5566';g.lineWidth=6;g.beginPath();g.arc(0,0,r,0,7);g.fill();g.stroke();
+ g.strokeStyle='#8a96a8';g.lineWidth=3;for(let i=0;i<=10;i++){const a=Math.PI*.75+i/10*Math.PI*1.5;g.beginPath();g.moveTo(Math.cos(a)*r*.78,Math.sin(a)*r*.78);g.lineTo(Math.cos(a)*r*.9,Math.sin(a)*r*.9);g.stroke();}
+ if(blank){g.fillStyle=warn?RED:'#6b7586';g.font='700 '+r*.42+'px Mono';g.textAlign='center';g.textBaseline='middle';g.fillText('- - -',0,0);}
+ else{const a=Math.PI*.75+val*Math.PI*1.5;g.strokeStyle='#fff';g.lineWidth=7;g.lineCap='round';g.beginPath();g.moveTo(0,0);g.lineTo(Math.cos(a)*r*.7,Math.sin(a)*r*.7);g.stroke();}
+ g.restore();txt(label,x,y+r+44,{size:34,font:'Inter',weight:600,color:'#c9d2e0'});}
+function annunciator(x,y,label,on,lt){const blink=on&&(Math.floor(lt*2.6)%2==0);g.save();g.fillStyle=blink?AMB:'#2a2010';g.shadowColor=AMB;g.shadowBlur=blink?40:0;g.fillRect(x-170,y-55,340,110);g.restore();
+ g.strokeStyle='#000';g.lineWidth=4;g.strokeRect(x-170,y-55,340,110);txt(label,x,y,{size:46,font:'Mono',weight:700,color:blink?'#1a1200':'#5a4a20',shadow:false});}
+function dial(x,y,r,label,kind,lt){g.save();g.translate(x,y);g.fillStyle='#07090d';g.beginPath();g.arc(0,0,r,0,7);g.fill();g.strokeStyle='#3c4656';g.lineWidth=8;g.stroke();
+ if(kind==='hor'){g.save();g.beginPath();g.arc(0,0,r*.9,0,7);g.clip();g.rotate(Math.sin(lt*.7)*.08);g.fillStyle='#2f6fb5';g.fillRect(-r,-r,2*r,r+r*.08*Math.sin(lt));g.fillStyle='#7a4a22';g.fillRect(-r,r*.08*Math.sin(lt),2*r,r);g.restore();
+  g.strokeStyle=Y;g.lineWidth=6;g.beginPath();g.moveTo(-r*.5,0);g.lineTo(-r*.15,0);g.lineTo(0,r*.12);g.lineTo(r*.15,0);g.lineTo(r*.5,0);g.stroke();}
+ else{g.strokeStyle='#cfd6e2';g.lineWidth=3;for(let i=0;i<36;i++){const a=i/36*Math.PI*2;const l=i%3?r*.08:r*.16;g.beginPath();g.moveTo(Math.cos(a)*(r*.88-l),Math.sin(a)*(r*.88-l));g.lineTo(Math.cos(a)*r*.88,Math.sin(a)*r*.88);g.stroke();}
+  let a=0;if(kind==='spd')a=-Math.PI/2+1.9+Math.sin(lt*.5)*.03;if(kind==='alt')a=-Math.PI/2-lt*1.3;if(kind==='cmp')a=-Math.PI/2+Math.sin(lt*.9)*.4;
+  g.strokeStyle='#fff';g.lineWidth=8;g.lineCap='round';g.beginPath();g.moveTo(0,0);g.lineTo(Math.cos(a)*r*.72,Math.sin(a)*r*.72);g.stroke();g.fillStyle='#fff';g.beginPath();g.arc(0,0,10,0,7);g.fill();}
+ g.restore();txt(label,x,y+r+42,{size:32,font:'Inter',weight:600,color:'#c9d2e0'});}
+// ---------- 3D shot ----------
+function three(key,lt){const f=FR[key];if(!f){bg('#111');return;}f.contentWindow.renderAt(Math.max(0,lt));g.drawImage(f.contentDocument.querySelector('canvas'),0,0,W,H);}
+// ---------- the plan: [start, end, fn(lt,dur)] built from line timings ----------
+let PLAN=[];
+function build(){const T=id=>TL[id][0],E=id=>TL[id][1];const S=[];const add=(a,b,f)=>S.push([a,b,f]);
+ // S1 cold open
+ add(0,6.2,lt=>three('open',lt));
+ add(6.2,8.5,lt=>three('engOn',lt));
+ add(8.5,15.5,(lt,d)=>{photo('07-cockpit-767',lt,d,[.5,.42,1.25],[.5,.45,1.4],.55);annunciator(W/2,H/2+40,'L FUEL PRESS',true,lt);if(lt>4.2)annunciator(W/2,H/2+190,'R FUEL PRESS',true,lt-4.2);credit('Boeing 767 flight deck (later aircraft) · Stirling Day, CC BY-SA 4.0');});
+ add(15.5,22.0,lt=>three('quit',lt));
+ add(22.0,T('S1e')-.2,(lt,d)=>{photo('07-cockpit-767',lt,d,[.5,.45,1.2],[.5,.5,1.35],0);g.fillStyle=`rgba(0,0,0,${.15+.75*sm((lt-.8)/2.4)})`;g.fillRect(0,0,W,H);credit('Boeing 767 flight deck (later aircraft) · Stirling Day, CC BY-SA 4.0',1-sm(lt/3));});
+ add(T('S1e')-.2,T('S1f')-.2,(lt,d)=>{three('sideOff',lt);lowerThird('DELIVERED','LESS THAN FOUR MONTHS EARLIER',lt-.6,d-.6);});
+ add(T('S1f')-.2,T('S1g')-.4,(lt,d)=>{three('frontOff',lt);bigQ(['HOW DOES A BRAND-NEW JET','RUN OUT OF FUEL?'],lt-.3,d-.3);});
+ add(T('S1g')-.4,T('S2a')-.4,(lt,d)=>{three('awayOff',lt);txt('17 MINUTES LATER …',W/2,H-160,{size:60,alpha:inA(lt-1.5)*(1-inA(lt-d+.6))});});
+ add(T('S2a')-.4,T('S2b'),lt=>three('reg',lt));
+ // S2
+ add(T('S2b'),T('S2b')+6.5,(lt,d)=>{photo('01-cgaun-1984-toronto',lt,d,[.62,.64,1.1],[.45,.64,1.22]);lowerThird('BOEING 767-200','C-GAUN · AIR CANADA FLEET NUMBER 604',lt-.3,d-.3);credit('C-GAUN, Toronto 1984 · Andrew Thomas, CC BY-SA 2.0');});
+ add(T('S2b')+6.5,T('S2c'),(lt,d)=>{photo('10-cockpit-767-300er',lt,d,[.5,.5,1.05],[.5,.4,1.2]);txt('2 ENGINES · 2 PILOTS · SCREENS',W/2,H-150,{size:58,alpha:inA(lt-.4)});credit('Boeing 767 flight deck · Doronenko, CC BY-SA 4.0');});
+ add(T('S2c'),T('S2d'),(lt,d)=>{bg();grid();const seats=[['CAPTAIN',1],['FIRST OFFICER',1],['FLIGHT ENGINEER',0]];seats.forEach(([n,keep],i)=>{const x=W/2+(i-1)*480,y=H/2-40,a=inA(lt-i*.35);
+   g.save();g.globalAlpha=a;g.fillStyle=keep?'#22324a':'#2a1d22';g.strokeStyle=keep?'#5a7aa6':RED;g.lineWidth=5;g.beginPath();g.roundRect(x-130,y-150,260,300,30);g.fill();g.stroke();g.restore();
+   txt(n,x,y+210,{size:42,alpha:a,color:keep?'#fff':RED});if(!keep){const k=sm((lt-4.2)/.6);g.save();g.strokeStyle=RED;g.lineWidth=14;g.lineCap='round';g.beginPath();g.moveTo(x-110,y-130);g.lineTo(lerp(x-110,x+110,k),lerp(y-130,y+130,k));g.stroke();g.restore();}});
+   txt('WHO WATCHES THE FUEL?',W/2,140,{size:72,color:Y,alpha:inA(lt-6.2)});});
+ add(T('S2d'),T('S2e'),(lt,d)=>{const v={cx:-89,cy:50.5,s:lerp(30,34,lt/d)};mapBase(v);city('Montreal',v,1,false,1);city('Ottawa',v,inA(lt-.4),false,-1);city('Edmonton',v,inA(lt-1.6),false,1);
+   route(['Montreal','Ottawa'],v,sm((lt-.5)/1.6));route(['Ottawa','Edmonton'],v,sm((lt-2.0)/2.5),{dash:true,color:'rgba(255,204,0,.75)',lw:5});txt('JULY 23, 1983',140,110,{size:54,align:'left',alpha:inA(lt)});vign(.35);});
+ add(T('S2e'),T('S2f'),(lt,d)=>{photo('02-cgaun-1983',lt,d,[.4,.5,1.1],[.6,.5,1.2]);lowerThird('CAPT. ROBERT PEARSON','IN COMMAND · ALSO A GLIDER PILOT',lt-.3,d-.3);credit('C-GAUN, March 1983 · Pierre Langlois, CC BY-SA 4.0');});
+ add(T('S2f'),T('S2g'),(lt,d)=>{photo('06-cgaun-mia-1998',lt,d,[.45,.5,1.15],[.55,.5,1.05]);lowerThird('F/O MAURICE QUINTAL','FIRST OFFICER · FORMER RCAF PILOT',lt-.3,d-.3);credit('C-GAUN, Miami 1998 · Aero Icarus, CC BY-SA 2.0');});
+ add(T('S2g'),T('S3a')-.3,(lt,d)=>{three('sideOff2',lt);});
+ // S3
+ add(T('S3a')-.3,T('S3c'),(lt,d)=>{bg('#06090f');grid(.04);txt('FUEL QUANTITY',W/2,190,{size:60,color:'#c9d2e0',alpha:inA(lt)});['LEFT','CENTER','RIGHT'].forEach((n,i)=>gauge(W/2+(i-1)*480,H/2+20,165,n+' TANK',.6,lt>1.4,false));
+   if(lt>5.8)txt('NO READING',W/2,H-130,{size:64,color:RED,alpha:inA(lt-5.8)});});
+ add(T('S3c'),T('S3d'),(lt,d)=>{bg('#06090f');grid(.04);['LEFT','CENTER','RIGHT'].forEach((n,i)=>gauge(W/2+(i-1)*480,H/2+70,140,n,.6,true,true));
+   txt('MINIMUM EQUIPMENT LIST',W/2,150,{size:58,color:'#c9d2e0',alpha:inA(lt)});txt('AT LEAST 2 OF 3 GAUGES MUST WORK',W/2,240,{size:66,color:Y,alpha:inA(lt-.8)});txt('WORKING: 0',W/2,H-110,{size:60,color:RED,alpha:inA(lt-2.6)});});
+ const chain=['A CHANNEL SWITCHED BACK ON','A TAG THAT HID IT','"IT FLEW LIKE THIS YESTERDAY"','A SIGNED LOGBOOK'];
+ add(T('S3d'),T('S3i'),(lt,d)=>{bg();grid();txt('A CHAIN OF SMALL MISTAKES',W/2,140,{size:74,color:Y,alpha:inA(lt)});const ts=['S3e','S3f','S3g','S3h'].map(id=>T(id)-T('S3d'));
+   chain.forEach((c,i)=>{const a=inA(lt-ts[i]);const y=300+i*170;g.save();g.globalAlpha=a;g.strokeStyle='#5a7aa6';g.lineWidth=10;g.beginPath();g.ellipse(360,y,70,42,0,0,7);g.stroke();if(i<3){g.beginPath();g.ellipse(360,y+85,42,70,0,0,7);g.stroke();}g.restore();
+   txt(c,500,y,{size:56,align:'left',alpha:a});});});
+ add(T('S3i'),T('S3k'),(lt,d)=>{bg('#08111d');grid(.04);const wx=W/2,wy=H/2;g.save();g.fillStyle='#c4c8cd';g.beginPath();g.moveTo(wx-700,wy-60);g.quadraticCurveTo(wx-300,wy-150,wx+700,wy-40);g.lineTo(wx+700,wy+20);g.quadraticCurveTo(wx,wy+60,wx-700,wy+40);g.closePath();g.fill();
+   g.fillStyle='#1d3a5c';g.fillRect(wx-520,wy-40,1000,60);const lvl=.55;g.fillStyle='#3d78b8';g.fillRect(wx-520,wy-40+60*(1-lvl),1000,60*lvl);g.restore();
+   const k=sm((lt-1)/1.5);g.fillStyle=Y;g.fillRect(wx-30,wy+lerp(220,40,k),18,180);txt('DRIPSTICK',wx+40,wy+lerp(300,150,k),{size:46,align:'left',alpha:k});
+   txt('READING IN LITRES',W/2,170,{size:70,color:Y,alpha:inA(lt-T('S3j')+T('S3i')+1.6)});txt('FUEL IS MEASURED BY HAND',W/2,H-140,{size:54,alpha:inA(lt-.3)});});
+ add(T('S3k'),T('S3n'),(lt,d)=>{bg();grid();const rows=[['MONTREAL','MEASURED','CALCULATED','FUEL ADDED'],['OTTAWA','MEASURED','CALCULATED','—']];const t0=T('S3l')-T('S3k');
+   txt('LITRES ON BOARD  →  WEIGHT  →  FUEL NEEDED',W/2,170,{size:58,color:'#c9d2e0',alpha:inA(lt)});
+   rows.forEach((r,i)=>{const y=420+i*200;txt(r[0],260,y,{size:66,align:'left',color:Y,alpha:inA(lt-t0-i*2.6)});r.slice(1).forEach((c,j)=>{const a=inA(lt-t0-i*2.6-.5-j*.5);txt(c,760+j*400,y,{size:44,font:'Inter',weight:600,alpha:a});if(c!=='—')txt('✓',760+j*400,y+60,{size:56,color:'#4cd17a',alpha:a});});});
+   txt('THE NUMBERS LOOK RIGHT',W/2,H-110,{size:64,color:Y,alpha:inA(lt-(T('S3m')-T('S3k')))});});
+ add(T('S3n'),T('S4a')-.2,lt=>three('climb',lt));
+ // S4
+ add(T('S4a')-.2,T('S4b'),(lt,d)=>{const v={cx:-89,cy:49.5,s:lerp(40,46,lt/d)};mapBase(v);city('Ottawa',v,1,false,-1);city('Red Lake',v,inA(lt-1.2),true,1);city('Winnipeg',v,.6,false,-1);
+   const r=route(['Ottawa',[-84,48.6],[-89.5,50.4],'Red Lake'],v,sm(lt/(d*.85)));planeIcon(r.end[0],r.end[1],r.ang,1.3);txt('JUST AFTER 8 P.M.',140,110,{size:54,align:'left',alpha:inA(lt)});vign(.35);});
+ add(T('S4b'),T('S4d'),(lt,d)=>{bg('#05070b');annunciator(W/2-240,H/2,'L FUEL PRESS',true,lt);annunciator(W/2+240,H/2,'R FUEL PRESS',lt>T('S4c')-T('S4b')+2.6,lt);txt('FUEL PUMP WARNINGS',W/2,200,{size:62,color:'#c9d2e0',alpha:inA(lt)});});
+ add(T('S4d'),T('S4e'),(lt,d)=>{const v={cx:-95.5,cy:50.6,s:lerp(120,135,lt/d)};mapBase(v);city('Red Lake',v,1,false,1);city('Winnipeg',v,1,true,-1);city('Gimli',v,.5,false,1);
+   const r=route(['Red Lake',[-95,50.6],'Winnipeg'],v,sm(lt/(d*1.6)));planeIcon(r.end[0],r.end[1],r.ang,1.3);vign(.35);});
+ add(T('S4e'),T('S4f'),lt=>three('engDown',lt));
+ add(T('S4f'),T('S4g'),lt=>three('rightQuit',lt));
+ add(T('S4g'),T('S4h'),lt=>three('frontOff',lt+3));
+ add(T('S4h'),T('S4i'),(lt,d)=>{photo('08-overhead-767',lt,d,[.5,.5,1.1],[.5,.55,1.25]);g.fillStyle=`rgba(0,0,0,${.2+.7*sm((lt-.6)/2.5)})`;g.fillRect(0,0,W,H);txt('GENERATORS OFF',W/2,H-150,{size:62,color:RED,alpha:inA(lt-1.5)});credit('Boeing 767 overhead panel · Stirling Day, CC BY-SA 4.0');});
+ add(T('S4i'),T('S4j'),(lt,d)=>{bg('#05070b');const ts=[0,4.6,6.3,7.9,9.2];txt('WHAT IS LEFT',W/2,130,{size:64,color:Y,alpha:inA(lt)});
+   [['COMPASS','cmp'],['HORIZON','hor'],['AIRSPEED','spd'],['ALTITUDE','alt']].forEach(([n,k],i)=>{const a=inA(lt-ts[i+1]+1.2);g.save();g.globalAlpha=a;dial(W/2+(i-1.5)*430,H/2+30,150,n,k,lt);g.restore();});
+   txt('BATTERY · RADIO',W/2,H-90,{size:44,font:'Inter',weight:600,color:'#c9d2e0',alpha:inA(lt-1.5)});});
+ add(T('S4j'),T('S4k'),(lt,d)=>{bg('#020604');const cx=W/2,cy=H/2+20,R=420;g.strokeStyle='rgba(60,255,120,.25)';g.lineWidth=2;for(let i=1;i<=4;i++){g.beginPath();g.arc(cx,cy,R*i/4,0,7);g.stroke();}
+   const sw=lt*1.6;const gr=g.createConicGradient(sw,cx,cy);gr.addColorStop(0,'rgba(60,255,120,.45)');gr.addColorStop(.08,'rgba(60,255,120,0)');gr.addColorStop(1,'rgba(60,255,120,0)');g.fillStyle=gr;g.beginPath();g.arc(cx,cy,R,0,7);g.fill();
+   const ba=-2.4,br=R*.62;const since=((sw-ba)%(Math.PI*2)+Math.PI*2)%(Math.PI*2);g.fillStyle=`rgba(120,255,160,${Math.max(.15,1-since/4)})`;g.beginPath();g.arc(cx+Math.cos(ba)*br,cy+Math.sin(ba)*br,9,0,7);g.fill();
+   txt('NO TRANSPONDER',W/2,110,{size:62,color:Y,alpha:inA(lt)});txt('ONLY A RAW RADAR ECHO',W/2,H-80,{size:50,alpha:inA(lt-3)});});
+ add(T('S4k'),T('S5a')-.3,(lt,d)=>{bg('#0a1626');grid(.04);const cx=W/2,cy=H/2-60;g.fillStyle='#d9dde2';g.beginPath();g.ellipse(cx,cy,620,120,0,0,7);g.fill();
+   const k=sm((lt-1.5)/1.8);const ry=cy+90+k*150;g.strokeStyle='#9aa4b2';g.lineWidth=14;g.beginPath();g.moveTo(cx+260,cy+90);g.lineTo(cx+260,ry);g.stroke();g.save();g.translate(cx+260,ry);g.rotate(lt*14);g.fillStyle=Y;for(let i=0;i<2;i++){g.rotate(Math.PI);g.beginPath();g.ellipse(0,-42,10,42,0,0,7);g.fill();}g.restore();
+   txt('RAM AIR TURBINE',W/2,140,{size:70,color:Y,alpha:inA(lt)});const t2=T('S4l')-T('S4k');txt('FLIGHT CONTROLS ✓',W/2-330,H-130,{size:52,color:'#4cd17a',alpha:inA(lt-t2-.8)});txt('FLAPS ✗   SPEED BRAKES ✗',W/2+260,H-130,{size:52,color:RED,alpha:inA(lt-t2-3.2)});});
+ // S5
+ add(T('S5a')-.3,T('S5b'),lt=>three('sideOff',lt+1));
+ add(T('S5b'),T('S5c'),(lt,d)=>{const v={cx:-96.4,cy:50.45,s:lerp(260,280,lt/d)};mapBase(v);city('Winnipeg',v,1,false,-1);city('Gimli',v,1,false,1);const pos=[-95.2,50.75];const p=proj(...pos,v);
+   planeIcon(p[0],p[1],Math.PI*.95,1.4,Y);const pw=proj(...CITY.Winnipeg,v),pg=proj(...CITY.Gimli,v);const a1=inA(lt-3.2),a2=inA(lt-5.5);
+   g.save();g.setLineDash([10,10]);g.lineWidth=4;g.strokeStyle=`rgba(255,255,255,${a1})`;g.beginPath();g.moveTo(...p);g.lineTo(...pw);g.stroke();g.strokeStyle=`rgba(255,204,0,${a2})`;g.beginPath();g.moveTo(...p);g.lineTo(...pg);g.stroke();g.restore();
+   txt('65 MI',(p[0]+pw[0])/2-30,(p[1]+pw[1])/2+30,{size:48,alpha:a1});txt('45 MI',(p[0]+pg[0])/2,(p[1]+pg[1])/2-40,{size:48,color:Y,alpha:a2});txt('35,000 FT',140,110,{size:56,align:'left',alpha:inA(lt-1.2)});vign(.3);});
+ add(T('S5c'),T('S5e'),(lt,d)=>{bg();grid();const x0=220,y0=230,x1=W-200,y1=H-200;g.strokeStyle='#5a6a80';g.lineWidth=3;g.beginPath();g.moveTo(x0,y1);g.lineTo(x1,y1);g.stroke();
+   const k=sm(lt/2.6);g.strokeStyle=Y;g.lineWidth=8;g.beginPath();g.moveTo(x0,y0);g.lineTo(lerp(x0,x1*0.82,k),lerp(y0,y1,k));g.stroke();
+   txt('–500 FT PER MILE',x0+40,y0-60,{size:52,align:'left',alpha:inA(lt-.4)});txt('GIMLI',x1*.62,y1+60,{size:48,alpha:inA(lt-1.5)});txt('WINNIPEG',x1-60,y1+60,{size:48,color:RED,alpha:inA(lt-T('S5d')+T('S5c'))});
+   if(lt>T('S5d')-T('S5c'))txt('OUT OF REACH',x1-120,y1-120,{size:64,color:RED,alpha:inA(lt-T('S5d')+T('S5c'))});});
+ add(T('S5e'),T('S5f'),(lt,d)=>{photo('09-gimli-airfield-dc3',lt,d,[.4,.5,1.05],[.6,.5,1.18]);lowerThird('GIMLI, MANITOBA','FORMER RCAF STATION',lt-.3,d-.3);credit('Gimli airfield (later photo) · Sajeewashaluka, CC BY-SA 3.0');});
+ add(T('S5f'),T('S6a')-.3,(lt,d)=>{bg('#0d1b12');grid(.035);g.save();g.translate(W/2,H/2);g.rotate(-.35);g.fillStyle='#2b2f33';g.fillRect(-760,-60,1520,120);g.fillRect(-760,-330,1520,120);
+   g.strokeStyle='#ddd';g.setLineDash([40,30]);g.lineWidth=5;[-270,0].forEach(y=>{g.beginPath();g.moveTo(-720,y);g.lineTo(720,y);g.stroke();});g.setLineDash([]);
+   const a=inA(lt-T('S5g')+T('S5f')+.2);g.fillStyle=`rgba(224,49,59,${.55*a})`;g.fillRect(-200,-60,700,120);g.restore();
+   txt('CLOSED TO AIRLINERS',W/2,140,{size:66,color:Y,alpha:inA(lt)});txt('DRAG STRIP · FAMILY RACE DAY',W/2,H-130,{size:66,color:RED,alpha:a});});
+ // S6
+ add(T('S6a')-.3,T('S6c'),(lt,d)=>{bg();grid();txt('LANDING GEAR',W/2,140,{size:70,color:Y,alpha:inA(lt)});const tb=T('S6b')-T('S6a');
+   [['NOSE',0],['LEFT MAIN',1],['RIGHT MAIN',1]].forEach(([n,ok],i)=>{const x=W/2+(i-1)*480,y=H/2;const a=inA(lt-tb-2.4-i*.3);g.save();g.globalAlpha=inA(lt-.8);g.fillStyle='#1b2638';g.beginPath();g.roundRect(x-150,y-120,300,240,26);g.fill();g.restore();
+    txt(n,x,y-50,{size:46,alpha:inA(lt-.8)});txt(ok?'DOWN & LOCKED':'NOT LOCKED',x,y+40,{size:44,color:ok?'#4cd17a':RED,alpha:a});});});
+ add(T('S6c'),T('S6d'),(lt,d)=>{bg();grid();const x0=200,y0=320,x1=W-260,y1=H-220;g.strokeStyle='#5a6a80';g.lineWidth=3;g.beginPath();g.moveTo(x0,y1);g.lineTo(W-120,y1);g.stroke();
+   g.strokeStyle='rgba(255,255,255,.5)';g.setLineDash([12,12]);g.lineWidth=4;g.beginPath();g.moveTo(x0,y0+160);g.lineTo(x1,y1);g.stroke();g.setLineDash([]);
+   const k=sm(lt/2);g.strokeStyle=RED;g.lineWidth=8;g.beginPath();g.moveTo(x0,y0);g.lineTo(lerp(x0,x1-140,k),lerp(y0,y1-260,k));g.stroke();txt('TOO HIGH',W/2,160,{size:80,color:RED,alpha:inA(lt-.6)});txt('RUNWAY',x1,y1+50,{size:44});});
+ add(T('S6d'),T('S6g'),(lt,d)=>{three('slip',lt);const a=inA(lt-T('S6e')+T('S6d'));txt('SIDESLIP',W/2,130,{size:80,color:Y,alpha:inA(lt-T('S6f')+T('S6d'))});
+   txt('LEFT WING DOWN · NOSE RIGHT',W/2,H-130,{size:56,alpha:a});});
+ add(T('S6g'),T('S6h'),(lt,d)=>{photo('04-landung-front',lt,d,[.5,.4,1.25],[.5,.5,1.08]);txt('“SORT OF SIDEWAYS AND COCKEYED”',W/2,H-150,{size:64,color:Y,alpha:inA(lt-3)});credit('C-GAUN at Gimli, 1983 · CC BY-SA 3.0 (copyright holder release)');});
+ add(T('S6h'),T('S6k'),(lt,d)=>{bg('#101418');grid(.03);const y=H/2+60,x0=140,x1=W-140;g.fillStyle='#2b2f33';g.fillRect(x0,y-70,x1-x0,140);g.strokeStyle='#ddd';g.setLineDash([40,30]);g.lineWidth=5;g.beginPath();g.moveTo(x0+40,y);g.lineTo(x1-40,y);g.stroke();g.setLineDash([]);
+   const td=T('S6i')-T('S6h'),br=T('S6j')-T('S6h');const k=sm((lt-td)/(d-td-.5));const px=lerp(x0+120,x1-380,k);planeIcon(px,y,0,2.2,'#fff');
+   if(lt>td){txt('2 TYRES BURST',W/2,180,{size:66,color:RED,alpha:inA(lt-td-.6)});}if(lt>br){g.fillStyle=`rgba(255,180,60,${Math.random()*.6})`;for(let i=0;i<14;i++){g.fillRect(px-60-Math.random()*200,y-10+Math.random()*30,8,3);}
+    txt('NOSE ON THE RUNWAY · SLIDING',W/2,H-140,{size:56,alpha:inA(lt-br-.5)});}
+   g.fillStyle=Y;g.fillRect(x1-150,y-130,24,260);txt('SPECTATORS',x1-138,y-170,{size:40,color:Y});});
+ add(T('S6k'),T('S6l'),(lt,d)=>{photo('03-landung-faa',lt,d,[.45,.5,1.1],[.55,.5,1.25]);credit('Air Canada Flight 143 at Gimli · FAA, public domain');});
+ add(T('S6l'),T('S6m'),(lt,d)=>{photo('04-landung-front',lt,d,[.4,.6,1.1],[.55,.5,1.25]);credit('C-GAUN at Gimli, 1983 · CC BY-SA 3.0 (copyright holder release)');});
+ add(T('S6m'),T('S7a')-.3,(lt,d)=>{photo('03-landung-faa',lt,d,[.5,.5,1.25],[.5,.5,1.1],.35);card('69 ON BOARD · 0 KILLED','',lt-.4,d-.4);credit('FAA, public domain');});
+ // S7 the answer
+ add(T('S7a')-.3,T('S7c'),(lt,d)=>{bg('#05070b');txt('THE ANSWER',W/2,H/2-60,{size:120,color:Y,alpha:inA(lt-.3)});txt('IS ONE NUMBER',W/2,H/2+80,{size:80,alpha:inA(lt-T('S7b')+T('S7a'))});});
+ add(T('S7c'),T('S7d'),(lt,d)=>{bg();grid();txt('AIR CANADA FLEET, 1983',W/2,140,{size:62,color:'#c9d2e0',alpha:inA(lt)});
+   [['767','KILOGRAMS',Y],['727','POUNDS','#8fa2bd'],['DC-9','POUNDS','#8fa2bd'],['L-1011','POUNDS','#8fa2bd']].forEach(([a,u,c],i)=>{const y=330+i*165,al=inA(lt-.6-i*.5);txt(a,560,y,{size:84,align:'right',alpha:al,color:c});txt(u,640,y,{size:64,align:'left',alpha:al,color:c});});});
+ add(T('S7d'),T('S7f'),(lt,d)=>{bg('#05070b');const te=T('S7e')-T('S7d');txt('DENSITY USED',W/2,200,{size:58,color:'#c9d2e0',alpha:inA(lt)});
+   txt('1.77',W/2,H/2-20,{size:220,font:'Mono',weight:700,color:'#fff',alpha:inA(lt-2.5)});const a=inA(lt-te);txt('POUNDS PER LITRE',W/2,H/2+150,{size:66,color:RED,alpha:a});txt('NEEDED: ≈ 0.8 KILOGRAMS PER LITRE',W/2,H-130,{size:58,color:Y,alpha:inA(lt-te-2.5)});});
+ add(T('S7f'),T('S7g'),(lt,d)=>{bg('#05070b');txt('CORRECT MATH',W/2,H/2-60,{size:110,alpha:inA(lt)});txt('IN THE WRONG UNIT',W/2,H/2+80,{size:110,color:RED,alpha:inA(lt-2.2)});});
+ add(T('S7g'),T('S7h'),(lt,d)=>{bg();grid();const x0=420,w=1180;txt('NEEDED',x0-40,430,{size:56,align:'right'});txt('ON BOARD',x0-40,650,{size:56,align:'right',alpha:inA(lt-3.5)});
+   const k1=sm((lt-.6)/1.4),k2=sm((lt-4)/1.4);g.fillStyle='#4c6a92';g.fillRect(x0,380,w*k1,100);g.fillStyle=RED;g.fillRect(x0,600,w*.453*k2,100);
+   txt('22,300 KG',x0+w*k1+20,430,{size:52,align:'left',alpha:k1});txt('22,300 LB ≈ 10,100 KG',x0+w*.453*k2+20,650,{size:52,align:'left',color:RED,alpha:k2});txt('LESS THAN HALF',W/2,H-150,{size:80,color:Y,alpha:inA(lt-6.5)});});
+ add(T('S7h'),T('S7j'),(lt,d)=>{photo('02-cgaun-1983',lt,d,[.55,.5,1.2],[.45,.5,1.1],.45);const ti=T('S7i')-T('S7h');card(lt<ti?'DEMOTED · SUSPENDED':'INQUIRY: THE SYSTEM FAILED',lt<ti?'AIR CANADA, OCTOBER 1983':'AIRLINE · PROCEDURES · TRAINING',lt<ti?lt:lt-ti,lt<ti?ti:d-ti);credit('Pierre Langlois, CC BY-SA 4.0');});
+ add(T('S7j'),T('S7k'),(lt,d)=>{photo('01-cgaun-1984-toronto',lt,d,[.3,.5,1.25],[.5,.5,1.12],.35);card('OUTSTANDING AIRMANSHIP','FIRST-EVER FAI DIPLOMA · 1985',lt-.3,d-.3);credit('Andrew Thomas, CC BY-SA 2.0');});
+ add(T('S7k'),T('S8a'),(lt,d)=>{photo('06-cgaun-mia-1998',lt,d,[.4,.5,1.05],[.6,.5,1.15]);lowerThird('BACK IN SERVICE','FLEW FOR AIR CANADA UNTIL 2008',lt-.3,d-.3);credit('C-GAUN, Miami 1998 · Aero Icarus, CC BY-SA 2.0');});
+ add(T('S8a'),T('S8b'),(lt,d)=>{photo('05-mojave-2008',lt,d,[.45,.5,1.05],[.55,.5,1.2]);lowerThird('MOJAVE, 2008','C-GAUN’S FINAL FLIGHT',lt-.3,d-.3);credit('C-GAUN at Mojave, 2008 · Akradecki, CC BY-SA 3.0');});
+ add(T('S8b'),999,(lt,d)=>{bg('#05070b');const a=inA(lt-.2);g.save();g.translate(W/2,H/2-40);const s=lerp(.6,1,ease(lt/.6))*(1+.04*Math.sin(lt*6)*sm(1-lt/3));g.scale(s,s);g.globalAlpha=a;g.fillStyle='#e00';g.beginPath();g.roundRect(-260,-70,520,140,22);g.fill();g.restore();
+   txt('SUBSCRIBE',W/2,H/2-40,{size:84,alpha:a,shadow:false});txt('MORE AVIATION STORIES EVERY WEEK',W/2,H/2+120,{size:46,font:'Inter',weight:600,alpha:inA(lt-1)});});
+ PLAN=S;}
+window.renderAt=t=>{let seg=PLAN.find(s=>t>=s[0]&&t<s[1])||PLAN[PLAN.length-1];g.save();g.clearRect(0,0,W,H);seg[2](t-seg[0],seg[1]-seg[0]);g.restore();
+ // short dip-crossfade at cuts between graphics and photos (not inside 3D)
+ const nx=PLAN.find(s=>s[0]>seg[0]);const toEnd=seg[1]-t,fromStart=t-seg[0];const f=Math.max(0,1-Math.min(fromStart,toEnd)/.18);if(f>0){g.fillStyle=`rgba(0,0,0,${f*.55})`;g.fillRect(0,0,W,H);}};
+(async()=>{const tm=await (await fetch('timing.json')).json();tm.forEach(x=>TL[x.id]=[x.start,x.end]);MAP=await (await fetch('map.json')).json();
+ await Promise.all(PH.map(loadImg));for(const[k,q] of Object.entries(SHOTS))await mkFrame(k,q);for(const f of['800 40px Barlow','700 40px Barlow','500 40px Barlow','400 40px Inter','600 40px Inter','700 40px Mono'])await document.fonts.load(f);await document.fonts.ready;build();window.ready=true;})();
+</script></body></html>
