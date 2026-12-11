@@ -326,6 +326,8 @@ def clean_ground(shot):
     zones = []
     for (s_, r0, r1) in zl:
         p_, _ = at(s_); w = root.matrix_world @ Vector((p_.x, p_.y, 0)); zones.append((w.x, w.y, r0, r1))
+    if shot.endswith("_takeoff") or shot.endswith("_roll"):     # grass around the low camera beside 26R
+        cl = root.matrix_world @ sc.camera.location; zones.append((cl.x, cl.y, 220.0, 360.0))
     mp = os.path.join(HERE, "ortho", "cdg2000_z17_mask_clean.png")
     gmod = mod("ground")
     nm = gmod.airfield_material("Ground_cdg2000_z17_v2", os.path.join(HERE, "ortho", "cdg2000_z17.jpg"), image=photo,
@@ -353,8 +355,41 @@ def holding_bar(name, x, y, hd):
     me = bpy.data.meshes.new(name); me.from_pydata(verts, [], faces); me.update(); me.materials.append(mt)
     ob = bpy.data.objects.new(name, me); sc.collection.objects.link(ob); ob.parent = root; return ob
 
+POSE = None       # per-frame pose function for animated shots (frame -> None)
+def takeoff_kin(t, a=1.9, s_vr=1900.0, pitch_rate=3.0, pitch_max=10.0, liftoff_pitch=8.0, climb_grad=0.08):
+    """take-off roll from brake release (s=0, t=0): constant acceleration, rotation at s_vr, lift-off at liftoff_pitch,
+    then climb at climb_grad. Returns (s along runway, height of main gear, pitch deg)."""
+    sv = 0.5*a*t*t
+    t_vr = math.sqrt(2*s_vr/a)
+    if t <= t_vr: return sv, 0.0, 0.0
+    pitch = min(pitch_max, (t - t_vr)*pitch_rate)
+    t_lo = t_vr + liftoff_pitch/pitch_rate
+    if t <= t_lo: return sv, 0.0, pitch
+    v_lo = a*t_lo; s_lo = 0.5*a*t_lo*t_lo
+    v = v_lo + 0.6*(t - t_lo)                        # still accelerating slowly after lift-off
+    s_ = s_lo + v_lo*(t - t_lo) + 0.3*(t - t_lo)**2
+    h = climb_grad*(s_ - s_lo)*min(1.0, (t - t_lo)/3.0)
+    return s_, h, pitch
+
 shots = {}
-if SHOT in ("dc10_roll", "b747_roll"):
+if SHOT in ("dc10_takeoff", "b747_takeoff"):
+    # 3.5 as motion: the Continental DC-10 (then the AF 747) accelerates down 26R, rotates and lifts off past a
+    # low camera beside the runway; the camera pans with it. Frame f -> t = T0 + f/30 s after brake release.
+    holder.location = (5000, 3000, -500)
+    nm = "DC10_CO" if SHOT == "dc10_takeoff" else "B747_AF"
+    r = other(nm); pv = -3.0 if nm == "DC10_CO" else -4.5
+    X0 = 70.0      # brake release ~70 m from the runway end
+    T0 = float(os.environ.get("T0", 40.0))
+    CX = float(os.environ.get("CAM_X", 2050.0))
+    gz = ground_z(CX, 0.0)
+    c, t = cam("CAM_takeoff", (CX, float(os.environ.get("CAM_Y", 75.0)), gz + 1.7), (CX - 400.0, 0.0, gz + 5.0), float(os.environ.get("LENS", 70)))
+    def POSE(f):
+        tt = T0 + (f - 1)/30.0
+        s_, h, pdeg = takeoff_kin(tt, a=1.9 if nm == "DC10_CO" else 1.7, s_vr=1900.0 if nm == "DC10_CO" else 2150.0)
+        put(r, X0 + s_, 0.0, 0.0, pitch=math.radians(pdeg), pivot=pv, lift=h)
+        t.location = (X0 + s_, 0.0, ground_z(X0 + s_, 0.0) + h + 5.0)
+        print(f"frame {f}: t={tt:.1f}s s={s_:.0f} m h={h:.1f} m pitch={pdeg:.1f}")
+elif SHOT in ("dc10_roll", "b747_roll"):
     # 3.5: Continental DC-10 (then AF 747) on its take-off run on 26R, roaring past a low camera beside the runway
     holder.location = (5000, 3000, -500)
     nm = "DC10_CO" if SHOT == "dc10_roll" else "B747_AF"
@@ -394,6 +429,7 @@ if SHOT in GRASS:
 if not os.environ.get("NO_VIEW_CLOUDS"): clouds.add_view_clouds(sc, c, seed=sum(map(ord, SHOT)))
 for f in FRAMES:
     sc.frame_set(250)          # keep model pose; shimmer time via driver uses scene frame -> offset below
+    if POSE: POSE(f); bpy.context.view_layer.update()
     out = os.path.join(OUT, f"p3_{SHOT}_{f:04d}.png")
     if f != 1:
         for o in bpy.data.objects:
