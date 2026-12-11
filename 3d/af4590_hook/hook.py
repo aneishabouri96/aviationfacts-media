@@ -1,0 +1,281 @@
+"""AF4590 long video - part 1 hook (0:00-1:00). Builds on 3d/cdg2000/runway26r.py base scene.
+Usage: python hook.py base.blend out.blend [SHOT FRAME out.png ...]
+Env: CONCORDE_BLEND = path to CGTrader concorde .blend (else a grey proxy is used).
+World frame (from runway26r.py): origin = physical east end of 26R, +X east, +Y north, metres.
+Time: frame 0 = 16:43:13 local (lift-off, BEA 14:43:13 UTC), FPS 30. Label all shots "Reconstruction".
+"""
+import bpy, math, sys, os
+from mathutils import Vector, Euler, Matrix
+
+argv = sys.argv[sys.argv.index("--")+1:] if "--" in sys.argv else sys.argv[1:]
+BASE, OUT = argv[0], argv[1]
+JOBS = argv[2:]
+FPS = 30
+bpy.ops.wm.open_mainfile(filepath=BASE)
+sc = bpy.context.scene
+sc.render.fps = FPS
+sc.frame_start, sc.frame_end = -90, 30 * FPS
+
+def coll(name):
+    c = bpy.data.collections.new(name); sc.collection.children.link(c); return c
+C_AC, C_FX, C_CAM = coll("Concorde"), coll("FX"), coll("Cameras")
+
+# ---------------- flight path ----------------
+HDG = math.radians(265.4)
+U = Vector((math.sin(HDG), math.cos(HDG)))
+LIFTOFF = U * 3000.0                       # ~3,000 m from the east end of 26R
+CRASH = Vector((-10134.0, -1470.0))        # Hotelissimo, La Patte d'Oie, Gonesse (48.9856N 2.4722E)
+P1 = LIFTOFF + U * 2600.0
+def bez(s):
+    return (1-s)**2*LIFTOFF + 2*(1-s)*s*P1 + s**2*CRASH
+# arc-length table
+N = 2000; pts = [bez(i/N) for i in range(N+1)]
+cum = [0.0]
+for i in range(N): cum.append(cum[-1] + (pts[i+1]-pts[i]).length)
+TOTAL = cum[-1]
+def at_dist(d):
+    d = max(0.0, min(TOTAL, d)); lo, hi = 0, N
+    while hi - lo > 1:
+        m = (lo+hi)//2
+        if cum[m] < d: lo = m
+        else: hi = m
+    f = (d-cum[lo])/max(1e-6, cum[hi]-cum[lo])
+    return pts[lo].lerp(pts[hi], f), (pts[hi]-pts[lo]).normalized()
+V = 96.0      # m/s (~187 kt), BEA: ~200 kt max, could not accelerate
+def state(t):
+    """position (Vector3), heading vector 2D, pitch, roll for time t (s after lift-off)"""
+    if t < 0:   # still on the runway
+        p2 = LIFTOFF + U * (V * t); fwd = U; h = 0.0
+    else:
+        p2, fwd = at_dist(V * t)
+        h = 62.0 * (1 - math.exp(-t / 10.0))       # levels off around 200 ft (BEA max ~200 ft)
+    pitch = math.radians(13.0 if t >= 0 else 13.0 * max(0, 1 + t / 1.5))
+    roll = math.radians(-3.0 - 1.5 * math.sin(t * 0.7)) if t > 0 else 0.0   # slight left bank
+    return Vector((p2.x, p2.y, h + 0.0)), fwd, pitch, roll
+
+ac = bpy.data.objects.new("AC_ROOT", None); C_AC.objects.link(ac)
+ac.rotation_mode = "XYZ"
+for f in range(sc.frame_start, sc.frame_end + 1, 2):
+    t = f / FPS
+    p, fwd, pitch, roll = state(t)
+    yaw = math.atan2(fwd.y, fwd.x)
+    ac.location = p
+    ac.rotation_euler = Euler((roll, -pitch, yaw), "XYZ")   # local +X = nose
+    ac.keyframe_insert("location", frame=f); ac.keyframe_insert("rotation_euler", frame=f)
+
+# ---------------- aircraft ----------------
+LEN = 61.66   # Concorde length
+def proxy():
+    me = bpy.data.meshes.new("ConcordeProxy")
+    verts, faces = [], []
+    # fuselage as 16-gon tube, nose at +X
+    R = 1.45; seg = 16; xs = [LEN/2, LEN/2-4, LEN/2-12, -LEN/2+6, -LEN/2]
+    rs = [0.05, 0.9, R, R, 0.6]
+    for xi, ri in zip(xs, rs):
+        for k in range(seg):
+            a = 2*math.pi*k/seg; verts.append((xi, ri*math.cos(a), ri*math.sin(a)+1.2))
+    for j in range(len(xs)-1):
+        for k in range(seg):
+            a, b = j*seg+k, j*seg+(k+1) % seg
+            faces.append((a, b, b+seg, a+seg))
+    o = len(verts)
+    verts += [(12, 0, 0.6), (-LEN/2+3, 12.8, 0.4), (-LEN/2+3, -12.8, 0.4)]
+    faces.append((o, o+1, o+2))
+    me.from_pydata(verts, [], faces); me.update()
+    m = bpy.data.materials.new("Proxy_white"); m.use_nodes = True
+    m.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0.8, 0.8, 0.8, 1)
+    me.materials.append(m)
+    ob = bpy.data.objects.new("ConcordeProxy", me); C_AC.objects.link(ob); ob.parent = ac
+    return [ob]
+
+def import_concorde(path):
+    with bpy.data.libraries.load(path, link=False) as (src, dst):
+        dst.objects = [n for n in src.objects]
+    meshes = [o for o in dst.objects if o is not None and o.type in ("MESH", "EMPTY", "ARMATURE", "CURVE")]
+    for o in meshes: C_AC.objects.link(o)
+    return meshes
+
+cb = os.environ.get("CONCORDE_BLEND")
+ac_objs = import_concorde(cb) if cb and os.path.exists(cb) else proxy()
+
+# ---------------- fire + smoke (shader volumes, stream backwards in aircraft frame) ----------------
+# BEA: fuel leak from tank 5 (left wing, inboard of engines 1/2), flame behind the left main gear / engines 1-2.
+FIRE_ORIGIN = Vector((-4.0, 4.6, 0.2))     # aircraft local, under the left wing (proxy coords; adjusted for real model)
+
+def cone(name, length, r0, r1, seg=32, rings=24):
+    me = bpy.data.meshes.new(name); verts, faces = [], []
+    for j in range(rings+1):
+        s = j/rings; x = -length*s; r = r0 + (r1-r0)*(s**0.8)
+        for k in range(seg):
+            a = 2*math.pi*k/seg; verts.append((x, r*math.cos(a), r*math.sin(a)))
+    for j in range(rings):
+        for k in range(seg):
+            a, b = j*seg+k, j*seg+(k+1) % seg; faces.append((a, b, b+seg, a+seg))
+    verts += [(0, 0, 0), (-length, 0, 0)]; c0, c1 = len(verts)-2, len(verts)-1
+    for k in range(seg):
+        faces.append((c0, (k+1) % seg, k)); faces.append((c1, rings*seg+k, rings*seg+(k+1) % seg))
+    me.from_pydata(verts, [], faces); me.update(); return me
+
+def stream_coords(nt, speed, length, rmax):
+    """returns (normalised along s 0..1, radial 0..1, streaming noise vector)"""
+    tc = nt.nodes.new("ShaderNodeTexCoord")
+    sep = nt.nodes.new("ShaderNodeSeparateXYZ"); nt.links.new(tc.outputs["Object"], sep.inputs[0])
+    s = nt.nodes.new("ShaderNodeMath"); s.operation = "DIVIDE"; s.inputs[1].default_value = -length
+    nt.links.new(sep.outputs["X"], s.inputs[0])
+    # radial distance
+    yy = nt.nodes.new("ShaderNodeMath"); yy.operation = "MULTIPLY"; nt.links.new(sep.outputs["Y"], yy.inputs[0]); nt.links.new(sep.outputs["Y"], yy.inputs[1])
+    zz = nt.nodes.new("ShaderNodeMath"); zz.operation = "MULTIPLY"; nt.links.new(sep.outputs["Z"], zz.inputs[0]); nt.links.new(sep.outputs["Z"], zz.inputs[1])
+    ad = nt.nodes.new("ShaderNodeMath"); ad.operation = "ADD"; nt.links.new(yy.outputs[0], ad.inputs[0]); nt.links.new(zz.outputs[0], ad.inputs[1])
+    rt = nt.nodes.new("ShaderNodeMath"); rt.operation = "SQRT"; nt.links.new(ad.outputs[0], rt.inputs[0])
+    # stream: add time*speed to X so the pattern flows backwards (-X)
+    mp = nt.nodes.new("ShaderNodeMapping")
+    nt.links.new(tc.outputs["Object"], mp.inputs["Vector"])
+    mp.inputs["Location"].default_value = (0, 0, 0)
+    fc = mp.inputs["Location"]
+    fc.default_value = (0, 0, 0)
+    d = fc.driver_add("default_value", 0) if False else None
+    return s.outputs[0], rt.outputs[0], mp
+
+def add_time_driver(mapping_node, speed, mat):
+    fc = mat.node_tree.driver_add(f'nodes["{mapping_node.name}"].inputs[1].default_value', 0)
+    fc.driver.expression = f"frame/{FPS}*{speed}"
+
+def mat_fire(length, rmax):
+    m = bpy.data.materials.new("Fire_volume"); m.use_nodes = True; nt = m.node_tree
+    nt.nodes.remove(nt.nodes["Principled BSDF"]); out = nt.nodes["Material Output"]
+    s, r, mp = stream_coords(nt, 0, length, rmax)
+    sc_ = nt.nodes.new("ShaderNodeMapping"); sc_.inputs["Scale"].default_value = (0.09, 0.35, 0.35)
+    nt.links.new(mp.outputs[0], sc_.inputs["Vector"])
+    n1 = nt.nodes.new("ShaderNodeTexNoise"); n1.noise_dimensions = "3D"; n1.inputs["Scale"].default_value = 1.0
+    n1.inputs["Detail"].default_value = 10; n1.inputs["Roughness"].default_value = 0.62
+    if "Distortion" in n1.inputs: n1.inputs["Distortion"].default_value = 0.6
+    nt.links.new(sc_.outputs[0], n1.inputs["Vector"])
+    # radius envelope: allowed radius grows with s
+    env_r = nt.nodes.new("ShaderNodeMapRange"); env_r.inputs["From Min"].default_value = 0; env_r.inputs["From Max"].default_value = 1
+    env_r.inputs["To Min"].default_value = 0.9; env_r.inputs["To Max"].default_value = rmax
+    nt.links.new(s, env_r.inputs["Value"])
+    rn = nt.nodes.new("ShaderNodeMath"); rn.operation = "DIVIDE"; nt.links.new(r, rn.inputs[0]); nt.links.new(env_r.outputs[0], rn.inputs[1])
+    # noise-perturbed radial falloff
+    pert = nt.nodes.new("ShaderNodeMath"); pert.operation = "MULTIPLY_ADD"
+    nt.links.new(n1.outputs["Fac"], pert.inputs[0]); pert.inputs[1].default_value = 0.9; pert.inputs[2].default_value = 0.05
+    fall = nt.nodes.new("ShaderNodeMath"); fall.operation = "SUBTRACT"; nt.links.new(pert.outputs[0], fall.inputs[0]); nt.links.new(rn.outputs[0], fall.inputs[1])
+    dens = nt.nodes.new("ShaderNodeMapRange"); dens.inputs["From Min"].default_value = -0.05; dens.inputs["From Max"].default_value = 0.35
+    nt.links.new(fall.outputs[0], dens.inputs["Value"])
+    # along-length: hottest near origin, burns out towards the end
+    hot = nt.nodes.new("ShaderNodeMapRange"); hot.interpolation_type = "SMOOTHSTEP"
+    hot.inputs["From Min"].default_value = 0.0; hot.inputs["From Max"].default_value = 1.0
+    hot.inputs["To Min"].default_value = 1.0; hot.inputs["To Max"].default_value = 0.0
+    nt.links.new(s, hot.inputs["Value"])
+    start = nt.nodes.new("ShaderNodeMapRange"); start.inputs["From Min"].default_value = 0.0; start.inputs["From Max"].default_value = 0.04
+    nt.links.new(s, start.inputs["Value"])
+    e1 = nt.nodes.new("ShaderNodeMath"); e1.operation = "MULTIPLY"; nt.links.new(dens.outputs[0], e1.inputs[0]); nt.links.new(hot.outputs[0], e1.inputs[1])
+    e2 = nt.nodes.new("ShaderNodeMath"); e2.operation = "MULTIPLY"; nt.links.new(e1.outputs[0], e2.inputs[0]); nt.links.new(start.outputs[0], e2.inputs[1])
+    # temperature: blackbody 900..1900 K from noise*hot
+    tmp = nt.nodes.new("ShaderNodeMapRange"); tmp.inputs["To Min"].default_value = 850; tmp.inputs["To Max"].default_value = 1900
+    nt.links.new(e2.outputs[0], tmp.inputs["Value"])
+    bb = nt.nodes.new("ShaderNodeBlackbody"); nt.links.new(tmp.outputs[0], bb.inputs[0])
+    vol = nt.nodes.new("ShaderNodeVolumePrincipled")
+    vol.inputs["Color"].default_value = (0.05, 0.04, 0.035, 1)
+    dm = nt.nodes.new("ShaderNodeMath"); dm.operation = "MULTIPLY"; dm.inputs[1].default_value = 0.35
+    nt.links.new(e2.outputs[0], dm.inputs[0]); nt.links.new(dm.outputs[0], vol.inputs["Density"])
+    es = nt.nodes.new("ShaderNodeMath"); es.operation = "POWER"; es.inputs[1].default_value = 1.6
+    nt.links.new(e2.outputs[0], es.inputs[0])
+    es2 = nt.nodes.new("ShaderNodeMath"); es2.operation = "MULTIPLY"; es2.inputs[1].default_value = 60.0
+    nt.links.new(es.outputs[0], es2.inputs[0])
+    nt.links.new(es2.outputs[0], vol.inputs["Emission Strength"]); nt.links.new(bb.outputs[0], vol.inputs["Emission Color"])
+    nt.links.new(vol.outputs[0], out.inputs["Volume"])
+    add_time_driver(mp, 85.0, m)
+    return m
+
+def mat_smoke(length, rmax, r0):
+    m = bpy.data.materials.new("Smoke_volume"); m.use_nodes = True; nt = m.node_tree
+    nt.nodes.remove(nt.nodes["Principled BSDF"]); out = nt.nodes["Material Output"]
+    s, r, mp = stream_coords(nt, 0, length, rmax)
+    sc_ = nt.nodes.new("ShaderNodeMapping"); sc_.inputs["Scale"].default_value = (0.035, 0.09, 0.09)
+    nt.links.new(mp.outputs[0], sc_.inputs["Vector"])
+    n1 = nt.nodes.new("ShaderNodeTexNoise"); n1.inputs["Scale"].default_value = 1.0
+    n1.inputs["Detail"].default_value = 8; n1.inputs["Roughness"].default_value = 0.6
+    nt.links.new(sc_.outputs[0], n1.inputs["Vector"])
+    env_r = nt.nodes.new("ShaderNodeMapRange"); env_r.inputs["To Min"].default_value = r0; env_r.inputs["To Max"].default_value = rmax
+    nt.links.new(s, env_r.inputs["Value"])
+    rn = nt.nodes.new("ShaderNodeMath"); rn.operation = "DIVIDE"; nt.links.new(r, rn.inputs[0]); nt.links.new(env_r.outputs[0], rn.inputs[1])
+    pert = nt.nodes.new("ShaderNodeMath"); pert.operation = "MULTIPLY_ADD"
+    nt.links.new(n1.outputs["Fac"], pert.inputs[0]); pert.inputs[1].default_value = 1.1; pert.inputs[2].default_value = -0.05
+    fall = nt.nodes.new("ShaderNodeMath"); fall.operation = "SUBTRACT"; nt.links.new(pert.outputs[0], fall.inputs[0]); nt.links.new(rn.outputs[0], fall.inputs[1])
+    dens = nt.nodes.new("ShaderNodeMapRange"); dens.inputs["From Min"].default_value = 0.0; dens.inputs["From Max"].default_value = 0.4
+    nt.links.new(fall.outputs[0], dens.inputs["Value"])
+    fade = nt.nodes.new("ShaderNodeMapRange"); fade.interpolation_type = "SMOOTHSTEP"
+    fade.inputs["From Min"].default_value = 0.0; fade.inputs["From Max"].default_value = 1.0
+    fade.inputs["To Min"].default_value = 1.0; fade.inputs["To Max"].default_value = 0.15
+    nt.links.new(s, fade.inputs["Value"])
+    d1 = nt.nodes.new("ShaderNodeMath"); d1.operation = "MULTIPLY"; nt.links.new(dens.outputs[0], d1.inputs[0]); nt.links.new(fade.outputs[0], d1.inputs[1])
+    d2 = nt.nodes.new("ShaderNodeMath"); d2.operation = "MULTIPLY"; d2.inputs[1].default_value = 0.22
+    nt.links.new(d1.outputs[0], d2.inputs[0])
+    vol = nt.nodes.new("ShaderNodeVolumePrincipled")
+    vol.inputs["Color"].default_value = (0.09, 0.085, 0.08, 1)
+    vol.inputs["Anisotropy"].default_value = 0.3
+    nt.links.new(d2.outputs[0], vol.inputs["Density"])
+    nt.links.new(vol.outputs[0], out.inputs["Volume"])
+    add_time_driver(mp, 60.0, m)
+    return m
+
+FIRE_LEN, FIRE_R = 75.0, 7.0
+SMOKE_LEN, SMOKE_R = 420.0, 38.0
+fire = bpy.data.objects.new("Fire", cone("FireCone", FIRE_LEN, 1.6, FIRE_R + 2)); C_FX.objects.link(fire)
+fire.parent = ac; fire.location = FIRE_ORIGIN
+fire.data.materials.append(mat_fire(FIRE_LEN, FIRE_R))
+smoke = bpy.data.objects.new("Smoke", cone("SmokeCone", SMOKE_LEN, 3.0, SMOKE_R + 8)); C_FX.objects.link(smoke)
+smoke.parent = ac; smoke.location = FIRE_ORIGIN + Vector((-25.0, 0, 0))
+smoke.data.materials.append(mat_smoke(SMOKE_LEN, SMOKE_R, 4.0))
+# smoke trail should stay roughly level, not pitch with the aircraft (it lags behind): counter the pitch a bit
+for o in (fire, smoke): o.rotation_euler = (0, math.radians(11.0), 0)
+# flame light so the wing underside and gear glow
+fl = bpy.data.lights.new("FireGlow", "POINT"); fl.energy = 4.0e6; fl.color = (1.0, 0.45, 0.12); fl.shadow_soft_size = 4
+flo = bpy.data.objects.new("FireGlow", fl); C_FX.objects.link(flo); flo.parent = ac; flo.location = FIRE_ORIGIN + Vector((-10, 0, -1.0))
+
+# ---------------- cameras ----------------
+def cam(name, lens):
+    cd = bpy.data.cameras.new(name); cd.lens = lens; cd.clip_start = 0.5; cd.clip_end = 60000
+    o = bpy.data.objects.new(name, cd); C_CAM.objects.link(o); return o
+def look(o, target):
+    d = (target - o.location); o.rotation_euler = d.to_track_quat("-Z", "Y").to_euler()
+
+# A) chase: port side, slightly behind/above, handheld feel (helicopter-ish)
+chase = cam("CAM_chase", 85)
+for f in range(0, 30 * FPS + 1, 2):
+    t = f / FPS; p, fwd, pitch, roll = state(t)
+    left = Vector((-fwd.y, fwd.x, 0))
+    sh = Vector((math.sin(t*1.3)*0.6 + math.sin(t*3.1)*0.25, math.sin(t*1.7)*0.5, math.sin(t*2.3)*0.4))
+    chase.location = p + Vector((fwd.x, fwd.y, 0)) * (-30.0) + left * 105.0 + Vector((0, 0, 14.0)) + sh
+    look(chase, p + Vector((fwd.x, fwd.y, 0)) * (-18.0) + Vector((0, 0, 0.5)))
+    chase.keyframe_insert("location", frame=f); chase.keyframe_insert("rotation_euler", frame=f)
+
+# B) from below: on the ground under the path, ~18 m to the side, aircraft passes overhead
+T_BELOW = 6.0
+pb, fb, _, _ = state(T_BELOW)
+below = cam("CAM_below", 20)
+below.location = pb + Vector((-fb.y, fb.x, 0)) * 18.0 + Vector((0, 0, 1.6)) - pb.z * Vector((0, 0, 1)) + Vector((0, 0, 0))
+below.location.z = 1.6
+for f in range(int((T_BELOW-4)*FPS), int((T_BELOW+4)*FPS) + 1):
+    p, _, _, _ = state(f / FPS); look(below, p + Vector((0, 0, 2.0))); below.keyframe_insert("rotation_euler", frame=f)
+
+# C) tower: Tour Sud-ish position north of 26R, looking at the departure (placeholder position, verify)
+tower = cam("CAM_tower", 50)
+tower.location = Vector((-1700.0, 750.0, 75.0))
+for f in range(-90, 12 * FPS + 1, 2):
+    p, _, _, _ = state(f / FPS); look(tower, p + Vector((0, 0, 5.0))); tower.keyframe_insert("rotation_euler", frame=f)
+
+# ---------------- render settings ----------------
+sc.render.engine = "CYCLES"; sc.cycles.device = "CPU"
+sc.cycles.samples = 32; sc.cycles.use_denoising = True
+sc.cycles.volume_step_rate = 4.0; sc.cycles.volume_max_steps = 256
+sc.render.use_motion_blur = True; sc.render.motion_blur_shutter = 0.5
+sc.render.resolution_x, sc.render.resolution_y = 1280, 720
+bpy.ops.wm.save_as_mainfile(filepath=OUT)
+print("saved", OUT, "path length", round(TOTAL), "m, flight time", round(TOTAL / V, 1), "s")
+
+for i in range(0, len(JOBS), 3):
+    shot, frame, png = JOBS[i], int(JOBS[i+1]), JOBS[i+2]
+    sc.camera = bpy.data.objects[shot]; sc.frame_set(frame)
+    sc.render.filepath = png; sc.render.image_settings.file_format = "PNG"
+    bpy.ops.render.render(write_still=True); print("rendered", png)
