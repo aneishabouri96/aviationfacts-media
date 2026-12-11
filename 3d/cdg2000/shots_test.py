@@ -5,12 +5,19 @@ a = sys.argv[sys.argv.index("--")+1:] if "--" in sys.argv else sys.argv[1:]
 RWY, CONC, OUT = a[0], a[1], a[2]; SHOTS = a[3:] or ["chase", "aerial", "low"]
 bpy.ops.wm.open_mainfile(filepath=RWY, load_ui=False)
 sc = bpy.context.scene; root = bpy.data.objects["RWY26R"]
-with bpy.data.libraries.load(CONC, link=False) as (src, dst):
-    dst.objects = list(src.objects)
-coll = bpy.data.collections.new("Concorde"); sc.collection.children.link(coll)
-for o in dst.objects:
-    if o is not None: coll.objects.link(o)
-cr = bpy.data.objects["CONCORDE_ROOT"]
+if os.environ.get("CYCLES_GPU"):   # e.g. CYCLES_GPU=METAL on the MacBook Pro
+    pr = bpy.context.preferences.addons["cycles"].preferences; pr.compute_device_type = os.environ["CYCLES_GPU"]; pr.get_devices()
+    for dv in pr.devices: dv.use = dv.type != "CPU"
+    sc.cycles.device = "GPU"
+if CONC == "none":   # scene-only test frames without the (licensed, not in repo) Concorde
+    cr = bpy.data.objects.new("CONCORDE_ROOT", None); sc.collection.objects.link(cr)
+else:
+    with bpy.data.libraries.load(CONC, link=False) as (src, dst):
+        dst.objects = list(src.objects)
+    coll = bpy.data.collections.new("Concorde"); sc.collection.children.link(coll)
+    for o in dst.objects:
+        if o is not None: coll.objects.link(o)
+    cr = bpy.data.objects["CONCORDE_ROOT"]
 cr_base = cr.matrix_basis.copy()          # scale/rotation of the model fix
 holder = bpy.data.objects.new("CONCORDE_POS", None); sc.collection.objects.link(holder); holder.parent = root
 cr.parent = holder; cr.matrix_parent_inverse.identity(); cr.matrix_basis = cr_base
