@@ -66,3 +66,79 @@ Source: pexels.com. **Pexels License**: free to use, also commercially, no attri
 | f_plane_06.mp4 | 12 s | Jet drawing a contrail across a clear blue sky | https://www.pexels.com/video/34103198/ | Dave Planes | Pexels License |
 
 Note: I chose the motifs so they do not give away the 5 places (no snow/ice, Tibet, Korea or war scenes). Some aircraft show a small livery detail (winglet, tail), but there is no large airline name in frame.
+
+---
+
+# Chapter material (g–k): Tibet, Korea, war zones, Bermuda, Antarctica
+
+Videos: H.264 1080p, 30 fps, no audio, CRF 21. Photos: JPG, at most 2560 px on the long side. Downloaded 2026-12-11.
+
+**Attribution needed:** CC BY / CC BY-SA photos must be credited in the video description, e.g. "Photo: <author>, <licence>, via Wikimedia Commons". CC BY-SA also means: if the photo itself is changed, the changed version stays under the same licence.
+
+## g_tibet_* – Tibet (3U8633)
+
+| File | Shows | Source | Author | Licence |
+|---|---|---|---|---|
+| g_tibet_01.mp4 | Airliner cabin at cruise, rows of passengers, seat screens | https://www.pexels.com/video/13606918/ | K | Pexels License |
+| g_tibet_02.mp4 | Dark cabin during flight, bright window | https://www.pexels.com/video/13244559/ | K | Pexels License |
+| g_tibet_photo_01.jpg | Sichuan Airlines Airbus A319 B-6419 (the 3U8633 aircraft) on the ground at Guangzhou | https://commons.wikimedia.org/wiki/File:B-6419_-_Sichuan_Airlines_-_Airbus_A319-133_-_CAN_(16164721443).jpg | byeangel from Tsingtao, China | CC BY-SA 2.0 |
+| g_tibet_photo_02.jpg | Same aircraft B-6419 rolling, mountains behind | https://commons.wikimedia.org/wiki/File:Sichuan_Airlines_Airbus_A319-133_B-6419_(8741713602).jpg | byeangel from Tsingtao, China | CC BY-SA 2.0 |
+| g_tibet_photo_03.jpg | Lhasa Gonggar Airport terminal (2010) | https://commons.wikimedia.org/wiki/File:Lhasa_Airport.jpg | David Wong | CC BY 2.0 |
+| g_tibet_photo_04.jpg | Lhasa Gonggar Airport terminal front | https://commons.wikimedia.org/wiki/File:Lhasa_Gonggar_Airport_9.jpg | 钉钉 | CC BY-SA 4.0 |
+| g_tibet_photo_05.jpg | Himalaya peaks through an airliner window, sun on the wing | https://commons.wikimedia.org/wiki/File:Himalayan_mountains_from_Airplane_(October_2018)_1.jpg | IM3847 | CC BY-SA 4.0 |
+| g_tibet_photo_06.jpg | Mount Everest seen from a plane | https://commons.wikimedia.org/wiki/File:Mount_Everest_from_the_plane_(16984180369).jpg | Esin Üstün from Istanbul, Turkey | CC BY 2.0 |
+
+## h_korea_* – Korea
+
+| File | Shows | Source | Author | Licence |
+|---|---|---|---|---|
+| h_korea_01.mp4 | City lights at night through a cabin window, wing with light | https://www.pexels.com/video/31790003/ | Physical Pixel | Pexels License |
+| h_korea_02.mp4 | Night flight over a lit-up city, wing in silhouette | https://www.pexels.com/video/35626329/ | Asad Ansari | Pexels License |
+| h_korea_03.mp4 | Calm night flight: dark sky, thin orange band on the horizon, wing | https://www.pexels.com/video/10675969/ | shalender kumar | Pexels License |
+| h_korea_photo_01.jpg | THE famous ISS night photo: dark North Korea between lit-up China and South Korea (30 Jan 2014) | https://images.nasa.gov/details/iss038e038300 (ISS038-E-038300) | NASA, Expedition 38 crew | Public domain (NASA) |
+| h_korea_photo_04.jpg | Korean Peninsula and NE China at night from the ISS (14 Sep 2025), Seoul bottom left | https://images.nasa.gov/details/iss073e0824130 | NASA, Expedition 73 crew | Public domain (NASA) |
+| h_korea_photo_02.jpg | Cathay Pacific Boeing 777 on final approach | https://commons.wikimedia.org/wiki/File:Cathay_Pacific_B-KPM_Boeing_777,Final_approach_to_9L_Heathrow_(16515165266).jpg | Aleem Yousaf | CC BY-SA 2.0 |
+| h_korea_photo_03.jpg | Cathay Pacific Boeing 777-300ER in flight over water | https://commons.wikimedia.org/wiki/File:Cathay_Pacific_Boeing_777-367ER_B-KQO.jpg | E176 | CC BY-SA 4.0 |
+
+## i_war_* – War zones (MH17)
+
+| File | Shows | Source | Author | Licence |
+|---|---|---|---|---|
+| i_war_01.mp4 | Wall of departure screens in a terminal, travellers | https://www.pexels.com/video/12903821/ | K | Pexels License |
+| i_war_02.mp4 | International Arrivals board, red flight list (low angle) | https://www.pexels.com/video/4684084/ | Taryn Elliott | Pexels License |
+| i_war_03.mp4 | Empty waiting area at the gate, aircraft outside | https://www.pexels.com/video/4919561/ | Melvin Wong | Pexels License |
+| i_war_04.mp4 | Empty terminal with moving walkway | https://www.pexels.com/video/4919559/ | Melvin Wong | Pexels License |
+| i_war_photo_01.jpg | National MH17 Monument, Vijfhuizen: memorial wall and trees | https://commons.wikimedia.org/wiki/File:National_Monument_MH17_Vijfhuizen_(Q30084630)_-_4.jpg | Hay Kranen | CC BY 4.0 |
+| i_war_photo_02.jpg | National MH17 Monument, Vijfhuizen: wide view, meadow and trees | https://commons.wikimedia.org/wiki/File:National_Monument_MH17_Vijfhuizen_(Q30084630)_-_6.jpg | Hay Kranen | CC BY 4.0 |
+| i_war_photo_03.jpg | Finnair Airbus A350 OH-LWA in flight | https://commons.wikimedia.org/wiki/File:Airbus_A350-941_%27OH-LWA%27_Finnair_(22457807972).jpg | Alan Wilson from Stilton, Peterborough, Cambs, UK | CC BY-SA 2.0 |
+| i_war_photo_04.jpg | Finnair Airbus A350 OH-LWA in flight (second shot) | https://commons.wikimedia.org/wiki/File:Airbus_A350-941_%27OH-LWA%27_Finnair_(21848480474).jpg | Alan Wilson from Stilton, Peterborough, Cambs, UK | CC BY-SA 2.0 |
+
+## j_bermuda_* – Bermuda
+
+| File | Shows | Source | Author | Licence |
+|---|---|---|---|---|
+| j_bermuda_01.mp4 | Open ocean from above, teal water with foam | https://www.pexels.com/video/37532984/ | Ahmed | Pexels License |
+| j_bermuda_02.mp4 | Turquoise ocean surface from above | https://www.pexels.com/video/35098603/ | JIUN-JE LIN | Pexels License |
+| j_bermuda_03.mp4 | Small boat alone on deep blue open ocean, top-down | https://www.pexels.com/video/36710774/ | Efrem Efre | Pexels License |
+| j_bermuda_photo_01.jpg | TBM Avengers (VT-88) in flight, August 1945 | https://commons.wikimedia.org/wiki/File:TBM_Avengers_of_VT-88_in_flight_in_August_1945.jpg | USN | Public domain |
+| j_bermuda_photo_02.jpg | TBF Avengers in echelon formation over Norfolk, VA (WWII, archive print with border) | https://commons.wikimedia.org/wiki/File:TBF%27s_flying_in_perfect_echelon_formation_over_Norfolk,_VA_-_NARA_-_520770.jpg | Horace Bristol | Public domain |
+| j_bermuda_photo_03.jpg | PBM-3C Mariner flying boat in flight, 1942 | https://commons.wikimedia.org/wiki/File:PBM-3C_Mariner_in_flight_off_Virginia_in_September_1942.jpg | U.S. Navy | Public domain |
+| j_bermuda_photo_04.jpg | PBM-3 Mariner of VP-74 in flight, 1942 | https://commons.wikimedia.org/wiki/File:Martin_PBM-3_Mariner_of_VP-74_in_flight,_in_1942_(fsa.8b08013).jpg | U.S. Navy | Public domain |
+| j_bermuda_photo_05.jpg | L.F. Wade International Airport, Bermuda, aerial | https://commons.wikimedia.org/wiki/File:LF_Wade_International_Airport_-_Bermuda_(52277553756).jpg | formulanone | CC BY-SA 2.0 |
+
+## k_antarctica_* – Antarctica
+
+| File | Shows | Source | Author | Licence |
+|---|---|---|---|---|
+| k_antarctica_01.mp4 | NASA P-3 on the ice runway, Mount Erebus behind (4 s) | https://images.nasa.gov/details/GSFC_20140731_OIB_m11621_Across_the_Ross (0:42.1–0:46.4) | NASA Goddard | Public domain (NASA) |
+| k_antarctica_02.mp4 | NASA globe animation centred on Antarctica, zooms in on the Antarctic Peninsula (13 s; small orange markers) | https://images.nasa.gov/details/GSFC_20141027_McMurdo_Punta_m10028 (0:12.8–0:25.6) | NASA Goddard | Public domain (NASA) |
+| k_antarctica_03.mp4 | Pack-ice floes and dark water from straight above (IceBridge camera, 10 s; small timestamp top left) | https://images.nasa.gov/details/GSFC_20161208_Larsen_m12449_Scenic_nadirs (3:49.5–4:00) | NASA Goddard | Public domain (NASA) |
+| k_antarctica_photo_01.jpg | Qantas Boeing 787-9 VH-ZNA in flight | https://commons.wikimedia.org/wiki/File:Boeing_787-9_%E2%80%98VH-ZNA%E2%80%99_QANTAS.jpg | Alan Wilson | CC BY-SA 4.0 |
+| k_antarctica_photo_02.jpg | Mount Erebus on Ross Island across the sea | https://commons.wikimedia.org/wiki/File:Mount_Erebus_on_Ross_Island,_Antarctica.jpg | owamux | CC BY 2.0 |
+| k_antarctica_photo_03.jpg | Mount Erebus from the air, steam plume | https://commons.wikimedia.org/wiki/File:Mount_Erebus_Aerial_2.jpg | jeaneeem | CC BY 2.0 |
+| k_antarctica_photo_04.jpg | USAF C-17 on Phoenix Airfield, McMurdo, at dusk | https://commons.wikimedia.org/wiki/File:2019Sept6-Phoenix-Airfield-C-17-HR.jpg | United States Antarctic Program | Public domain |
+| k_antarctica_photo_05.jpg | C-17 on the ice runway near McMurdo | https://commons.wikimedia.org/wiki/File:C-17_on_Runway_(10838247726).jpg | NASA Goddard Space Flight Center from Greenbelt, MD, USA | Public domain |
+
+Not found: Pexels has no clip of oxygen masks dropping in an airliner (only boarding / medical oxygen). Instead there are two cabin-at-cruise clips (g_tibet_01/02).
+
+Photos (*_photo_*.jpg) are in the subfolder `fotos/`.
