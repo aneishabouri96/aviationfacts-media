@@ -1,5 +1,5 @@
 # AF4590 3.9 map: IGN 2000 orthophoto (Licence Ouverte 2.0, "Source: IGN"), growing flight track CDG 26R -> Gonesse, heading for Le Bourget.
-# Track = same geometry as the hook 3D flight path (hook.py): lift-off 3,000 m from 26R east end at 16:43:13, quadratic curve to the crash site, ~96 m/s.
+# Track = same geometry as the hook 3D flight path (hook.py): lift-off 3,000 m from 26R east end at 16:43:22 (BEA interim: main gear leaves ground 14:43:22 UTC), quadratic curve to the crash site, ~96 m/s.
 import sys, math, json, subprocess
 from PIL import Image, ImageDraw, ImageFont, ImageEnhance
 sys.path.insert(0,'/tmp/af/src'); import gfx3
@@ -19,7 +19,7 @@ LIFT=(U[0]*3000,U[1]*3000); P1=(U[0]*5600,U[1]*5600); CRASH=(-10134.0,-1470.0)
 def bez(s): return tuple((1-s)**2*LIFT[i]+2*(1-s)*s*P1[i]+s**2*CRASH[i] for i in range(2))
 N=2000; pts=[bez(i/N) for i in range(N+1)]; cum=[0.0]
 for i in range(N): cum.append(cum[-1]+math.dist(pts[i],pts[i+1]))
-T_LIFT=16*3600+43*60+13; T_END=gfx3.ZERO; T_ROLL=16*3600+42*60+31
+T_LIFT=16*3600+43*60+22; T_END=gfx3.ZERO; T_ROLL=16*3600+42*60+31
 SPD=cum[-1]/(T_END-T_LIFT)
 def track(tod):
     """list of world points flown up to time tod (ground roll + air)"""

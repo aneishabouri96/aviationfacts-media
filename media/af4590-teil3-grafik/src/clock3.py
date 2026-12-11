@@ -3,15 +3,16 @@
 # mode 'sync': clock is interpolated linearly between this anchor and the next (used from 16:42:17 on).
 def T(h,m,s): return h*3600+m*60+s
 ANCHORS=[
- (0.0,   T(15,58,27),'jump'),   # 3.1 crew enters cockpit / first radio call
+ (0.0,   T(15,58,0), 'jump'),   # 3.1 start: script mark 15:58
  (61.4,  T(16,12,23),'jump'),   # 3.2 CVR starts
  (93.0,  T(16,14,0), 'jump'),   # V1/VR briefing
  (126.5, T(16,20,0), 'jump'),   # 3.3 load sheet
  (132.8, T(16,22,0), 'jump'),   # "structural limit"
- (143.1, T(16,25,54),'jump'),   # engines running
+ (143.1, T(16,25,0), 'jump'),   # engines running (script mark 16:25)
  (147.3, T(16,34,0), 'jump'),   # 3.4 taxi
  (167.4, T(16,37,0), 'jump'),   # 3.5 seven minutes
  (188.4, T(16,40,2), 'jump'),   # 3.6 line-up
+ (206.6, T(16,41,0), 'jump'),   # brakes check (script mark 16:41)
  (214.6, T(16,42,17),'sync'),   # cleared for take-off -> seconds mode
  (220.5, T(16,42,31),'sync'),   # brakes released ("top")
  (233.1, T(16,43,3.7),'sync'),  # V1
