@@ -8,6 +8,10 @@ Clips: H.264, no audio, CRF 23. Times = position in the source video.
 |---|---|---|---|---|---|---|---|---|
 | a_iss_day_01.mp4 | 25 s | 1920×1080 | Earth's limb from the ISS, blue ocean and cloud bands, slow drift | jsc2021m000138_4K_Earth_Views_Extended_Cut_for_Earth_Day_ 2021_210422-4KMP4 | 4K Earth Views Extended Cut for Earth Day 2021 | 2021-04-22 (filmed 2019–2020) | 0:40–1:05 | Public domain (NASA) |
 | a_iss_day_02.mp4 | 30 s | 1920×1080 | Looking straight down from the ISS: desert coastline, mountains, clouds | same as above | same | same | 2:40–3:10 | Public domain (NASA) |
+| a_iss_day_03.mp4 | 18 s | 1920×1080 | ISS time-lapse: Sahara desert turning into the Mediterranean coast, ISS solar array in the corner | jsc2022m000172_Earth_in_4K_Expedition_65_Edition | Earth from Space in 4K – Expedition 65 Edition | 2022-08-05 (filmed Apr–Oct 2021) | 12:44–13:02 | Public domain (NASA) |
+| a_iss_day_04.mp4 | 18 s | 1920×1080 | ISS time-lapse: large storm spiral (cyclone) passing below | same as above | same | same | 13:10–13:28 | Public domain (NASA) |
+| a_iss_day_05.mp4 | 14 s | 1920×1080 | ISS time-lapse: Nile, Sinai Peninsula, Gulf of Suez and Gulf of Aqaba, Red Sea | same as above | same | same | 14:06–14:20 | Public domain (NASA) |
+| a_iss_day_06.mp4 | 16 s | 1920×1080 | Clean curve of the Earth's limb over clouds and ocean, slow drift | same as above | same | same | 19:06–19:22 | Public domain (NASA) |
 | b_iss_night_01.mp4 | 18 s | 1920×1080 | Night pass: city lights from the ISS, ends with sunrise on the horizon | jsc2022m000172_Earth_in_4K_Expedition_65_Edition | Earth from Space in 4K – Expedition 65 Edition | 2022-08-05 (filmed Apr–Oct 2021) | 8:20–8:38 | Public domain (NASA) |
 | b_iss_night_02.mp4 | 34 s | 1920×1080 | Night pass: city lights and coastline, ISS robotic arm (Canadarm2) in frame | same as above | same | same | 14:26–15:00 | Public domain (NASA) |
 | b_iss_night_03.mp4 | 18 s | 1920×1080 | Night pass: city lights, airglow on the horizon, start of sunrise, robotic arm in silhouette | same as above | same | same | 18:44–19:02 | Public domain (NASA) |
