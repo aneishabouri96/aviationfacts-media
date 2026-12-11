@@ -35,10 +35,16 @@ SH = {
   "aerial": dict(pos=(1500, 0, 0), cam=((1250, -330, 190), (1560, 0, 0), 55)),
   "terminal": dict(pos=(1500, 0, 0), cam=((1150, -700, 120), (2400, -1500, 10), 40)),
   "gonesse":  dict(pos=(1500, 0, 0), cam=((9200, -600, 260), (11500, 1500, 0), 32)),
+  "t1":     dict(pos=(1500, 0, 0), cam=((4560, -1790, 55), (4894, -2145, 12), 35)),
+  "village": dict(pos=(1500, 0, 0), cam=((10950, 1150, 30), (11450, 1500, 2), 35)),
   "low":    dict(pos=(1500, 0, 0), cam=((1760, -30, 0.6), (1505, 2, 4), 85)),
 }
 sc.render.resolution_x, sc.render.resolution_y = 1920, 1080
 sc.cycles.samples = int(os.environ.get("SPP", 64))
+if os.environ.get("EXPO"): sc.view_settings.exposure = float(os.environ["EXPO"])
+if os.environ.get("LOOK"):
+    try: sc.view_settings.look = os.environ["LOOK"]
+    except Exception as e: print("look", e)
 # ground stance at frame 250: mains 0.41 m up at x=-5.72, nose wheel 1.47 m up at x=12.46 -> pitch nose down
 from mathutils import Matrix
 TH = math.atan2(1.47-0.41, 12.46+5.72)

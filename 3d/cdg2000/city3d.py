@@ -98,6 +98,11 @@ def roof_material(S):
     return m
 
 def make_buildings(S, coll, dem):
+    if not os.environ.get("BUILDINGS_V1"):
+        import importlib.util
+        sp = importlib.util.spec_from_file_location("buildings2", os.path.join(os.path.dirname(os.path.abspath(__file__)), "buildings2.py"))
+        b2 = importlib.util.module_from_spec(sp); sp.loader.exec_module(b2)
+        return b2.make_buildings(S, coll, dem, world_to_lonlat)
     d = json.load(open(os.path.join(S["dd"], "city.json")))
     W, H = S["J"]["width_px"], S["J"]["height_px"]; P = S["P"]
     def uv_of(x, y):
