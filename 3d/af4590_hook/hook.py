@@ -723,7 +723,7 @@ else:
     sc.cycles.max_bounces = 6; sc.cycles.volume_bounces = 0
 if hasattr(sc.cycles, "volume_biased"): sc.cycles.volume_biased = os.environ.get("VBIASED", "1") == "1"   # ray marching, much faster for fire/smoke
 VOL_SET = (sc.cycles.volume_step_rate, sc.cycles.volume_max_steps)
-bpy.ops.wm.save_as_mainfile(filepath=OUT)
+if not os.environ.get("NOSAVE"): bpy.ops.wm.save_as_mainfile(filepath=OUT)
 print("saved", OUT, "path length", round(TOTAL), "m, flight time", round(TOTAL / V, 1), "s")
 
 import importlib.util as _iu2
