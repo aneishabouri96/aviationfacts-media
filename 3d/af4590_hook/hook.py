@@ -572,7 +572,7 @@ for f in range(0, int(T_END * FPS) + 1, 2):
     left = Vector((-fwd.y, fwd.x, 0))
     sh = Vector((math.sin(t*1.3)*0.6 + math.sin(t*3.1)*0.25, math.sin(t*1.7)*0.5, math.sin(t*2.3)*0.4))
     chase.location = p + Vector((fwd.x, fwd.y, 0)) * (-20.0) + left * 150.0 + Vector((0, 0, -12.0)) + sh
-    look(chase, p + Vector((fwd.x, fwd.y, 0)) * (-18.0) + Vector((0, 0, 0.5)))
+    look(chase, p + Vector((fwd.x, fwd.y, 0)) * float(os.environ.get("CHASE_AIM", "-4.0")) + Vector((0, 0, 0.5)))
     chase.keyframe_insert("location", frame=f); chase.keyframe_insert("rotation_euler", frame=f)
 
 # B) from below: on the ground under the path, ~18 m to the side, aircraft passes overhead
@@ -622,7 +622,7 @@ for f in range(0, int(T_END * FPS) + 1, 2):
     t = f / FPS; p, fwd, _, _ = state(t); left = Vector((-fwd.y, fwd.x, 0)); fw = Vector((fwd.x, fwd.y, 0))
     drift = 40.0 - (t - 27.0) * 3.0          # slowly falls behind: aircraft overtakes
     front.location = p + fw * drift + left * 85.0 + Vector((0, 0, -10.0 + math.sin(t * 0.9) * 1.5))
-    look(front, p + fw * (-10.0)); front.keyframe_insert("location", frame=f); front.keyframe_insert("rotation_euler", frame=f)
+    look(front, p + fw * float(os.environ.get("FRONT_AIM", "3.0"))); front.keyframe_insert("location", frame=f); front.keyframe_insert("rotation_euler", frame=f)
 # H) rear: behind and above, looking along the trail towards Le Bourget / Gonesse
 rear = cam("CAM_rear", 40)
 for f in range(0, int(T_END * FPS) + 1, 2):
