@@ -290,11 +290,27 @@ if FIRE_VDB and os.path.exists(FIRE_VDB):
     fpow = vt.nodes.new("ShaderNodeMath"); fpow.operation = "POWER"; fpow.inputs[1].default_value = float(os.environ.get("SIM_FPOW", "3.0"))
     vt.links.new(af.outputs["Fac"], fpow.inputs[0])
     vt.links.new(fpow.outputs[0], emul.inputs[0]); vt.links.new(emul.outputs[0], pv.inputs["Emission Strength"])
-    tm = vt.nodes.new("ShaderNodeMapRange"); tm.inputs["To Min"].default_value = 1150; tm.inputs["To Max"].default_value = 2000
-    vt.links.new(af.outputs["Fac"], tm.inputs["Value"])
-    bbn = vt.nodes.new("ShaderNodeBlackbody"); vt.links.new(tm.outputs[0], bbn.inputs[0]); vt.links.new(bbn.outputs[0], pv.inputs["Emission Color"])
+    # hot flame colour from the flame grid: dark red edge -> red -> orange -> yellow -> white-yellow core
+    fr = vt.nodes.new("ShaderNodeMapRange"); fr.inputs["From Min"].default_value = float(os.environ.get("SIM_FMIN", "0.05"))
+    fr.inputs["From Max"].default_value = float(os.environ.get("SIM_FMAX", "0.8"))
+    vt.links.new(af.outputs["Fac"], fr.inputs["Value"])
+    cr_ = vt.nodes.new("ShaderNodeValToRGB"); el = cr_.color_ramp.elements
+    el[0].position = 0.0; el[0].color = (0.35, 0.012, 0.0, 1); el[1].position = 1.0; el[1].color = (1.0, 0.93, 0.72, 1)
+    for pos, c in ((0.22, (1.0, 0.06, 0.0, 1)), (0.45, (1.0, 0.25, 0.01, 1)), (0.7, (1.0, 0.6, 0.08, 1)), (0.88, (1.0, 0.82, 0.35, 1))):
+        e = el.new(pos); e.color = c
+    vt.links.new(fr.outputs[0], cr_.inputs[0]); vt.links.new(cr_.outputs["Color"], pv.inputs["Emission Color"])
+    # emission rises steeply towards the core so the centre "glows"
+    vt.links.remove(emul.inputs[0].links[0]) if emul.inputs[0].links else None
+    ep = vt.nodes.new("ShaderNodeMath"); ep.operation = "POWER"; ep.inputs[1].default_value = float(os.environ.get("SIM_FPOW", "2.0"))
+    vt.links.new(fr.outputs[0], ep.inputs[0]); vt.links.new(ep.outputs[0], emul.inputs[0])
+    # less smoke where it burns hottest (flame zone is mostly glowing gas, smoke grows behind)
+    inv = vt.nodes.new("ShaderNodeMath"); inv.operation = "SUBTRACT"; inv.inputs[0].default_value = 1.0
+    vt.links.new(fr.outputs[0], inv.inputs[1])
+    dk = vt.nodes.new("ShaderNodeMath"); dk.operation = "MULTIPLY"
+    vt.links.new(dmul.outputs[0], dk.inputs[0]); vt.links.new(inv.outputs[0], dk.inputs[1])
+    vt.links.new(dk.outputs[0], pv.inputs["Density"])
     vt.links.new(pv.outputs[0], vt.nodes["Material Output"].inputs["Volume"])
-    vd.materials.append(vm)
+    vm.cycles.volume_interpolation = "CUBIC"; vd.materials.append(vm)
     fire.hide_render = True; smoke.hide_render = os.environ.get("KEEP_SMOKE") != "1"
 # flame light so the wing underside and gear glow
 fl = bpy.data.lights.new("FireGlow", "POINT"); fl.energy = 3.0e5; fl.color = (1.0, 0.45, 0.12); fl.shadow_soft_size = 4
@@ -340,18 +356,40 @@ det.rotation_euler = (Vector((-6.0, 3.0, 2.0)) - Vector(det.location)).to_track_
 fx = cam("CAM_fxdev", 28); fx.parent = ac; fx.location = (-30.0, 70.0, 6.0)
 fx.rotation_euler = (Vector((-55.0, 4.0, 10.0)) - Vector(fx.location)).to_track_quat("-Z", "Y").to_euler()
 # ---------------- render settings ----------------
+def add_glare():
+    ng = getattr(sc, "compositing_node_group", None)
+    if not ng: return
+    out = [n for n in ng.nodes if n.bl_idname == "NodeGroupOutput"][0]
+    src = out.inputs[0].links[0].from_socket
+    gl = ng.nodes.new("CompositorNodeGlare")
+    for k, v in (("Type", os.environ.get("GLOW_TYPE", "Bloom")), ("Quality", "High")):
+        try: gl.inputs[k].default_value = v
+        except Exception as e: print("glare", k, e)
+    for name, val in (("Threshold", float(os.environ.get("GLOW_THR", "1.0"))), ("Strength", float(os.environ.get("GLOW_STR", "0.6"))), ("Size", 0.7)):
+        if name in gl.inputs:
+            try: gl.inputs[name].default_value = val
+            except Exception: pass
+    ng.links.new(src, gl.inputs["Image"]); ng.links.new(gl.outputs["Image"], out.inputs[0])
+    print("glare inputs", [i.name for i in gl.inputs])
+if os.environ.get("GLOW", "1") == "1":
+    try: add_glare()
+    except Exception as e: print("GLARE FAIL", e)
 HAZE = float(os.environ.get("HAZE", "0.3"))
 ng = getattr(sc, "compositing_node_group", None)
 if ng:
     for n in ng.nodes:
         if n.bl_idname == "ShaderNodeMath" and n.operation == "MULTIPLY": n.inputs[1].default_value = HAZE
-sc.view_settings.exposure = float(os.environ.get("EXPOSURE", "-1.4"))
+sc.view_settings.exposure = float(os.environ.get("EXPOSURE", "-1.0"))
+if os.environ.get("VIEW", "Khronos PBR Neutral"):
+    sc.view_settings.view_transform = os.environ.get("VIEW", "Khronos PBR Neutral")
+    try: sc.view_settings.look = os.environ.get("LOOK", "None")
+    except Exception as e: print("look", e)
 sc.render.engine = "CYCLES"; sc.cycles.device = "CPU"
 Q = os.environ.get("QUALITY", "test")
 sc.cycles.use_denoising = True
 sc.render.motion_blur_shutter = 0.5
 if Q == "test":
-    sc.cycles.samples = 16; sc.cycles.volume_step_rate = 8.0; sc.cycles.volume_max_steps = 96
+    sc.cycles.samples = 24; sc.cycles.volume_step_rate = float(os.environ.get("VSTEP", "3.0")); sc.cycles.volume_max_steps = 192
     sc.render.use_motion_blur = False; sc.render.resolution_x, sc.render.resolution_y = 960, 540
     sc.cycles.max_bounces = 4; sc.cycles.volume_bounces = 0
 else:
