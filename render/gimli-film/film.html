@@ -20,7 +20,7 @@ const SHOTS={
  open:'shot=open&dur=9&tl=99&tr=99&dim=99', engOn:'shot=engine&dur=3&tl=99&tr=99&dim=99', quit:'shot=open&dur=7&tl=2.4&tr=4.0&dim=5.2',
  sideOff:'shot=side&dur=6&tl=-99&tr=-99&dim=-99', frontOff:'shot=front&dur=8&tl=-99&tr=-99&dim=-99', awayOff:'shot=away&dur=7&tl=-99&tr=-99&dim=-99',
  reg:'shot=reg&dur=8&tl=99&tr=99&dim=99', climb:'shot=open&dur=6&tl=99&tr=99&dim=99', engDown:'shot=engine&dur=5.5&tl=1.2&tr=99&dim=99', rightQuit:'shot=open&dur=5&tl=-99&tr=1.0&dim=2.4',
- slip:'shot=front&dur=18&tl=-99&tr=-99&dim=-99&slip=1', sideOff2:'shot=side&dur=7&tl=-99&tr=-99&dim=-99'};
+ slip:'shot=front&dur=18&tl=-99&tr=-99&dim=-99&slip=1&gear=1', sideOff2:'shot=side&dur=7&tl=-99&tr=-99&dim=-99'};
 // ---------- drawing helpers ----------
 function bg(c=NAVY){g.fillStyle=c;g.fillRect(0,0,W,H);}
 function vign(a=.5){const gr=g.createRadialGradient(W/2,H/2,H*.35,W/2,H/2,H*.95);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,`rgba(0,0,0,${a})`);g.fillStyle=gr;g.fillRect(0,0,W,H);}
