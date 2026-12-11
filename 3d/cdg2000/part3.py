@@ -321,7 +321,8 @@ def clean_ground(shot):
     oldm = next((m for m in ter.data.materials if m and m.name.startswith("Ground_cdg2000_z17")), None)
     if oldm is None: return
     photo = next((n.image for n in oldm.node_tree.nodes if n.type == "TEX_IMAGE" and n.image and n.image.size[0] > 10000), None)
-    zl = {"taxi_top": [(float(os.environ.get("TAXI_S", 1700.0)), 180.0, 300.0)],
+    zl = {"taxi_anim": [(float(os.environ.get("TAXI_S", 1600.0)) + 60.0, 220.0, 360.0)], "lineup_anim": [(TOTAL - 60.0, 200.0, 320.0), (TOTAL - 330.0, 150.0, 260.0)],
+          "taxi_top": [(float(os.environ.get("TAXI_S", 1700.0)), 180.0, 300.0)],
           "lineup": [(TOTAL - 60.0, 200.0, 320.0), (TOTAL - 330.0, 150.0, 260.0)]}.get(shot, [])
     zones = []
     for (s_, r0, r1) in zl:
@@ -334,7 +335,7 @@ def clean_ground(shot):
                                 mask_path=mp if os.path.exists(mp) else None, zones=zones, asphalt_v2=True)
     for i, m in enumerate(ter.data.materials):
         if m is oldm: ter.data.materials[i] = nm
-    if shot in ("taxi_top", "lineup"): taxiway_ribbon(s0=float(os.environ.get("RIBBON_S0", 200.0)))
+    if shot in ("taxi_top", "lineup", "taxi_anim", "lineup_anim"): taxiway_ribbon(s0=float(os.environ.get("RIBBON_S0", 200.0)))
     print("clean ground", shot, "zones", len(zones))
 
 def holding_bar(name, x, y, hd):
@@ -389,6 +390,28 @@ if SHOT in ("dc10_takeoff", "b747_takeoff"):
         put(r, X0 + s_, 0.0, 0.0, pitch=math.radians(pdeg), pivot=pv, lift=h)
         t.location = (X0 + s_, 0.0, ground_z(X0 + s_, 0.0) + h + 5.0)
         print(f"frame {f}: t={tt:.1f}s s={s_:.0f} m h={h:.1f} m pitch={pdeg:.1f}")
+elif SHOT == "taxi_anim":
+    # 3.4 as motion: Concorde taxiing along the outer parallel toward 26R at ~9 m/s (~18 kt), camera high above,
+    # drifting with the aircraft (slightly slower, so the aircraft slowly crosses the frame)
+    S0 = float(os.environ.get("TAXI_S", 1600.0)); V = float(os.environ.get("TAXI_V", 9.0))
+    p, hd, z = place(S0)
+    c, t = cam("CAM_taxi", (p.x + 40, p.y - 25, z + 230), (p.x - 25, p.y, z), 50)
+    def POSE(f):
+        tt = (f - 1)/30.0; p_, hd_, z_ = place(S0 + V*tt)
+        pc, _ = at(S0 + 0.85*V*tt)
+        c.location = (pc.x + 40, pc.y - 25, z + 230); t.location = (pc.x - 25, pc.y, z)
+elif SHOT == "lineup_anim":
+    # 3.6 as motion: Concorde comes off the link, turns onto 26R and stops at the brake-release point; the AF 747
+    # holds short behind it. Deceleration to a stop over the last 120 m (~25 s).
+    bx, by = float(os.environ.get("B747_X", 57.0)), float(os.environ.get("B747_Y", -128.0))
+    r = other("B747_AF"); put(r, bx, by, math.radians(float(os.environ.get("B747_HD", 90.0))))
+    D = float(os.environ.get("LINEUP_D", 120.0)); TT = float(os.environ.get("LINEUP_T", 25.0))
+    p, hd, z = place(S_LINEUP - D)
+    c, t = cam("CAM_lineup", (float(os.environ.get("CAM_X", 262.0)), float(os.environ.get("CAM_Y", 78.0)), z + float(os.environ.get("CAM_Z", 5.0))),
+               (68.0, -50.0, z + 5.0), float(os.environ.get("LENS", 60)))
+    def POSE(f):
+        tt = min(TT, (f - 1)/30.0); u = tt/TT
+        place(S_LINEUP - D*(1 - u)**2)       # constant deceleration to rest
 elif SHOT in ("dc10_roll", "b747_roll"):
     # 3.5: Continental DC-10 (then AF 747) on its take-off run on 26R, roaring past a low camera beside the runway
     holder.location = (5000, 3000, -500)
@@ -422,7 +445,7 @@ else:
 sc.camera = c
 if "B747_AF" in bpy.data.collections and not os.environ.get("OLD_GEAR"): gear747()
 if not os.environ.get("OLD_GROUND"): clean_ground(SHOT)
-if SHOT in ("lineup", "taxi_top") and not os.environ.get("NO_HOLD"): holding_bar("Hold_26R_link", 57.0, -90.0, math.pi/2)
+if SHOT in ("lineup", "taxi_top", "lineup_anim") and not os.environ.get("NO_HOLD"): holding_bar("Hold_26R_link", 57.0, -90.0, math.pi/2)
 GRASS = set(os.environ.get("GRASS", "").split(","))
 if SHOT in GRASS:
     bpy.context.view_layer.update(); mod("grass").add_grass(sc, c)
