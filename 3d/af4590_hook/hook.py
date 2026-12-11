@@ -706,6 +706,21 @@ if os.environ.get("VIEW", "Khronos PBR Neutral"):
     try: sc.view_settings.look = os.environ.get("LOOK", "None")
     except Exception as e: print("look", e)
 sc.render.engine = "CYCLES"; sc.cycles.device = "CPU"
+if os.environ.get("CYCLES_GPU") == "1":   # OptiX/CUDA (RunPod, PC) or Metal (Mac)
+    cp_ = bpy.context.preferences.addons["cycles"].preferences
+    for typ in (os.environ.get("GPU_TYPE", ""), "OPTIX", "CUDA", "METAL"):
+        if not typ: continue
+        try:
+            cp_.compute_device_type = typ; cp_.get_devices()
+            devs = [d for d in cp_.devices if d.type == typ]
+            if devs:
+                for d in cp_.devices: d.use = (d.type == typ)
+                sc.cycles.device = "GPU"; print("GPU", typ, [d.name for d in devs]); break
+        except Exception as e: print("gpu", typ, e)
+    if cp_.compute_device_type == "METAL":   # Metal textures max 16384 px: shrink oversized images
+        for im in bpy.data.images:
+            if im.size[0] > 16384 or im.size[1] > 16384:
+                f_ = 16384.0 / max(im.size[0], im.size[1]); im.scale(int(im.size[0] * f_), int(im.size[1] * f_)); print("shrunk", im.name)
 Q = os.environ.get("QUALITY", "test")
 sc.cycles.use_denoising = True
 sc.render.motion_blur_shutter = 0.5
