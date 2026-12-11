@@ -1,3 +1,4 @@
+import os
 """Detailed buildings for the CDG 2000 scene (v2): building types, window-grid facades, pitched roofs on houses,
 parapets and rooftop plant on flat roofs. Data: IGN BD TOPO (Licence Ouverte 2.0)."""
 import bpy, bmesh, json, math, os, random
@@ -252,7 +253,13 @@ def make_buildings(S, coll, dem, world_to_lonlat, blist=None, photo="cdg2000_z17
         cx0 = sum(p[0] for p in pts)/len(pts); cy0 = sum(p[1] for p in pts)/len(pts)
         airport = (-6500 < cx0 < 1500 and -3200 < cy0 < 4200)
         t = classify(b, airport)
-        if airport and 26000 < abs(b["area"]) < 34000 and abs(cx0 + 5050) < 150 and abs(cy0 - 1746) < 150: t = BLOCK   # Terminal 1: raw concrete
+        if airport and 26000 < abs(b["area"]) < 34000 and abs(cx0 + 5050) < 150 and abs(cy0 - 1746) < 150:   # Terminal 1: dedicated model in t1.py
+            if not os.environ.get("T1_V1"): continue
+            t = BLOCK
+        if airport and not os.environ.get("T1_V1") and 2300 < abs(b["area"]) < 2800 and any(math.hypot(cx0 - sx, cy0 - sy) < 30 for sx, sy in ((-5214, 1904), (-4917, 1934), (-5238, 1609), (-5284, 1761), (-4838, 1639))):
+            continue   # T1 satellites: dedicated model in t1.py
+        if airport and not os.environ.get("T1_V1") and 1300 < abs(b["area"]) < 1700 and math.hypot(cx0 + 4825, cy0 - 1626) < 25:
+            continue   # post-2000 block on satellite 7 site
         stats[t] += 1
         zs = [dem.at(*world_to_lonlat(S, x, y)) for x, y in pts[::max(1, len(pts)//(6 if details else 3))]]
         zb = min(zs) - 0.8; h = max(2.5, b["h"]); zg = max(zs); zt = zg + h

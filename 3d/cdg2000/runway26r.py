@@ -302,7 +302,13 @@ if os.path.exists(j17):
         for st, ob in ORTHO_OBS.items():
             if ob and st in TERR: bpy.data.objects.remove(ob)
         if os.path.exists(os.path.join(DATA, "city.json")): city3d.make_buildings(S, C_ENV, DEM17)
+        if not os.environ.get("T1_V1"):
+            _st = importlib.util.spec_from_file_location("t1", os.path.join(os.path.dirname(os.path.abspath(__file__)), "t1.py")); _t1 = importlib.util.module_from_spec(_st); _st.loader.exec_module(_t1)
+            _t1.make_t1(S, C_ENV, DEM17, city3d.world_to_lonlat)
         if os.path.exists(os.path.join(DATA, "veg.json")) and not os.environ.get("NO_TREES"): city3d.make_trees(S, C_ENV, DEM17)
+        if os.path.exists(os.path.join(DATA, "roads.json")) and not os.environ.get("NO_ROADS"):
+            _sr = importlib.util.spec_from_file_location("roads", os.path.join(os.path.dirname(os.path.abspath(__file__)), "roads.py")); _rd = importlib.util.module_from_spec(_sr); _sr.loader.exec_module(_rd)
+            _rd.make_roads(S, C_ENV)
         _a320 = os.environ.get("A320_GLB", "/mnt/project-files/3d/modelle/airbus_a320-200_v2.glb")
         if os.path.exists(_a320) and not os.environ.get("NO_APRON"):
             _sa = importlib.util.spec_from_file_location("apron", os.path.join(os.path.dirname(os.path.abspath(__file__)), "apron.py")); _ap = importlib.util.module_from_spec(_sa); _sa.loader.exec_module(_ap)
