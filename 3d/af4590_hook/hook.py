@@ -14,7 +14,8 @@ FPS = 30
 bpy.ops.wm.open_mainfile(filepath=BASE)
 sc = bpy.context.scene
 sc.render.fps = FPS
-sc.frame_start, sc.frame_end = -90, 30 * FPS
+F_MIN, F_MAX = -360, 80 * FPS          # Blender scene frames cannot be negative; keys/renders use these directly
+sc.frame_start, sc.frame_end = 0, F_MAX
 
 def coll(name):
     c = bpy.data.collections.new(name); sc.collection.children.link(c); return c
@@ -43,6 +44,7 @@ def at_dist(d):
     return pts[lo].lerp(pts[hi], f), (pts[hi]-pts[lo]).normalized()
 # terrain (IGN RGE ALTI via city3d.py), relative to the east end of 26R; flight height is kept above smoothed terrain
 TERR = None
+TERR0 = None
 CDG = os.environ.get("CDG_DIR", os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "cdg2000"))
 try:
     sys.path.insert(0, CDG); import city3d
@@ -51,6 +53,8 @@ try:
     _d14 = city3d.DEM(os.path.join(CDG, "data", "dem14.bil"), 1400, 1000, 2.24, 48.835, 2.86, 49.14, Z0)
     def TERR(x, y):
         return (sum(_d14.at(*city3d.world_to_lonlat(S_, x+dx, y+dy)) for dx, dy in ((0, 0), (300, 0), (-300, 0), (0, 300), (0, -300))) / 5.0) * (1 - city3d.runway_flatten(x, y))
+    def TERR0(x, y):
+        return _d14.at(*city3d.world_to_lonlat(S_, x, y)) * (1 - city3d.runway_flatten(x, y))
     print("terrain on, crash site rel. height", round(TERR(-10134, -1470), 1))
 except Exception as e:
     print("no terrain", e)
@@ -69,7 +73,7 @@ def state(t):
 
 ac = bpy.data.objects.new("AC_ROOT", None); C_AC.objects.link(ac)
 ac.rotation_mode = "XYZ"
-for f in range(sc.frame_start, sc.frame_end + 1, 2):
+for f in range(F_MIN, F_MAX + 1, 2):
     t = f / FPS
     p, fwd, pitch, roll = state(t)
     yaw = math.atan2(fwd.y, fwd.x)
@@ -316,7 +320,20 @@ if FIRE_VDB and os.path.exists(FIRE_VDB):
     vt.links.new(fr.outputs[0], inv.inputs[1])
     dk = vt.nodes.new("ShaderNodeMath"); dk.operation = "MULTIPLY"
     vt.links.new(dmul.outputs[0], dk.inputs[0]); vt.links.new(inv.outputs[0], dk.inputs[1])
-    vt.links.new(dk.outputs[0], pv.inputs["Density"])
+    # fade everything out towards the sim domain walls (otherwise the smoke shows a hard box at the domain end)
+    tco = vt.nodes.new("ShaderNodeTexCoord"); sp = vt.nodes.new("ShaderNodeSeparateXYZ"); vt.links.new(tco.outputs["Object"], sp.inputs[0])
+    fade = None
+    for axis, lo_, hi_, m_lo, m_hi in (("X", 0.0, 160.0, 45.0, 4.0), ("Y", 0.0, 44.0, 8.0, 8.0), ("Z", 0.0, 40.0, 8.0, 8.0)):
+        a1 = vt.nodes.new("ShaderNodeMapRange"); a1.interpolation_type = "SMOOTHSTEP"
+        a1.inputs["From Min"].default_value = lo_; a1.inputs["From Max"].default_value = lo_ + m_lo; vt.links.new(sp.outputs[axis], a1.inputs["Value"])
+        a2 = vt.nodes.new("ShaderNodeMapRange"); a2.interpolation_type = "SMOOTHSTEP"
+        a2.inputs["From Min"].default_value = hi_; a2.inputs["From Max"].default_value = hi_ - m_hi; vt.links.new(sp.outputs[axis], a2.inputs["Value"])
+        mm = vt.nodes.new("ShaderNodeMath"); mm.operation = "MULTIPLY"; vt.links.new(a1.outputs[0], mm.inputs[0]); vt.links.new(a2.outputs[0], mm.inputs[1])
+        if fade is None: fade = mm
+        else:
+            m2 = vt.nodes.new("ShaderNodeMath"); m2.operation = "MULTIPLY"; vt.links.new(fade.outputs[0], m2.inputs[0]); vt.links.new(mm.outputs[0], m2.inputs[1]); fade = m2
+    dk2 = vt.nodes.new("ShaderNodeMath"); dk2.operation = "MULTIPLY"; vt.links.new(dk.outputs[0], dk2.inputs[0]); vt.links.new(fade.outputs[0], dk2.inputs[1])
+    vt.links.new(dk2.outputs[0], pv.inputs["Density"])
     vt.links.new(pv.outputs[0], vt.nodes["Material Output"].inputs["Volume"])
     vm.cycles.volume_interpolation = "CUBIC"; vd.materials.append(vm)
     fire.hide_render = True; smoke.hide_render = os.environ.get("KEEP_SMOKE") != "1"
@@ -342,19 +359,65 @@ for f in range(0, 30 * FPS + 1, 2):
     chase.keyframe_insert("location", frame=f); chase.keyframe_insert("rotation_euler", frame=f)
 
 # B) from below: on the ground under the path, ~18 m to the side, aircraft passes overhead
-T_BELOW = 6.0
+T_BELOW = float(os.environ.get("T_BELOW", "23.0"))
 pb, fb, _, _ = state(T_BELOW)
 below = cam("CAM_below", 24)
 below.location = pb + Vector((-fb.y, fb.x, 0)) * 55.0 + Vector((0, 0, 1.6)) - pb.z * Vector((0, 0, 1)) + Vector((0, 0, 0))
-below.location.z = 1.6 + (TERR(below.location.x, below.location.y) if TERR else 0)
+below.location.z = 2.5 + (max(TERR0(below.location.x, below.location.y), TERR(below.location.x, below.location.y)) if TERR else 0)
 for f in range(int((T_BELOW-4)*FPS), int((T_BELOW+4)*FPS) + 1):
     p, _, _, _ = state(f / FPS); look(below, p + Vector((0, 0, 2.0))); below.keyframe_insert("rotation_euler", frame=f)
 
-# C) tower: Tour Sud-ish position north of 26R, looking at the departure (placeholder position, verify)
-tower = cam("CAM_tower", 200)
-tower.location = Vector((-1700.0, 750.0, 75.0))
-for f in range(-90, 12 * FPS + 1, 2):
+# C) tower: 78 m tower 860 m north of 26R (IGN BD TOPO "Tour", standing in 2000); cab eye ~72 m
+TWR = Vector((-2730.3, 520.7, 72.0))
+if TERR: TWR.z += TERR0(TWR.x, TWR.y)
+_tw = (Vector((-2700.0, -220.0, TWR.z)) - TWR); _tw.z = 0; TWR = TWR + _tw.normalized() * 30.0 + Vector((0, 0, 3.0))   # just outside the cab, facing 26R
+def window_frame(camobj, dist=1.6):
+    """dark cab window mullions in front of the tower cameras (foreground, out of focus feel)"""
+    m = bpy.data.materials.new("Mullion"); m.use_nodes = True
+    m.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0.02, 0.02, 0.022, 1)
+    for i, (x, y, sx, sy) in enumerate(((-0.62, 0, 0.035, 1.2), (0.55, 0, 0.035, 1.2), (0, -0.36, 1.6, 0.05), (0, 0.42, 1.6, 0.03))):
+        me = bpy.data.meshes.new(f"Mull{i}")
+        me.from_pydata([(x-sx, y-sy, -dist), (x+sx, y-sy, -dist), (x+sx, y+sy, -dist), (x-sx, y+sy, -dist)], [], [(0, 1, 2, 3)])
+        me.materials.append(m); o = bpy.data.objects.new(f"Mull_{camobj.name}_{i}", me); C_CAM.objects.link(o); o.parent = camobj
+def show_mullions():
+    for o in bpy.data.objects:
+        if o.name.startswith("Mull_"): o.hide_render = (o.parent != bpy.context.scene.camera)
+tower = cam("CAM_tower", 200); tower.location = TWR
+for f in range(-90, 24 * FPS + 1, 2):
     p, _, _, _ = state(f / FPS); look(tower, p + Vector((0, 0, 5.0))); tower.keyframe_insert("rotation_euler", frame=f)
+# C2) calm tower view: wide lens over the apron, slow pan towards the runway threshold where Concorde rolls
+twc = cam("CAM_towercalm", 32); twc.location = TWR + Vector((0, 0, 0.5)); window_frame(twc)
+APRON = Vector((-1500.0, 1100.0, 0.0)); RWY_MID = Vector((-1500.0, -120.0, 0.0))
+for f in range(-340, 1, 2):
+    k = min(1.0, max(0.0, (f + 330) / 320.0)); k = k * k * (3 - 2 * k)
+    p, _, _, _ = state(f / FPS)
+    tgt = APRON.lerp(p, k ** 1.5)
+    look(twc, tgt); twc.keyframe_insert("rotation_euler", frame=f)
+    twc.data.lens = 32 + 90 * k ** 2; twc.data.keyframe_insert("lens", frame=f)
+# F) lift-off: low on the grass 140 m south of the runway near the lift-off point, slow pan
+lo = cam("CAM_liftoff", 35)
+lo.location = Vector((LIFTOFF.x + U.y * 140.0 - U.x * 120.0, LIFTOFF.y - U.x * 140.0 - U.y * 120.0, 1.7))   # 140 m left(south) of centreline, 120 m before lift-off point
+for f in range(-90, 6 * FPS + 1):
+    p, _, _, _ = state(f / FPS); look(lo, p + Vector((0, 0, 4.0))); lo.keyframe_insert("rotation_euler", frame=f)
+# G) front three-quarter: ahead-left and slightly below, aircraft flies towards/past camera rig moving with it
+front = cam("CAM_front", 45)
+for f in range(0, 50 * FPS + 1, 2):
+    t = f / FPS; p, fwd, _, _ = state(t); left = Vector((-fwd.y, fwd.x, 0)); fw = Vector((fwd.x, fwd.y, 0))
+    drift = 40.0 - (t - 27.0) * 3.0          # slowly falls behind: aircraft overtakes
+    front.location = p + fw * drift + left * 85.0 + Vector((0, 0, -10.0 + math.sin(t * 0.9) * 1.5))
+    look(front, p + fw * (-10.0)); front.keyframe_insert("location", frame=f); front.keyframe_insert("rotation_euler", frame=f)
+# H) rear: behind and above, looking along the trail towards Le Bourget / Gonesse
+rear = cam("CAM_rear", 40)
+for f in range(0, 55 * FPS + 1, 2):
+    t = f / FPS; p, fwd, _, _ = state(t); fw = Vector((fwd.x, fwd.y, 0)); left = Vector((-fwd.y, fwd.x, 0))
+    rear.location = p - fw * 260.0 + left * 40.0 + Vector((0, 0, 55.0))
+    look(rear, p + fw * 300.0); rear.keyframe_insert("location", frame=f); rear.keyframe_insert("rotation_euler", frame=f)
+# I) aerial wide: high and far south, slow drift, whole scene with smoke trail
+aer = cam("CAM_aerialwide", 40)
+for f in range(30 * FPS, 60 * FPS + 1, 2):
+    t = f / FPS; p, fwd, _, _ = state(t)
+    aer.location = Vector((p.x + 350.0 - (t - 42) * 12.0, p.y - 800.0, p.z + 260.0))
+    look(aer, p); aer.keyframe_insert("location", frame=f); aer.keyframe_insert("rotation_euler", frame=f)
 
 # D) detail check camera (static relative to aircraft, port side rear quarter, below)
 det = cam("CAM_detail", 35); det.parent = ac; det.location = (-45.0, 38.0, -4.0)
@@ -396,7 +459,11 @@ sc.render.engine = "CYCLES"; sc.cycles.device = "CPU"
 Q = os.environ.get("QUALITY", "test")
 sc.cycles.use_denoising = True
 sc.render.motion_blur_shutter = 0.5
-if Q == "test":
+if Q == "animatic":
+    sc.cycles.samples = 8; sc.cycles.volume_step_rate = 6.0; sc.cycles.volume_max_steps = 96
+    sc.render.use_motion_blur = False; sc.render.resolution_x, sc.render.resolution_y = 640, 360
+    sc.cycles.max_bounces = 3; sc.cycles.volume_bounces = 0
+elif Q == "test":
     sc.cycles.samples = 24; sc.cycles.volume_step_rate = float(os.environ.get("VSTEP", "3.0")); sc.cycles.volume_max_steps = 192
     sc.render.use_motion_blur = False; sc.render.resolution_x, sc.render.resolution_y = 960, 540
     sc.cycles.max_bounces = 4; sc.cycles.volume_bounces = 0
@@ -408,7 +475,7 @@ print("saved", OUT, "path length", round(TOTAL), "m, flight time", round(TOTAL /
 
 for i in range(0, len(JOBS), 3):
     shot, frame, png = JOBS[i], int(JOBS[i+1]), JOBS[i+2]
-    sc.camera = bpy.data.objects[shot]; sc.frame_set(frame)
+    sc.camera = bpy.data.objects[shot]; show_mullions(); sc.frame_set(frame)
     sc.render.filepath = png; sc.render.image_settings.file_format = "PNG"
     bpy.ops.render.render(write_still=True); print("rendered", png)
 if os.environ.get("DEBUG_BBOX"):
@@ -420,9 +487,12 @@ if os.environ.get("DEBUG_BBOX"):
         for c in oe.bound_box:
             w = oe.matrix_world @ Vector(c); mn = Vector(map(min, mn, w)); mx = Vector(map(max, mx, w))
     print("AC bbox f240", mn, mx, "ac at", ac.matrix_world.translation)
-if os.environ.get("ANIM"):   # ANIM="CAM_chase 690 779 /path/frames/f_"
-    cam_, a_, b_, out_ = os.environ["ANIM"].split()
-    sc.camera = bpy.data.objects[cam_]; sc.frame_start, sc.frame_end = int(a_), int(b_)
-    sc.render.use_motion_blur = os.environ.get("MBLUR", "1") == "1"
-    sc.render.filepath = out_; sc.render.image_settings.file_format = "PNG"
-    bpy.ops.render.render(animation=True); print("anim done")
+if os.environ.get("ANIM"):   # ANIM="CAM_chase 690 779 /path/frames/f_" ; several separated by ';'
+    for job in os.environ["ANIM"].split(";"):
+        cam_, a_, b_, out_ = job.split()
+        sc.camera = bpy.data.objects[cam_]; show_mullions()
+        sc.render.use_motion_blur = os.environ.get("MBLUR", "1") == "1"; sc.render.image_settings.file_format = "PNG"
+        for i, fr_ in enumerate(range(int(a_), int(b_) + 1, int(os.environ.get("STEP", "1")))):
+            sc.frame_set(fr_); sc.render.filepath = f"{out_}{i:04d}.png"
+            if not os.path.exists(sc.render.filepath): bpy.ops.render.render(write_still=True)
+        print("anim done", cam_)
