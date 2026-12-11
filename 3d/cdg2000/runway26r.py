@@ -41,20 +41,20 @@ def mat_concrete():
     brick = nt.nodes.new("ShaderNodeTexBrick")
     brick.offset = 0.0; brick.squash = 1.0
     brick.inputs["Scale"].default_value = 1/7.5
-    brick.inputs["Mortar Size"].default_value = 0.012
+    brick.inputs["Mortar Size"].default_value = 0.004
     brick.inputs["Brick Width"].default_value = 1.0
     brick.inputs["Row Height"].default_value = 1.0
-    brick.inputs["Color1"].default_value = (0.36, 0.355, 0.33, 1)
-    brick.inputs["Color2"].default_value = (0.42, 0.41, 0.385, 1)
-    brick.inputs["Mortar"].default_value = (0.12, 0.12, 0.11, 1)
+    brick.inputs["Color1"].default_value = (0.40, 0.395, 0.37, 1)
+    brick.inputs["Color2"].default_value = (0.43, 0.42, 0.395, 1)
+    brick.inputs["Mortar"].default_value = (0.22, 0.215, 0.20, 1)
     brick.inputs["Bias"].default_value = 0.0
     nt.links.new(co, brick.inputs["Vector"])
-    noise = nt.nodes.new("ShaderNodeTexNoise"); noise.inputs["Scale"].default_value = 0.35
+    noise = nt.nodes.new("ShaderNodeTexNoise"); noise.inputs["Scale"].default_value = 0.08
     noise.inputs["Detail"].default_value = 8
     nt.links.new(co, noise.inputs["Vector"])
     mix = nt.nodes.new("ShaderNodeMix"); mix.data_type = "RGBA"; mix.blend_type = "MULTIPLY"
-    mix.inputs["Factor"].default_value = 0.35
-    nt.links.new(brick.outputs["Color"], mix.inputs["A"]); nt.links.new(noise.outputs["Color"], mix.inputs["B"])
+    mix.inputs["Factor"].default_value = 0.55
+    nt.links.new(brick.outputs["Color"], mix.inputs["A"]); nt.links.new(noise.outputs["Fac"], mix.inputs["B"])
     # rubber deposits along the centreline near both touchdown zones (gradient along X)
     sep = nt.nodes.new("ShaderNodeSeparateXYZ"); nt.links.new(co, sep.inputs[0])
     absy = nt.nodes.new("ShaderNodeMath"); absy.operation = "ABSOLUTE"; nt.links.new(sep.outputs["Y"], absy.inputs[0])
@@ -169,7 +169,7 @@ def mat_light(name, col, strength):
     b.inputs["Emission Strength"].default_value = strength
     return m
 
-M_CON, M_ASP, M_SHO, M_PAINT, M_GRASS = mat_concrete(), mat_asphalt("Asphalt_tarmac"), mat_asphalt("Asphalt_shoulder", 0.11), mat_paint(), mat_grass()
+M_CON, M_ASP, M_SHO, M_PAINT, M_GRASS = mat_concrete(), mat_asphalt("Asphalt_tarmac"), mat_asphalt("Asphalt_shoulder", 0.17), mat_paint(), mat_grass()
 M_LW, M_LMETAL = mat_light("Light_white", (1, 0.95, 0.85, 1), 3.0), mat_asphalt("Light_metal", 0.3)
 
 # ---------- geometry helpers ----------
@@ -197,50 +197,79 @@ rect("Shoulder_L", -60, L+60, W/2, W/2+SH, -0.01, M_SHO, C_RWY)
 rect("Shoulder_R", -60, L+60, -W/2-SH, -W/2, -0.01, M_SHO, C_RWY)
 rect("Blastpad_E", -60, 0, -W/2, W/2, -0.005, M_SHO, C_RWY)
 rect("Blastpad_W", L, L+60, -W/2, W/2, -0.005, M_SHO, C_RWY)
-g = rect("FarGround", -200000, L+200000, -200000, 200000, -0.6, mat_far(), C_ENV)
+g = rect("FarGround", -2000000, L+2000000, -2000000, 2000000, -150.0, mat_far(), C_ENV)
 
-# ---------- IGN 2000 orthophoto ground (Licence Ouverte 2.0, credit IGN) ----------
-import os, json
+# ---------- IGN 2000 orthophotos (Licence Ouverte 2.0, credit "Source: IGN") ----------
+import json
 ORTHO = os.environ.get("ORTHO_DIR", os.path.join(os.path.dirname(os.path.abspath(__file__)), "ortho"))
-jp = os.path.join(ORTHO, "cdg2000_z17.json")
-if os.path.exists(jp):
-    J = json.load(open(jp)); P = J["pixel_size_m_3857"]; K = math.cos(math.radians(48.996))   # mercator -> ground metres
-    W_PX, H_PX = J["width_px"], J["height_px"]
-    ORG_PX = (16032.0, 2485.0)   # physical east end of runway 26R (start of the 600 m tarmac), measured on the photo
-    def pxw(x, y): return ((x-ORG_PX[0])*P*K, -(y-ORG_PX[1])*P*K)
-    x0, y1 = pxw(0, 0); x1, y0 = pxw(W_PX, H_PX)
-    me = bpy.data.meshes.new("Ortho2000")
-    me.from_pydata([(x0, y0, -0.05), (x1, y0, -0.05), (x1, y1, -0.05), (x0, y1, -0.05)], [], [(0, 1, 2, 3)])
-    uv = me.uv_layers.new(); 
-    for li, (u, v) in zip(range(4), [(0, 0), (1, 0), (1, 1), (0, 1)]): uv.data[li].uv = (u, v)
-    me.update()
-    m, nt, b = node_mat("Ortho2000_IGN")
-    img = nt.nodes.new("ShaderNodeTexImage"); img.image = bpy.data.images.load(os.path.join(ORTHO, "cdg2000_z17.jpg"))
-    img.interpolation = "Cubic"
-    # brighten/neutralise a little, then add fine procedural detail so close-ups are not blurry
-    hsv = nt.nodes.new("ShaderNodeHueSaturation"); hsv.inputs["Saturation"].default_value = 0.9; hsv.inputs["Value"].default_value = 0.85
+K = math.cos(math.radians(48.996))           # web-mercator metres -> ground metres at CDG
+ORIGIN_3857 = None                            # mercator position of the physical east end of runway 26R
+def ortho_material(name, img_path):
+    m, nt, b = node_mat(name)
+    img = nt.nodes.new("ShaderNodeTexImage"); img.image = bpy.data.images.load(img_path); img.interpolation = "Cubic"
+    img.extension = "EXTEND"
     gm = nt.nodes.new("ShaderNodeMix"); gm.data_type = "RGBA"; gm.blend_type = "MULTIPLY"; gm.inputs["Factor"].default_value = 1.0
     gm.inputs["B"].default_value = (1.06, 0.97, 0.93, 1)
-    nt.links.new(img.outputs["Color"], gm.inputs["A"]); nt.links.new(gm.outputs["Result"], hsv.inputs["Color"])
+    nt.links.new(img.outputs["Color"], gm.inputs["A"])
+    hsv = nt.nodes.new("ShaderNodeHueSaturation"); hsv.inputs["Saturation"].default_value = 0.9; hsv.inputs["Value"].default_value = 0.85
+    bc = nt.nodes.new("ShaderNodeBrightContrast"); bc.inputs["Bright"].default_value = -0.03; bc.inputs["Contrast"].default_value = 0.18
+    nt.links.new(gm.outputs["Result"], bc.inputs["Color"]); nt.links.new(bc.outputs["Color"], hsv.inputs["Color"])
     co = nt.nodes.new("ShaderNodeTexCoord").outputs["Object"]
     fn = nt.nodes.new("ShaderNodeTexNoise"); fn.inputs["Scale"].default_value = 1.2; fn.inputs["Detail"].default_value = 8
     nt.links.new(co, fn.inputs["Vector"])
-    fr = nt.nodes.new("ShaderNodeMapRange"); fr.inputs["To Min"].default_value = 0.8; fr.inputs["To Max"].default_value = 1.2
+    fr = nt.nodes.new("ShaderNodeMapRange"); fr.inputs["To Min"].default_value = 0.85; fr.inputs["To Max"].default_value = 1.15
     nt.links.new(fn.outputs["Fac"], fr.inputs["Value"])
     mul = nt.nodes.new("ShaderNodeMix"); mul.data_type = "RGBA"; mul.blend_type = "MULTIPLY"; mul.inputs["Factor"].default_value = 0.5
     nt.links.new(hsv.outputs["Color"], mul.inputs["A"])
     cc = nt.nodes.new("ShaderNodeCombineColor")
     for i in range(3): nt.links.new(fr.outputs[0], cc.inputs[i])
     nt.links.new(cc.outputs[0], mul.inputs["B"]); nt.links.new(mul.outputs["Result"], b.inputs["Base Color"])
-    b.inputs["Roughness"].default_value = 0.95
-    bf = nt.nodes.new("ShaderNodeTexNoise"); bf.inputs["Scale"].default_value = 15; nt.links.new(co, bf.inputs["Vector"])
-    bump = nt.nodes.new("ShaderNodeBump"); bump.inputs["Strength"].default_value = 0.5; bump.inputs["Distance"].default_value = 0.05
-    nt.links.new(bf.outputs["Fac"], bump.inputs["Height"]); nt.links.new(bump.outputs[0], b.inputs["Normal"])
-    me.materials.append(m)
-    ob = bpy.data.objects.new("Ortho2000_IGN", me); C_ENV.objects.link(ob)   # world frame: +X east, +Y north
-    print("ortho plane", x0, x1, y0, y1)
+    b.inputs["Roughness"].default_value = 0.97
+    if "Specular IOR Level" in b.inputs: b.inputs["Specular IOR Level"].default_value = 0.1
+    return m
+
+def add_ortho(stem, z):
+    global ORIGIN_3857
+    jp, ip = os.path.join(ORTHO, stem + ".json"), os.path.join(ORTHO, stem + ".jpg")
+    if not os.path.exists(jp): print("missing ortho", stem); return None
+    J = json.load(open(jp)); bb = J["bbox_3857"]
+    if ORIGIN_3857 is None: raise RuntimeError("origin not set")
+    ox, oy = ORIGIN_3857
+    x0, x1 = (bb["minx"]-ox)*K, (bb["maxx"]-ox)*K
+    y0, y1 = (bb["miny"]-oy)*K, (bb["maxy"]-oy)*K
+    me = bpy.data.meshes.new(stem)
+    me.from_pydata([(x0, y0, z), (x1, y0, z), (x1, y1, z), (x0, y1, z)], [], [(0, 1, 2, 3)])
+    uv = me.uv_layers.new()
+    for li, (u, v) in enumerate([(0, 0), (1, 0), (1, 1), (0, 1)]): uv.data[li].uv = (u, v)
+    me.update(); me.materials.append(ortho_material("Ortho_" + stem, ip))
+    ob = bpy.data.objects.new("Ortho_" + stem, me); C_ENV.objects.link(ob)   # world frame: +X east, +Y north
+    print("ortho", stem, round(x0), round(x1), round(y0), round(y1)); return ob
+
+j17 = os.path.join(ORTHO, "cdg2000_z17.json")
+if os.path.exists(j17):
+    J = json.load(open(j17)); P = J["pixel_size_m_3857"]
+    ORG_PX = (16032.0, 2485.0)   # physical east end of 26R measured on the z17 photo
+    ORIGIN_3857 = (J["bbox_3857"]["minx"] + ORG_PX[0]*P, J["bbox_3857"]["maxy"] - ORG_PX[1]*P)
+    ORTHO_OBS = {st: add_ortho(st, zz) for st, zz in (("cdg2000_z14", -0.30), ("cdg2000_z17", -0.05), ("gonesse2000_z18", -0.03))}
+    DATA = os.environ.get("CITY_DIR", os.path.join(os.path.dirname(os.path.abspath(__file__)), "data"))
+    if os.path.exists(os.path.join(DATA, "dem17.bil")):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("city3d", os.path.join(os.path.dirname(os.path.abspath(__file__)), "city3d.py"))
+        city3d = importlib.util.module_from_spec(spec); spec.loader.exec_module(city3d)
+        S = city3d.setup(ORTHO, DATA)
+        mats = {st: ob.data.materials[0] for st, ob in ORTHO_OBS.items() if ob}
+        TERR, DEM17, Z0 = city3d.make_terrain(S, C_ENV, mats)
+        for st, ob in ORTHO_OBS.items():
+            if ob and st in TERR: bpy.data.objects.remove(ob)
+        if os.path.exists(os.path.join(DATA, "city.json")): city3d.make_buildings(S, C_ENV, DEM17)
+        if os.path.exists(os.path.join(DATA, "veg.json")) and not os.environ.get("NO_TREES"): city3d.make_trees(S, C_ENV, DEM17)
 else:
-    print("no ortho found at", jp)
+    print("no ortho found in", ORTHO)
+
+def world_from_lonlat(lon, lat):
+    R = 6378137.0
+    x = math.radians(lon)*R; y = R*math.log(math.tan(math.pi/4 + math.radians(lat)/2))
+    return ((x-ORIGIN_3857[0])*K, (y-ORIGIN_3857[1])*K)
 
 # ---------- markings (ICAO Annex 14, 45 m runway) ----------
 Z = 0.012
@@ -404,7 +433,7 @@ try: build_comp()
 except Exception as e: print("COMP FAIL", e)
 bpy.ops.wm.save_as_mainfile(filepath=OUT_BLEND)
 print("saved", OUT_BLEND)
-def render_hazed(out_png, haze=(0.66, 0.71, 0.80), dist=12000.0, maxf=0.75):
+def render_hazed(out_png, haze=(0.66, 0.71, 0.80), dist=26000.0, maxf=0.9):
     import numpy as np
     sc.render.use_compositing = False
     sc.render.image_settings.file_format = "PNG"; sc.render.image_settings.color_depth = "16"
