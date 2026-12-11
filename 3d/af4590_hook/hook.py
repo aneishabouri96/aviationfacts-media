@@ -379,10 +379,14 @@ if FIRE_VDB and os.path.exists(FIRE_VDB):
     vt.links.new(dk2.outputs[0], pv.inputs["Density"])
     vt.links.new(pv.outputs[0], vt.nodes["Material Output"].inputs["Volume"])
     vm.cycles.volume_interpolation = "CUBIC"; vd.materials.append(vm)
+    vo.visible_diffuse = False   # the emissive volume must not paint a big orange patch on the fields; FireGlow lights the aircraft
     fire.hide_render = True; smoke.hide_render = os.environ.get("KEEP_SMOKE") != "1"
 # flame light so the wing underside and gear glow
 fl = bpy.data.lights.new("FireGlow", "POINT"); fl.energy = 3.0e5; fl.color = (1.0, 0.45, 0.12); fl.shadow_soft_size = 4
 flo = bpy.data.objects.new("FireGlow", fl); C_FX.objects.link(flo); flo.parent = ac; flo.location = FIRE_ORIGIN + Vector((-10, 0, -1.0))
+if os.environ.get("GLOW_LINK", "1") == "1":
+    try: flo.light_linking.receiver_collection = C_AC   # light the aircraft only (the ground patch looked like a stain)
+    except Exception as e: print("glow link", e)
 
 # ---------------- part 3 FX: fire timing, afterburners, tyre burst, fuel mist ----------------
 F_BURST = T_BURST * FPS
