@@ -157,3 +157,18 @@ Photos (*_photo_*.jpg) are in the subfolder `fotos/`.
 | fotos/g_tibet_photo_11.jpg | Tibetan Plateau: wide gravel plain in front of a mountain range | https://commons.wikimedia.org/wiki/File:Landscape_of_the_Tibetan_Plateau.jpg | Jan Kranendonk | CC BY-SA 4.0 |
 
 Still not found: no freely licensed VIDEO of dropped oxygen masks (Pexels only has safety demos with life vests and medical oxygen). That is why the masks are photos (07, 08, 12).
+
+## i_war_* – supplement (maps, arctic, grounded)
+
+| File | Shows | Source | Author | Licence |
+|---|---|---|---|---|
+| maps/bm_B1.jpg | Blue Marble Next Generation, July 2004, topography + bathymetry, tile B1 (90°W–0°, 0–90°N), resized 21600 → 10800 px, JPEG q88 | https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/base-topography-bathymetry/ | NASA Earth Observatory (Reto Stöckli) | Public domain (NASA) |
+| maps/bm_C1.jpg | Same, tile C1 (0–90°E, 0–90°N): Europe, Middle East, India | same | NASA Earth Observatory (Reto Stöckli) | Public domain (NASA) |
+| maps/bm_D1.jpg | Same, tile D1 (90–180°E, 0–90°N): East Asia, Korea, Japan | same | NASA Earth Observatory (Reto Stöckli) | Public domain (NASA) |
+| maps/blackmarble_2016.jpg | Black Marble 2016, Earth at night, global 13500×6750 (3 km), original file BlackMarble_2016_3km.jpg | https://assets.science.nasa.gov/content/dam/science/esd/eo/images/imagerecords/144000/144898/BlackMarble_2016_3km.jpg | NASA Earth Observatory (Joshua Stevens, Miguel Román, NASA GSFC) | Public domain (NASA) |
+| i_war_arctic_01.mp4 | Wing over a snowy, frozen forest landscape from the cabin window (10 s) | https://www.pexels.com/video/5843755/ | Erik Mclean | Pexels License |
+| i_war_arctic_02.mp4 | Snow-covered mountain range from the window, engine in the foreground (10 s) | https://www.pexels.com/video/5903260/ | Stefano Barbieri | Pexels License |
+| i_war_grounded_01.mp4 | Parked aircraft (CSA, Smartwings) at the gates, Prague airport, static shot (12 s) | https://www.pexels.com/video/13278454/ | Lukáš Vaňátko | Pexels License |
+| i_war_grounded_02.mp4 | Thai Lion Air 737 parked at the gate, wide empty apron, view from a taxiing aircraft (12 s) | https://www.pexels.com/video/13493984/ | Damrongsak Sattabut | Pexels License |
+
+Note: no real ARCTIC sea-ice clip from a cabin window on Pexels; arctic_01 (snowy taiga-like land) and arctic_02 (snowy mountains) are stand-ins.
