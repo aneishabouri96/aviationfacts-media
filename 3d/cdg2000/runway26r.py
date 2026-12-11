@@ -197,7 +197,7 @@ rect("Shoulder_L", -60, L+60, W/2, W/2+SH, -0.01, M_SHO, C_RWY)
 rect("Shoulder_R", -60, L+60, -W/2-SH, -W/2, -0.01, M_SHO, C_RWY)
 rect("Blastpad_E", -60, 0, -W/2, W/2, -0.005, M_SHO, C_RWY)
 rect("Blastpad_W", L, L+60, -W/2, W/2, -0.005, M_SHO, C_RWY)
-g = rect("FarGround", -2000000, L+2000000, -2000000, 2000000, -0.6, mat_far(), C_ENV)
+g = rect("FarGround", -2000000, L+2000000, -2000000, 2000000, -150.0, mat_far(), C_ENV)
 
 # ---------- IGN 2000 orthophotos (Licence Ouverte 2.0, credit "Source: IGN") ----------
 import json
@@ -250,9 +250,19 @@ if os.path.exists(j17):
     J = json.load(open(j17)); P = J["pixel_size_m_3857"]
     ORG_PX = (16032.0, 2485.0)   # physical east end of 26R measured on the z17 photo
     ORIGIN_3857 = (J["bbox_3857"]["minx"] + ORG_PX[0]*P, J["bbox_3857"]["maxy"] - ORG_PX[1]*P)
-    add_ortho("cdg2000_z14", -0.30)
-    add_ortho("cdg2000_z17", -0.05)
-    add_ortho("gonesse2000_z18", -0.03)
+    ORTHO_OBS = {st: add_ortho(st, zz) for st, zz in (("cdg2000_z14", -0.30), ("cdg2000_z17", -0.05), ("gonesse2000_z18", -0.03))}
+    DATA = os.environ.get("CITY_DIR", os.path.join(os.path.dirname(os.path.abspath(__file__)), "data"))
+    if os.path.exists(os.path.join(DATA, "dem17.bil")):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("city3d", os.path.join(os.path.dirname(os.path.abspath(__file__)), "city3d.py"))
+        city3d = importlib.util.module_from_spec(spec); spec.loader.exec_module(city3d)
+        S = city3d.setup(ORTHO, DATA)
+        mats = {st: ob.data.materials[0] for st, ob in ORTHO_OBS.items() if ob}
+        TERR, DEM17, Z0 = city3d.make_terrain(S, C_ENV, mats)
+        for st, ob in ORTHO_OBS.items():
+            if ob and st in TERR: bpy.data.objects.remove(ob)
+        if os.path.exists(os.path.join(DATA, "city.json")): city3d.make_buildings(S, C_ENV, DEM17)
+        if os.path.exists(os.path.join(DATA, "veg.json")) and not os.environ.get("NO_TREES"): city3d.make_trees(S, C_ENV, DEM17)
 else:
     print("no ortho found in", ORTHO)
 
