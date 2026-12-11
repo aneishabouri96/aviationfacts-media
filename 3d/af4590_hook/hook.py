@@ -383,7 +383,7 @@ if FIRE_VDB and os.path.exists(FIRE_VDB):
     fire.hide_render = True; smoke.hide_render = os.environ.get("KEEP_SMOKE") != "1"
 # flame light so the wing underside and gear glow
 fl = bpy.data.lights.new("FireGlow", "POINT"); fl.energy = 3.0e5; fl.color = (1.0, 0.45, 0.12); fl.shadow_soft_size = 4
-flo = bpy.data.objects.new("FireGlow", fl); C_FX.objects.link(flo); flo.parent = ac; flo.location = FIRE_ORIGIN + Vector((-10, 0, -1.0))
+flo = bpy.data.objects.new("FireGlow", fl); C_FX.objects.link(flo); flo.parent = ac; flo.location = FIRE_ORIGIN + Vector((-14, 0, -1.5))
 if os.environ.get("GLOW_LINK", "1") == "1":
     try: flo.light_linking.receiver_collection = C_AC   # light the aircraft only (the ground patch looked like a stain)
     except Exception as e: print("glow link", e)
@@ -394,7 +394,7 @@ def fire_amt(t):   # 0 before the burst, fuel leaks ~0.3 s, ignites, flame grows
     return smooth((t - T_BURST - 0.35) / 2.5)
 for f in range(F_MIN, F_MAX + 1, 2):
     t = f / FPS; k = fire_amt(t)
-    fl.energy = 3.0e5 * k * (1.0 if t < 0 else 0.55); fl.keyframe_insert("energy", frame=f)
+    fl.energy = 3.0e5 * k * (1.0 if t < 0 else float(os.environ.get("GLOW_AIR", "0.3"))); fl.keyframe_insert("energy", frame=f)
 fire_targets = [o for o in (bpy.data.objects.get("FireSimPivot"), fire, smoke) if o is not None]
 for o in fire_targets:
     s0 = o.scale.copy()
@@ -472,6 +472,39 @@ for eng, pos in NOZ.items():
         if eng in (1, 2) and not (T_BURST - 1 < f / FPS < T_BURST + 10) and f % 6: continue
         lvl_.outputs[0].default_value = ab_level(eng, f / FPS); lvl_.outputs[0].keyframe_insert("default_value", frame=f)
 
+# wingtip vortices / vapour (humid July air, high angle of attack): faint white trails from both tips, airborne only
+def vortex(name, tip):
+    me = bpy.data.meshes.new(name); bm = bmesh.new(); seg, L_ = 12, float(os.environ.get("VORTEX_LEN", "45"))
+    rings = []
+    for j in range(13):
+        x = -L_ * j / 12; r = 0.15 + 0.9 * (j / 12) ** 0.7
+        rings.append([bm.verts.new((x, r * math.cos(2 * math.pi * k / seg), r * math.sin(2 * math.pi * k / seg))) for k in range(seg)])
+    for j in range(12):
+        for k in range(seg): bm.faces.new((rings[j][k], rings[j][(k + 1) % seg], rings[j + 1][(k + 1) % seg], rings[j + 1][k]))
+    bmesh.ops.contextual_create(bm, geom=rings[0]); bmesh.ops.contextual_create(bm, geom=rings[-1])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.to_mesh(me); bm.free()
+    m = bpy.data.materials.get("VortexMat")
+    if m is None:
+        m = bpy.data.materials.new("VortexMat"); m.use_nodes = True; nt = m.node_tree; nt.nodes.remove(nt.nodes["Principled BSDF"])
+        pv_ = nt.nodes.new("ShaderNodeVolumePrincipled"); pv_.inputs["Color"].default_value = (0.95, 0.96, 1.0, 1)
+        tc = nt.nodes.new("ShaderNodeTexCoord"); sx = nt.nodes.new("ShaderNodeSeparateXYZ"); nt.links.new(tc.outputs["Object"], sx.inputs[0])
+        fade = nt.nodes.new("ShaderNodeMapRange"); fade.inputs["From Min"].default_value = 0.0; fade.inputs["From Max"].default_value = -L_
+        fade.inputs["To Min"].default_value = 1.0; fade.inputs["To Max"].default_value = 0.0; nt.links.new(sx.outputs["X"], fade.inputs["Value"])
+        nz = nt.nodes.new("ShaderNodeTexNoise"); nz.inputs["Scale"].default_value = 0.6; nz.inputs["Detail"].default_value = 6
+        nt.links.new(tc.outputs["Object"], nz.inputs["Vector"])
+        nr = nt.nodes.new("ShaderNodeMapRange"); nr.inputs["From Min"].default_value = 0.45; nr.inputs["From Max"].default_value = 0.75; nt.links.new(nz.outputs["Fac"], nr.inputs["Value"])
+        m1 = nt.nodes.new("ShaderNodeMath"); m1.operation = "MULTIPLY"; nt.links.new(fade.outputs[0], m1.inputs[0]); nt.links.new(nr.outputs[0], m1.inputs[1])
+        dv = nt.nodes.new("ShaderNodeValue"); dv.name = "VDens"
+        m2 = nt.nodes.new("ShaderNodeMath"); m2.operation = "MULTIPLY"; nt.links.new(m1.outputs[0], m2.inputs[0]); nt.links.new(dv.outputs[0], m2.inputs[1])
+        nt.links.new(m2.outputs[0], pv_.inputs["Density"]); nt.links.new(pv_.outputs[0], nt.nodes["Material Output"].inputs["Volume"])
+        for f in range(F_MIN, F_MAX + 1, 30):
+            tt = f / FPS; dv.outputs[0].default_value = float(os.environ.get("VORTEX_DENS", "0.9")) * smooth((tt - T_ROT) / 6.0)
+            dv.outputs[0].keyframe_insert("default_value", frame=f)
+    me.materials.append(m)
+    o = bpy.data.objects.new(name, me); C_FX.objects.link(o); o.parent = ac; o.location = tip; o.visible_shadow = False
+    return o
+if os.environ.get("VORTEX", "1") == "1":
+    vortex("VortexL", Vector((-24.5, 12.45, 2.5))); vortex("VortexR", Vector((-24.5, -12.45, 2.5)))
 # tyre 2 (left main gear, front inboard) bursts: rubber chunk flung against the wing underside + debris + puff.
 # The cause on the runway is deliberately NOT shown (revealed only in part 5).
 TYRE2 = Vector((-4.18, 3.42, 1.17)); WING_HIT = Vector((-5.6, 3.9, 3.05))
@@ -618,7 +651,7 @@ if BOUNCE > 0:
     blo.rotation_euler = (0.0, 0.0, 0.0)   # area lights emit along local -Z; flip to shine upwards
     blo.rotation_euler = (math.pi, 0.0, 0.0)
     for f in range(F_MIN, F_MAX + 1, 15):   # full on the runway, weaker once airborne (ground further away)
-        tt = f / FPS; bl.energy = BOUNCE * 180.0 * (1.0 if tt < 0 else max(0.25, 1.0 - tt / 4.0)); bl.keyframe_insert("energy", frame=f)
+        tt = f / FPS; bl.energy = BOUNCE * 180.0 * (1.0 if tt < 0 else max(0.0, 1.0 - tt / 3.0)); bl.keyframe_insert("energy", frame=f)
     try:
         blo.light_linking.receiver_collection = C_AC
     except Exception as e: print("light linking", e)
