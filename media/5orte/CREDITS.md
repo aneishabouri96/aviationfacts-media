@@ -39,3 +39,30 @@ Not found: no NASA video of the Korean Peninsula at night (the library has no vi
   - file: https://images-assets.nasa.gov/video/GSFC_20161208_Larsen_m12449_Scenic_nadirs/GSFC_20161208_Larsen_m12449_Scenic_nadirs~orig.mp4
 
 More usable material in the same sources (not cut yet): auroras from the ISS (Expedition 65, around 1:25–1:45 and 18:20–18:42), sea-ice floes from the air (Larsen nadirs, 3:44–3:51), P-3 parked on the ice with Mount Erebus (Across the Ross, 0:42–0:46), a NASA globe animation centred on Antarctica (McMurdo video, around 0:12–0:24).
+
+---
+
+# Pexels footage – beautiful places + aviation (hook / B-roll)
+
+Source: pexels.com. **Pexels License**: free to use, also commercially, no attribution required (credit is appreciated) – https://www.pexels.com/license/. Clips: H.264 1080p, 30 fps, no audio, CRF 21. Downloaded 2026-12-11 from the 1080p file of each video.
+
+| File | Length | Shows | Video page | Author | Licence |
+|---|---|---|---|---|---|
+| e_place_01.mp4 | 12 s | Drone over a green cliff top above a Norwegian fjord, islands on the horizon | https://www.pexels.com/video/39925485/ | Clément Proust | Pexels License |
+| e_place_02.mp4 | 12 s | Turquoise sea, bright white cliffs, green fields and a village along the coast | https://www.pexels.com/video/31100007/ | Barış Karagöz | Pexels License |
+| e_place_03.mp4 | 11 s | Top-down view of a turquoise cove between white rock cliffs | https://www.pexels.com/video/14943310/ | Artem Zhukov | Pexels License |
+| e_place_04.mp4 | 12 s | Green meadows below a jagged mountain range, blue sky | https://www.pexels.com/video/7608927/ | Media Loopers | Pexels License |
+| e_place_05.mp4 | 10 s | Top-down view of sand dune crests in golden light | https://www.pexels.com/video/17833698/ | Adrien JACTA | Pexels License |
+| e_place_06.mp4 | 12 s | Drone gliding along a dune ridge at sunset | https://www.pexels.com/video/26346980/ | Lukas Rodriguez | Pexels License |
+| e_place_07.mp4 | 12 s | Brown river winding through dense tropical rainforest | https://www.pexels.com/video/40983469/ | Suarez Media | Pexels License |
+| e_place_08.mp4 | 12 s | Erupting volcano from the air: glowing lava, white steam | https://www.pexels.com/video/32163562/ | Gylfi Gylfason | Pexels License |
+| e_place_09.mp4 | 6 s | Red-rock canyon with a river bend (Canyonlands, Utah) | https://www.pexels.com/video/28543581/ | Roger Holzberg | Pexels License |
+| e_place_10.mp4 | 10 s | Big-city skyline at blue hour behind a residential district | https://www.pexels.com/video/27049229/ | K | Pexels License |
+| f_plane_01.mp4 | 12 s | Airliner wing above the clouds, sun right behind the winglet | https://www.pexels.com/video/9750161/ | Max O | Pexels License |
+| f_plane_02.mp4 | 12 s | Wing with an orange winglet, pink sunset sky over clouds | https://www.pexels.com/video/16127328/ | Nikolay Sobolev | Pexels License |
+| f_plane_03.mp4 | 12 s | Through the cabin window: wing over a sea of clouds at dusk | https://www.pexels.com/video/6877506/ | Dario Fernandez Ruz | Pexels License |
+| f_plane_04.mp4 | 13 s | Airliner taking off and climbing right overhead against clouds | https://www.pexels.com/video/37157032/ | Joolsmagools | Pexels License |
+| f_plane_05.mp4 | 14 s | Airliner landing head-on, touchdown on the runway, city behind | https://www.pexels.com/video/38149598/ | Rafael Minguet Delgado | Pexels License |
+| f_plane_06.mp4 | 12 s | Jet drawing a contrail across a clear blue sky | https://www.pexels.com/video/34103198/ | Dave Planes | Pexels License |
+
+Note: I chose the motifs so they do not give away the 5 places (no snow/ice, Tibet, Korea or war scenes). Some aircraft show a small livery detail (winglet, tail), but there is no large airline name in frame.
