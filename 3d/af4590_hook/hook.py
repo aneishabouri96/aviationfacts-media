@@ -385,7 +385,7 @@ def fire_amt(t):   # 0 before the burst, fuel leaks ~0.3 s, ignites, flame grows
     return smooth((t - T_BURST - 0.35) / 2.5)
 for f in range(F_MIN, F_MAX + 1, 2):
     t = f / FPS; k = fire_amt(t)
-    fl.energy = 3.0e5 * k; fl.keyframe_insert("energy", frame=f)
+    fl.energy = 3.0e5 * k * (1.0 if t < 0 else 0.55); fl.keyframe_insert("energy", frame=f)
 fire_targets = [o for o in (bpy.data.objects.get("FireSimPivot"), fire, smoke) if o is not None]
 for o in fire_targets:
     s0 = o.scale.copy()
@@ -525,7 +525,7 @@ def look(o, target):
 
 # A) chase: port side, slightly behind/above, handheld feel (helicopter-ish)
 chase = cam("CAM_chase", 60)
-for f in range(0, 30 * FPS + 1, 2):
+for f in range(0, int(T_END * FPS) + 1, 2):
     t = f / FPS; p, fwd, pitch, roll = state(t)
     left = Vector((-fwd.y, fwd.x, 0))
     sh = Vector((math.sin(t*1.3)*0.6 + math.sin(t*3.1)*0.25, math.sin(t*1.7)*0.5, math.sin(t*2.3)*0.4))
@@ -576,20 +576,20 @@ for f in range(-90, 6 * FPS + 1):
     p, _, _, _ = state(f / FPS); look(lo, p + Vector((0, 0, 4.0))); lo.keyframe_insert("rotation_euler", frame=f)
 # G) front three-quarter: ahead-left and slightly below, aircraft flies towards/past camera rig moving with it
 front = cam("CAM_front", 45)
-for f in range(0, 50 * FPS + 1, 2):
+for f in range(0, int(T_END * FPS) + 1, 2):
     t = f / FPS; p, fwd, _, _ = state(t); left = Vector((-fwd.y, fwd.x, 0)); fw = Vector((fwd.x, fwd.y, 0))
     drift = 40.0 - (t - 27.0) * 3.0          # slowly falls behind: aircraft overtakes
     front.location = p + fw * drift + left * 85.0 + Vector((0, 0, -10.0 + math.sin(t * 0.9) * 1.5))
     look(front, p + fw * (-10.0)); front.keyframe_insert("location", frame=f); front.keyframe_insert("rotation_euler", frame=f)
 # H) rear: behind and above, looking along the trail towards Le Bourget / Gonesse
 rear = cam("CAM_rear", 40)
-for f in range(0, 55 * FPS + 1, 2):
+for f in range(0, int(T_END * FPS) + 1, 2):
     t = f / FPS; p, fwd, _, _ = state(t); fw = Vector((fwd.x, fwd.y, 0)); left = Vector((-fwd.y, fwd.x, 0))
     rear.location = p - fw * 260.0 + left * 40.0 + Vector((0, 0, 55.0))
     look(rear, p + fw * 300.0); rear.keyframe_insert("location", frame=f); rear.keyframe_insert("rotation_euler", frame=f)
 # I) aerial wide: high and far south, slow drift, whole scene with smoke trail
 aer = cam("CAM_aerialwide", 40)
-for f in range(30 * FPS, 60 * FPS + 1, 2):
+for f in range(30 * FPS, int(T_END * FPS) + 1, 2):
     t = f / FPS; p, fwd, _, _ = state(t)
     aer.location = Vector((p.x + 350.0 - (t - 42) * 12.0, p.y - 800.0, p.z + 260.0))
     look(aer, p); aer.keyframe_insert("location", frame=f); aer.keyframe_insert("rotation_euler", frame=f)
@@ -608,9 +608,25 @@ if BOUNCE > 0:
     blo = bpy.data.objects.new("GroundBounce", bl); C_FX.objects.link(blo); blo.parent = ac; blo.location = (-6.0, 0.0, -0.6)
     blo.rotation_euler = (0.0, 0.0, 0.0)   # area lights emit along local -Z; flip to shine upwards
     blo.rotation_euler = (math.pi, 0.0, 0.0)
+    for f in range(F_MIN, F_MAX + 1, 15):   # full on the runway, weaker once airborne (ground further away)
+        tt = f / FPS; bl.energy = BOUNCE * 180.0 * (1.0 if tt < 0 else max(0.25, 1.0 - tt / 4.0)); bl.keyframe_insert("energy", frame=f)
     try:
         blo.light_linking.receiver_collection = C_AC
     except Exception as e: print("light linking", e)
+# July 2000 fields: the 2000 orthophoto/procedural ground has blue/purple casts on crops -> clamp blue to the R/G mean, warm slightly
+if os.environ.get("GROUND_FIX", "1") == "1":
+    for m_ in bpy.data.materials:
+        if not (m_.name.startswith("Ground_") or m_.name.startswith("Ortho_")) or not m_.node_tree: continue
+        nt = m_.node_tree; bsdf = next((n for n in nt.nodes if n.type == "BSDF_PRINCIPLED"), None)
+        if not bsdf or not bsdf.inputs["Base Color"].links: continue
+        lk = bsdf.inputs["Base Color"].links[0]; src = lk.from_socket; nt.links.remove(lk)
+        sp_ = nt.nodes.new("ShaderNodeSeparateColor"); nt.links.new(src, sp_.inputs[0])
+        avg = nt.nodes.new("ShaderNodeMath"); avg.operation = "ADD"; nt.links.new(sp_.outputs[0], avg.inputs[0]); nt.links.new(sp_.outputs[1], avg.inputs[1])
+        hlf = nt.nodes.new("ShaderNodeMath"); hlf.operation = "MULTIPLY"; hlf.inputs[1].default_value = 0.47; nt.links.new(avg.outputs[0], hlf.inputs[0])
+        mn_ = nt.nodes.new("ShaderNodeMath"); mn_.operation = "MINIMUM"; nt.links.new(sp_.outputs[2], mn_.inputs[0]); nt.links.new(hlf.outputs[0], mn_.inputs[1])
+        r_ = nt.nodes.new("ShaderNodeMath"); r_.operation = "MULTIPLY"; r_.inputs[1].default_value = 1.06; nt.links.new(sp_.outputs[0], r_.inputs[0])
+        cc = nt.nodes.new("ShaderNodeCombineColor"); nt.links.new(r_.outputs[0], cc.inputs[0]); nt.links.new(sp_.outputs[1], cc.inputs[1]); nt.links.new(mn_.outputs[0], cc.inputs[2])
+        nt.links.new(cc.outputs[0], bsdf.inputs["Base Color"]); print("ground fix", m_.name)
 # ---------------- part 3 cameras ----------------
 def follow(o, frames, off, tgt, shake=0.0, ground=True):
     for f in frames:
@@ -641,6 +657,9 @@ gn = cam("CAM_gonesse", float(os.environ.get("GON_LENS", "85"))); _c = CRASH + V
 gn.location = Vector((_c.x, _c.y, (TERR0(_c.x, _c.y) if TERR0 else 0.0) + float(os.environ.get("GON_Z", "1.7"))))
 for f in range(int(50 * FPS), int(T_END * FPS) + 3 * FPS, 2):
     tt = min(f / FPS, T_END - 1.5); p, _, _, _ = state(tt); look(gn, p + Vector((0, 0, 4.0))); gn.keyframe_insert("rotation_euler", frame=f)
+# 3.9 over Gonesse: oblique from behind-right and above, rooftops of La Patte d'Oie ahead, aircraft in the foreground
+tw_ = cam("CAM_town", float(os.environ.get("TOWN_LENS", "35")))
+follow(tw_, range(int(45 * FPS), int(T_END * FPS) + 1, 2), (-170.0, -90.0, 55.0), (260.0, 30.0, -55.0), shake=0.15, ground=False)
 # 3.2 close-up of engine 2 (left inner) while standing: slow push towards the nozzle / reverser buckets
 e2 = cam("CAM_eng2", 45); e2.data.dof.use_dof = True; e2.data.dof.aperture_fstop = 2.0
 for f in range(F_MIN, F_MIN + 181, 2):
