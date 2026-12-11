@@ -3,10 +3,12 @@
 This removes the blurry 'photo mush' next to runways and taxiways."""
 import bpy, math
 
-def airfield_material(name, img_path, rwy_angle=3.0613):
+def airfield_material(name, img_path, rwy_angle=3.0613, image=None, mask_path=None, zones=None, asphalt_v2=False):
+    """image: reuse a loaded photo datablock; mask_path: other class mask; zones: [(wx, wy, r_in, r_out)] world circles
+    where the photo classes are ignored (grass only, clean procedural taxiways are drawn on top); asphalt_v2: neutral grey."""
     m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; L = nt.links
     b = nt.nodes["Principled BSDF"]
-    img = nt.nodes.new("ShaderNodeTexImage"); img.image = bpy.data.images.load(img_path, check_existing=True)
+    img = nt.nodes.new("ShaderNodeTexImage"); img.image = image or bpy.data.images.load(img_path, check_existing=True)
     img.interpolation = "Cubic"; img.extension = "EXTEND"
     def mth(op, a, bb=None, clamp=False):
         n = nt.nodes.new("ShaderNodeMath"); n.operation = op; n.use_clamp = clamp
@@ -40,15 +42,22 @@ def airfield_material(name, img_path, rwy_angle=3.0613):
     hsv = nt.nodes.new("ShaderNodeSeparateColor"); hsv.mode = "HSV"; L.new(img.outputs["Color"], hsv.inputs[0])
     H, Sat, Val = hsv.outputs
     import os
-    mp = img_path.replace(".jpg", "_mask.png")
+    mp = mask_path or img_path.replace(".jpg", "_mask.png")
     mk = nt.nodes.new("ShaderNodeTexImage"); mk.image = bpy.data.images.load(mp, check_existing=True)
     mk.image.colorspace_settings.name = "Non-Color"; mk.image.alpha_mode = "CHANNEL_PACKED"; mk.interpolation = "Cubic"; mk.extension = "EXTEND"
     L.new(img.inputs[0].links[0].from_socket if img.inputs[0].is_linked else nt.nodes.new("ShaderNodeTexCoord").outputs["UV"], mk.inputs[0])
     ms = nt.nodes.new("ShaderNodeSeparateColor"); L.new(mk.outputs["Color"], ms.inputs[0])
     paved = step(ms.outputs[0], 0.42, 0.58)
+    zf = 1.0     # 0 inside the clean zones, 1 outside
+    for (zx, zy, r0, r1) in (zones or []):
+        cxy = nt.nodes.new("ShaderNodeSeparateXYZ"); L.new(co, cxy.inputs[0])
+        dd = mth("SQRT", mth("ADD", mth("POWER", mth("SUBTRACT", cxy.outputs[0], zx), 2.0), mth("POWER", mth("SUBTRACT", cxy.outputs[1], zy), 2.0)))
+        zf = step(dd, r0, r1) if zf == 1.0 else mth("MULTIPLY", zf, step(dd, r0, r1))
+    if zf != 1.0: paved = mth("MULTIPLY", paved, zf)
     concrete = mth("MULTIPLY", paved, step(ms.outputs[1], 0.42, 0.58))
     asphalt = mth("MULTIPLY", paved, mth("SUBTRACT", 1.0, step(ms.outputs[1], 0.42, 0.58)))
     soil = mth("MULTIPLY", mth("SUBTRACT", 1.0, paved), step(ms.outputs[2], 0.42, 0.58))
+    if zf != 1.0: soil = mth("MULTIPLY", soil, zf)
     grass = mth("MAXIMUM", mth("SUBTRACT", mth("SUBTRACT", 1.0, paved), soil), 0.0)
     # rotated coords along the runway system for slabs
     rot = nt.nodes.new("ShaderNodeVectorRotate"); rot.rotation_type = "Z_AXIS"; rot.inputs["Angle"].default_value = rwy_angle
@@ -69,7 +78,11 @@ def airfield_material(name, img_path, rwy_angle=3.0613):
     cv = mth("MULTIPLY", mth("MULTIPLY", conc_v, pv), 0.40)
     L.new(mth("MULTIPLY", cv, 1.0), conc.inputs[0]); L.new(mth("MULTIPLY", cv, 0.985), conc.inputs[1]); L.new(mth("MULTIPLY", cv, 0.95), conc.inputs[2])
     a1, _ = noise(14.0, 2); a2, _ = noise(0.15, 5)
-    asph_v = mth("MULTIPLY", mth("MULTIPLY", rng(a1, 0.85, 1.12), rng(a2, 0.8, 1.15)), mth("ADD", 0.15, mth("MULTIPLY", Val, 0.30)))
+    if asphalt_v2:   # weathered airfield asphalt: light neutral grey, fine aggregate, little photo influence
+        a3, _ = noise(60.0, 2)
+        asph_v = mth("MULTIPLY", mth("MULTIPLY", rng(a1, 0.92, 1.06), rng(a2, 0.88, 1.08)), mth("MULTIPLY", rng(a3, 0.9, 1.08), mth("ADD", 0.16, mth("MULTIPLY", Val, 0.06))))
+    else:
+        asph_v = mth("MULTIPLY", mth("MULTIPLY", rng(a1, 0.85, 1.12), rng(a2, 0.8, 1.15)), mth("ADD", 0.15, mth("MULTIPLY", Val, 0.30)))
     asph = nt.nodes.new("ShaderNodeCombineColor")
     for i, f in enumerate((1.0, 1.0, 1.02)): L.new(mth("MULTIPLY", asph_v, f), asph.inputs[i])
     # grass: palette from fine noise (fresh green, dry straw, dark clumps) tinted by the photo's colour
@@ -79,7 +92,7 @@ def airfield_material(name, img_path, rwy_angle=3.0613):
     el = pal.color_ramp.elements.new(0.5); el.color = (0.095, 0.115, 0.035, 1)
     L.new(mth("ADD", mth("MULTIPLY", n1, 0.7), mth("MULTIPLY", n2, 0.3)), pal.inputs[0])
     photo_tint = mix(1.0, img.outputs["Color"], (0.9, 0.9, 0.9, 1), "MULTIPLY")
-    grassc = mix(0.35, pal.outputs[0], photo_tint, "MIX")
+    grassc = mix(0.35 if zf == 1.0 else mth("MULTIPLY", zf, 0.35), pal.outputs[0], photo_tint, "MIX")
     grassc = mix(1.0, grassc, rng(n3, 0.75, 1.15), "MULTIPLY") if False else grassc
     gv = nt.nodes.new("ShaderNodeCombineColor"); gr = rng(n3, 0.78, 1.12)
     for i in range(3): L.new(gr, gv.inputs[i])
