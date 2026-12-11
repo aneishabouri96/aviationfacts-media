@@ -142,3 +142,18 @@ Videos: H.264 1080p, 30 fps, no audio, CRF 21. Photos: JPG, at most 2560 px on t
 Not found: Pexels has no clip of oxygen masks dropping in an airliner (only boarding / medical oxygen). Instead there are two cabin-at-cruise clips (g_tibet_01/02).
 
 Photos (*_photo_*.jpg) are in the subfolder `fotos/`.
+
+## g_tibet_* – supplement (oxygen masks, Chengdu, plateau)
+
+| File | Shows | Source | Author | Licence |
+|---|---|---|---|---|
+| g_tibet_plateau_01.mp4 | Wide high plateau with a lake, golden grass, flat hills, big sky (10 s) | https://www.pexels.com/video/37795837/ | Major &Wang | Pexels License |
+| fotos/g_tibet_photo_07.jpg | Close-up of a dropped passenger oxygen mask (original size, 511×745) | https://commons.wikimedia.org/wiki/File:Passenger_oxygen_mask_dsc06035.jpg | David Monniaux | CC BY-SA 3.0 |
+| fotos/g_tibet_photo_08.jpg | Real cabin with deployed oxygen masks hanging above the passengers (portrait, 1200×1600) | https://commons.wikimedia.org/wiki/File:Passenger_Oxygen_mask.jpg | zh:User:Mys_721tx | CC BY-SA 4.0 |
+| fotos/g_tibet_photo_12.jpg | Crew member showing an oxygen mask during a safety briefing in a KC-30 (A330) cabin | https://commons.wikimedia.org/wiki/File:RAAF_Aircraftswoman_providing_a_safety_brief_onboard_a_KC-30.jpg | U.S. Air Force photo by Senior Airman Matthew Bruch | CC BY 2.0 |
+| fotos/g_tibet_photo_09.jpg | Sichuan Airlines aircraft on the apron at Chengdu Shuangliu Airport | https://commons.wikimedia.org/wiki/File:Sichuan_Airlines_aircraft_at_Chengdu_Shuangliu_International_Airport.jpg | Pauloleong2002 | CC BY-SA 4.0 |
+| fotos/g_tibet_photo_13.jpg | Chengdu Shuangliu Airport, international departure hall | https://commons.wikimedia.org/wiki/File:Shuangliu_Airport_International_Departure_(14774006827).jpg | Kuruman from Tokyo, Japan | CC BY 2.0 |
+| fotos/g_tibet_photo_10.jpg | Tibetan Plateau: barren high plain with bare mountains, deep blue sky | https://commons.wikimedia.org/wiki/File:Tibetan_Plateau_landscape.jpg | Jan Kranendonk | CC BY-SA 4.0 |
+| fotos/g_tibet_photo_11.jpg | Tibetan Plateau: wide gravel plain in front of a mountain range | https://commons.wikimedia.org/wiki/File:Landscape_of_the_Tibetan_Plateau.jpg | Jan Kranendonk | CC BY-SA 4.0 |
+
+Still not found: no freely licensed VIDEO of dropped oxygen masks (Pexels only has safety demos with life vests and medical oxygen). That is why the masks are photos (07, 08, 12).
