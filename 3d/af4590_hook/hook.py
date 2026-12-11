@@ -96,6 +96,11 @@ def state(t):
     if t >= 0: pitch = math.radians(9.7 + 6.0 * smooth((t - (T_END - 10.0)) / 8.0))
     else: pitch = math.radians(9.7 * smooth((t - T_ROT) / (-T_ROT)))   # slow rotation, BEA
     roll = math.radians(-3.0 - 1.5 * math.sin(t * 0.7) - 55.0 * smooth((t - (T_END - 9.0)) / 8.0)) if t > 0 else 0.0
+    if t > 0:   # fighting to stay airborne: growing unsteadiness in roll/pitch, small height bobbing (last ~35 s)
+        w = smooth((t - (T_END - 35.0)) / 12.0) * (1.0 - 0.5 * smooth((t - (T_END - 5.0)) / 4.0))
+        roll += math.radians(w * (6.0 * math.sin(t * 1.9) + 3.5 * math.sin(t * 3.7 + 1.1) + 1.5 * math.sin(t * 7.3 + 0.4)))
+        pitch += math.radians(w * (2.0 * math.sin(t * 1.3 + 0.7) + 1.0 * math.sin(t * 4.1)))
+        h += w * (2.5 * math.sin(t * 0.9) + 1.0 * math.sin(t * 2.3 + 0.5))
     if TERR and t > 0: h += TERR(p2.x, p2.y)
     # rotate about the main gear, not the origin: keep the bogies on the runway while the nose comes up
     h += 0.4 - (-5.0 * math.sin(pitch) + 0.4 * math.cos(pitch))
