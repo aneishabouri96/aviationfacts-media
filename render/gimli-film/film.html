@@ -61,8 +61,8 @@ function gauge(x,y,r,label,val,blank,warn=false){g.save();g.translate(x,y);g.fil
  if(blank){g.fillStyle=warn?RED:'#6b7586';g.font='700 '+r*.42+'px Mono';g.textAlign='center';g.textBaseline='middle';g.fillText('- - -',0,0);}
  else{const a=Math.PI*.75+val*Math.PI*1.5;g.strokeStyle='#fff';g.lineWidth=7;g.lineCap='round';g.beginPath();g.moveTo(0,0);g.lineTo(Math.cos(a)*r*.7,Math.sin(a)*r*.7);g.stroke();}
  g.restore();txt(label,x,y+r+44,{size:34,font:'Inter',weight:600,color:'#c9d2e0'});}
-function annunciator(x,y,label,on,lt){const blink=on&&(Math.floor(lt*2.6)%2==0);g.save();g.fillStyle=blink?AMB:'#2a2010';g.shadowColor=AMB;g.shadowBlur=blink?40:0;g.fillRect(x-170,y-55,340,110);g.restore();
- g.strokeStyle='#000';g.lineWidth=4;g.strokeRect(x-170,y-55,340,110);txt(label,x,y,{size:46,font:'Mono',weight:700,color:blink?'#1a1200':'#5a4a20',shadow:false});}
+function annunciator(x,y,label,on,lt,sc=1){const blink=on&&(Math.floor(lt*2.6)%2==0);const w=340*sc,h=110*sc;g.save();g.fillStyle=blink?AMB:'#2a2010';g.shadowColor=AMB;g.shadowBlur=blink?40*sc:0;g.fillRect(x-w/2,y-h/2,w,h);g.restore();
+ g.strokeStyle='#000';g.lineWidth=4*sc;g.strokeRect(x-w/2,y-h/2,w,h);txt(label,x,y,{size:46*sc,font:'Mono',weight:700,color:blink?'#1a1200':'#5a4a20',shadow:false});}
 function dial(x,y,r,label,kind,lt){g.save();g.translate(x,y);g.fillStyle='#07090d';g.beginPath();g.arc(0,0,r,0,7);g.fill();g.strokeStyle='#3c4656';g.lineWidth=8;g.stroke();
  if(kind==='hor'){g.save();g.beginPath();g.arc(0,0,r*.9,0,7);g.clip();g.rotate(Math.sin(lt*.7)*.08);g.fillStyle='#2f6fb5';g.fillRect(-r,-r,2*r,r+r*.08*Math.sin(lt));g.fillStyle='#7a4a22';g.fillRect(-r,r*.08*Math.sin(lt),2*r,r);g.restore();
   g.strokeStyle=Y;g.lineWidth=6;g.beginPath();g.moveTo(-r*.5,0);g.lineTo(-r*.15,0);g.lineTo(0,r*.12);g.lineTo(r*.15,0);g.lineTo(r*.5,0);g.stroke();}
@@ -78,7 +78,7 @@ function build(){const T=id=>TL[id][0],E=id=>TL[id][1];const S=[];const add=(a,b
  // S1 cold open
  add(0,6.2,lt=>three('open',lt));
  add(6.2,8.5,lt=>three('engOn',lt));
- add(8.5,15.5,(lt,d)=>{photo('07-cockpit-767',lt,d,[.5,.42,1.25],[.5,.45,1.4],.55);annunciator(W/2,H/2+40,'L FUEL PRESS',true,lt);if(lt>4.2)annunciator(W/2,H/2+190,'R FUEL PRESS',true,lt-4.2);credit('Boeing 767 flight deck (later aircraft) · Stirling Day, CC BY-SA 4.0');});
+ add(8.5,15.5,(lt,d)=>{photo('07-cockpit-767',lt,d,[.5,.42,1.25],[.5,.45,1.4],.55);annunciator(W/2,H/2,'L FUEL PRESS',true,lt,1.9);credit('Boeing 767 flight deck (later aircraft) · Stirling Day, CC BY-SA 4.0');});
  add(15.5,22.0,lt=>three('quit',lt));
  add(22.0,T('S1e')-.2,(lt,d)=>{photo('07-cockpit-767',lt,d,[.5,.45,1.2],[.5,.5,1.35],0);g.fillStyle=`rgba(0,0,0,${.15+.75*sm((lt-.8)/2.4)})`;g.fillRect(0,0,W,H);credit('Boeing 767 flight deck (later aircraft) · Stirling Day, CC BY-SA 4.0',1-sm(lt/3));});
  add(T('S1e')-.2,T('S1f')-.2,(lt,d)=>{three('sideOff',lt);lowerThird('DELIVERED','LESS THAN FOUR MONTHS EARLIER',lt-.6,d-.6);});
