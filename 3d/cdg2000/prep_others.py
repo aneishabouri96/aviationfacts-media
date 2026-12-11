@@ -97,6 +97,13 @@ def livery_group(name, ref, P):
             el = e.new(p_); el.color = cc
         L.new(srn, ramp.inputs[0]); sepc = N.new("ShaderNodeSeparateColor"); L.new(ramp.outputs[0], sepc.inputs[0])
         col = mix(m("MULTIPLY", sepc.outputs[2], fin), col, P["blue"]); col = mix(m("MULTIPLY", sepc.outputs[0], fin), col, P["red"])
+    if P.get("windows"):     # cabin window row: dark rounded-ish squares at a fixed pitch (both sides)
+        x0, x1, z0, z1, pitch, ww = P["windows"]
+        f_ = m("FRACT", m("DIVIDE", m("SUBTRACT", X, x0), pitch))
+        cx = m("ABSOLUTE", m("SUBTRACT", f_, 0.5)); cz = m("ABSOLUTE", m("SUBTRACT", m("DIVIDE", m("SUBTRACT", Z, z0), z1 - z0), 0.5))
+        rr_ = m("ADD", m("MULTIPLY", m("DIVIDE", cx, 0.5*ww/pitch), m("DIVIDE", cx, 0.5*ww/pitch)), m("MULTIPLY", m("DIVIDE", cz, 0.5), m("DIVIDE", cz, 0.5)))
+        win = m("MULTIPLY", m("LESS_THAN", rr_, 1.0), m("MULTIPLY", fus, m("MULTIPLY", m("GREATER_THAN", X, x0), m("LESS_THAN", X, x1))))
+        col = mix(win, col, (0.03, 0.035, 0.045, 1))
     for txt, (x0, x1, z0, z1), cc in P.get("decals", []):
         W = x1 - x0
         u = N.new("ShaderNodeMix"); u.data_type = "FLOAT"; L.new(port, u.inputs["Factor"])
@@ -138,7 +145,8 @@ H = 1.25; x1 = 17.5
 CO_BLUE = (0.006, 0.018, 0.07, 1); GOLD = (0.55, 0.36, 0.08, 1)
 P10 = dict(fus_r=3.1, fin_halfw=1.0, fin_x=-14.0, fin_z=9.6, white=(0.80, 0.80, 0.79, 1), belly=(0.42, 0.43, 0.45, 1), belly_z=3.9,
            stripes=[(3.9, 4.05, GOLD), (4.05, 4.25, CO_BLUE)], fin_col=CO_BLUE, globe=(-21.5, 13.6, 2.6), gold=GOLD,
-           decals=[(os.path.join(tmp, "co_title.png"), (x1 - H*asp, x1, 5.55, 5.55 + H), CO_BLUE)])
+           windows=(-21.0, 23.0, 5.08, 5.46, 0.51, 0.27),
+           decals=[(os.path.join(tmp, "co_title.png"), (x1 - H*asp, x1, 5.8, 5.8 + H), CO_BLUE)])
 g10 = livery_group("CO_Livery", ref10, P10)
 M = mats_of(o10)
 body = [m for m in M if m.name.startswith("Body_White") or m.name in ("Body_Purple", "Body_Gray")]
@@ -216,23 +224,40 @@ gm = bpy.data.materials.new("Gear747"); gm.use_nodes = True; gb = gm.node_tree.n
 gb.inputs["Base Color"].default_value = (0.35, 0.35, 0.36, 1); gb.inputs["Metallic"].default_value = 0.6; gb.inputs["Roughness"].default_value = 0.4
 tm = bpy.data.materials.new("Tyre747"); tm.use_nodes = True; tb = tm.node_tree.nodes["Principled BSDF"]
 tb.inputs["Base Color"].default_value = (0.02, 0.02, 0.02, 1); tb.inputs["Roughness"].default_value = 0.8
-def gear(x, y, nax, nwh, strut_top):
+HUB = bpy.data.materials.new("Hub747"); hb = HUB.node_tree.nodes["Principled BSDF"]
+hb.inputs["Base Color"].default_value = (0.55, 0.55, 0.56, 1); hb.inputs["Metallic"].default_value = 0.9; hb.inputs["Roughness"].default_value = 0.35
+def _keep(o, mat):
+    o.data.materials.append(mat)
+    for c in list(o.users_collection): c.objects.unlink(o)
+    c47.objects.link(o); o.parent = r47; o.matrix_parent_inverse = r47.matrix_world.inverted(); return o
+def _cyl(r, d, loc, rot=(0, 0, 0), mat=None, verts=32):
+    bpy.ops.mesh.primitive_cylinder_add(vertices=verts, radius=r, depth=d, location=loc, rotation=rot); o = bpy.context.object
+    return _keep(o, mat)
+def _box(sz, loc, mat):
+    bpy.ops.mesh.primitive_cube_add(size=1, location=loc); o = bpy.context.object; o.scale = sz; return _keep(o, mat)
+def wheel(x, y, rr=0.62, w=0.46):
+    t = _cyl(rr, w, (x, y, rr), (math.pi/2, 0, 0), tm, 48)
+    bv = t.modifiers.new("bv", "BEVEL"); bv.width = 0.16; bv.segments = 5; bv.limit_method = "ANGLE"
+    t.data.polygons.foreach_set("use_smooth", [True]*len(t.data.polygons))
+    for sgn in (-1, 1):   # hub discs on both faces
+        _cyl(rr*0.55, 0.02, (x, y + sgn*(w/2 + 0.005), rr), (math.pi/2, 0, 0), HUB, 32)
+def main_gear(x, y, top):
+    rr = 0.62; ax = 1.47; tr = 1.12
+    _cyl(0.24, top - (rr + 0.35), (x, y, rr + 0.35 + (top - rr - 0.35)/2), mat=gm)            # oleo strut
+    _cyl(0.15, top - rr - 0.6, (x, y, rr + 0.5 + (top - rr - 0.6)/2), mat=HUB)                 # chromed piston look (inner)
+    _box((ax + 0.5, 0.22, 0.22), (x, y, rr + 0.18), gm)                                         # bogie beam
+    for dx in (-ax/2, ax/2):
+        _cyl(0.09, tr + 0.5, (x + dx, y, rr), (math.pi/2, 0, 0), gm, 16)                       # axle
+        for dy in (-tr/2, tr/2): wheel(x + dx, y + dy, rr)
+    _box((0.12, 0.12, (top - rr)*0.75), (x - 0.55, y, rr + (top - rr)*0.45), gm)                # drag brace
+def nose_gear(x, top):
     rr = 0.62
-    bpy.ops.mesh.primitive_cylinder_add(radius=0.16, depth=strut_top - rr, location=(x, y, rr + (strut_top - rr)/2))
-    st = bpy.context.object; st.data.materials.append(gm); objs = [st]
-    for i in range(nax):
-        dx = (i - (nax - 1)/2)*1.45
-        for j in range(nwh):
-            dy = (j - (nwh - 1)/2)*1.1
-            bpy.ops.mesh.primitive_cylinder_add(radius=rr, depth=0.5, location=(x + dx, y + dy, rr), rotation=(math.pi/2, 0, 0))
-            w = bpy.context.object; w.data.materials.append(tm); objs.append(w)
-            bpy.ops.object.shade_smooth()
-    for o in objs:
-        for c in list(o.users_collection): c.objects.unlink(o)
-        c47.objects.link(o); o.parent = r47; o.matrix_parent_inverse = r47.matrix_world.inverted()
-gear(25.5, 0, 1, 2, B747_BELLY + 0.5)
-for gx, gy in [(-4.5, 1.9), (-4.5, -1.9), (-2.2, 5.6), (-2.2, -5.6)]:
-    gear(gx, gy, 2, 2, B747_BELLY + 0.8)
+    _cyl(0.17, top - rr, (x, 0, rr + (top - rr)/2), mat=gm)
+    _cyl(0.08, 1.2, (x, 0, rr), (math.pi/2, 0, 0), gm, 16)
+    for dy in (-0.5, 0.5): wheel(x, dy, rr, 0.42)
+nose_gear(25.5, B747_BELLY + 0.6)
+for gx, gy, top in [(-6.2, 1.9, B747_BELLY + 0.6), (-6.2, -1.9, B747_BELLY + 0.6), (-3.6, 5.8, B747_BELLY + 1.6), (-3.6, -5.8, B747_BELLY + 1.6)]:
+    main_gear(gx, gy, top)
 print("747 mats", sorted(m.name for m in M))
 for img in bpy.data.images:
     if img.source == "FILE" and not img.packed_file:

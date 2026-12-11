@@ -126,6 +126,117 @@ def heat_shimmer(strength=0.25):
         sc.collection.objects.link(o)
     return obs
 
+
+# ---------------- clean taxiway geometry (replaces the photo classifier in the filmed area) ----------------
+MASK_P3 = os.environ.get("MASK_P3", os.path.join(HERE, "ortho", "cdg2000_z17_mask_p3.png"))
+if os.path.exists(MASK_P3):
+    for im_ in bpy.data.images:
+        if im_.name.startswith("cdg2000_z17_mask"): im_.filepath = MASK_P3; im_.reload()
+def taxi_material():
+    m = bpy.data.materials.new("Taxiway2000"); nt = m.node_tree; N = nt.nodes; L = nt.links
+    b = N["Principled BSDF"]
+    uv = N.new("ShaderNodeUVMap"); sp = N.new("ShaderNodeSeparateXYZ"); L.new(uv.outputs[0], sp.inputs[0]); U, V = sp.outputs[0], sp.outputs[1]
+    def mth(op, x, y=None):
+        n = N.new("ShaderNodeMath"); n.operation = op
+        for i, v in enumerate((x, y)):
+            if v is None: continue
+            if isinstance(v, (int, float)): n.inputs[i].default_value = v
+            else: L.new(v, n.inputs[i])
+        return n.outputs[0]
+    def noise(sc_, det=4, vec=None):
+        n = N.new("ShaderNodeTexNoise"); n.inputs["Scale"].default_value = sc_; n.inputs["Detail"].default_value = det
+        if vec is not None: L.new(vec, n.inputs["Vector"])
+        return n.outputs["Fac"]
+    def mixc(f, a_, c_):
+        n = N.new("ShaderNodeMix"); n.data_type = "RGBA"; L.new(f, n.inputs["Factor"])
+        if isinstance(a_, tuple): n.inputs[6].default_value = a_
+        else: L.new(a_, n.inputs[6])
+        if isinstance(c_, tuple): n.inputs[7].default_value = c_
+        else: L.new(c_, n.inputs[7])
+        return n.outputs[2]
+    av = mth("ABSOLUTE", V)
+    conc = mth("LESS_THAN", av, 11.5)
+    # 5 m concrete slabs with seams + per-slab tone
+    su, sv = mth("DIVIDE", U, 5.0), mth("DIVIDE", mth("ADD", V, 11.5), 5.75)
+    fu = mth("ABSOLUTE", mth("SUBTRACT", mth("FRACT", su), 0.5)); fv = mth("ABSOLUTE", mth("SUBTRACT", mth("FRACT", sv), 0.5))
+    seam = mth("MAXIMUM", mth("GREATER_THAN", fu, 0.494), mth("GREATER_THAN", fv, 0.495))
+    cell = N.new("ShaderNodeCombineXYZ"); L.new(mth("FLOOR", su), cell.inputs[0]); L.new(mth("FLOOR", sv), cell.inputs[1])
+    wn = N.new("ShaderNodeTexWhiteNoise"); L.new(cell.outputs[0], wn.inputs["Vector"])
+    tone = mth("ADD", 0.93, mth("MULTIPLY", wn.outputs["Value"], 0.12))
+    st = mth("ADD", 0.9, mth("MULTIPLY", noise(0.35, 6), 0.2))
+    cv = mth("MULTIPLY", mth("MULTIPLY", tone, st), mth("SUBTRACT", 1.0, mth("MULTIPLY", seam, 0.35)))
+    cv = mth("MULTIPLY", cv, 0.46)
+    # rubber / oil along the nose-wheel and main-gear tracks
+    rub = mth("MULTIPLY", mth("ADD", mth("MULTIPLY", mth("EXPONENT", mth("MULTIPLY", mth("MULTIPLY", V, V), -0.35)), 0.8),
+                                    mth("MULTIPLY", mth("EXPONENT", mth("MULTIPLY", mth("MULTIPLY", mth("SUBTRACT", av, 4.5), mth("SUBTRACT", av, 4.5)), -0.25)), 0.45)),
+              mth("MULTIPLY", noise(0.8, 5), 1.1))
+    cv = mth("MULTIPLY", cv, mth("SUBTRACT", 1.0, mth("MINIMUM", mth("MULTIPLY", rub, 0.45), 0.6)))
+    cc = N.new("ShaderNodeCombineColor")
+    for i, f in enumerate((1.0, 0.99, 0.955)): L.new(mth("MULTIPLY", cv, f), cc.inputs[i])
+    # asphalt shoulders, weathered
+    asv = mth("MULTIPLY", mth("ADD", 0.75, mth("MULTIPLY", noise(1.5, 5), 0.5)), 0.17)
+    ac = N.new("ShaderNodeCombineColor")
+    for i in range(3): L.new(asv, ac.inputs[i])
+    col = mixc(conc, ac.outputs[0], cc.outputs[0])
+    # yellow centreline 15 cm + yellow edge lines on the concrete/shoulder joint
+    yl = mth("MAXIMUM", mth("LESS_THAN", av, 0.075), mth("LESS_THAN", mth("ABSOLUTE", mth("SUBTRACT", av, 11.35)), 0.075))
+    yl = mth("MULTIPLY", yl, mth("ADD", 0.75, mth("MULTIPLY", noise(3.0, 3), 0.4)))
+    col = mixc(yl, col, (0.62, 0.42, 0.03, 1))
+    L.new(col, b.inputs["Base Color"])
+    b.inputs["Roughness"].default_value = 0.85
+    bump = N.new("ShaderNodeBump"); bump.inputs["Distance"].default_value = 0.02; L.new(mth("SUBTRACT", 1.0, seam), bump.inputs["Height"]); L.new(bump.outputs[0], b.inputs["Normal"])
+    return m
+def ribbon(name, pts, widths=(-19.0, -11.5, -6.0, 0.0, 6.0, 11.5, 19.0), step=4.0, lift=0.06, mat=None):
+    """pts: runway-local polyline (Vector). Builds a draped strip with UV = (along metres, lateral metres)."""
+    dense = [pts[0]]
+    for p in pts[1:]:
+        d = (p - dense[-1]).length
+        if d < 1e-3: continue
+        k = max(1, int(d/step))
+        a0 = dense[-1]
+        for i in range(1, k + 1): dense.append(a0.lerp(p, i/k))
+    verts, faces, uvs = [], [], []; s_ = 0.0
+    for i, p in enumerate(dense):
+        t = dense[min(i+1, len(dense)-1)] - dense[max(i-1, 0)]; t.z = 0; t.normalize(); n = Vector((-t.y, t.x, 0))
+        if i: s_ += (p - dense[i-1]).length
+        for w in widths:
+            q = p + n*w; verts.append((q.x, q.y, ground_z(q.x, q.y) + lift)); uvs.append((s_, w))
+    nw = len(widths)
+    for i in range(len(dense) - 1):
+        for j in range(nw - 1):
+            a_ = i*nw + j; faces.append((a_, a_ + 1, a_ + nw + 1, a_ + nw))
+    me = bpy.data.meshes.new(name); me.from_pydata(verts, [], faces); me.update()
+    ul = me.uv_layers.new(name="UVMap")
+    for poly in me.polygons:
+        for li in poly.loop_indices: ul.data[li].uv = uvs[me.loops[li].vertex_index]
+    ob = bpy.data.objects.new(name, me); sc.collection.objects.link(ob); ob.parent = root
+    me.materials.append(mat); return ob
+def holding_bar(name, x, y, hd, mat):
+    """ICAO holding position marking across a taxiway: 2 solid + 2 dashed yellow lines (runway side = dashed)."""
+    verts, faces = [], []
+    t = Vector((math.cos(hd), math.sin(hd), 0)); n = Vector((-t.y, t.x, 0))
+    def quad(c, along, across):
+        k = len(verts)
+        for sa, sb in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
+            q = c + t*along*sa + n*across*sb; verts.append((q.x, q.y, ground_z(q.x, q.y) + 0.09))
+        faces.append((k, k+1, k+2, k+3))
+    base = Vector((x, y, 0))
+    for off in (-0.9, -0.45): quad(base + t*off, 0.075, 11.4)
+    for off in (0.45, 0.9):
+        for dk in range(-6, 6):
+            quad(base + t*off + n*(dk*1.9 + 0.95), 0.075, 0.45)
+    me = bpy.data.meshes.new(name); me.from_pydata(verts, [], faces); me.update()
+    ob = bpy.data.objects.new(name, me); sc.collection.objects.link(ob); ob.parent = root; me.materials.append(mat); return ob
+TAXI_MAT = taxi_material()
+YEL = bpy.data.materials.new("TaxiYellow"); YEL.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0.62, 0.42, 0.03, 1)
+YEL.node_tree.nodes["Principled BSDF"].inputs["Roughness"].default_value = 0.7
+if not os.environ.get("NO_TAXI"):
+    # Concorde's route (stops where the link meets the runway shoulder) + the link the 747 holds on
+    route = [p for p in PATH if p.y < -24.0]
+    ribbon("Taxi_Romeo", route, mat=TAXI_MAT)
+    ribbon("Taxi_link747", [Vector((190, -312, 0)), Vector((190, -200, 0)), Vector((190, -60, 0)), Vector((185, -30, 0)), Vector((170, -24, 0))], mat=TAXI_MAT)
+    holding_bar("Hold_R_45", 45.0, -90.0, math.pi/2, YEL)
+    holding_bar("Hold_747", 190.0, -90.0, math.pi/2, YEL)
 sc.render.resolution_x, sc.render.resolution_y = 1920, 1080
 sc.render.resolution_percentage = int(os.environ.get("RESPCT", 100))
 sc.cycles.samples = int(os.environ.get("SPP", 64))
@@ -170,12 +281,11 @@ elif SHOT == "runway_empty":
     holder.location = (5000, 3000, -500)   # aircraft out of view
     c, t = cam("CAM_rwy", (1650, 60, 2.0), (2400, 0, 3.0), 85)
 elif SHOT == "lineup":
-    s = float(os.environ.get("LINEUP_S", TOTAL - 40.0)); p, hd, z = place(s)
+    s = float(os.environ.get("LINEUP_S", TOTAL - 8.0)); p, hd, z = place(s)
     # Chirac's Air France 747 holding short on a taxiway beside the line-up (position = reconstruction)
-    r = other("B747_AF"); put(r, float(os.environ.get("B747_X", 190.0)), float(os.environ.get("B747_Y", -125.0)), math.radians(float(os.environ.get("B747_HD", 90.0))))
-    bx, by = float(os.environ.get("B747_X", 190.0)), float(os.environ.get("B747_Y", -125.0))
-    mx, my = (p.x + bx)/2, (p.y + by)/2
-    c, t = cam("CAM_lineup", (mx + 380, my - 330, z + 12.0), (mx, my, z + 5.0), float(os.environ.get("LENS", 70)))
+    r = other("B747_AF"); put(r, float(os.environ.get("B747_X", 190.0)), float(os.environ.get("B747_Y", -137.0)), math.radians(float(os.environ.get("B747_HD", 90.0))))
+    bx, by = float(os.environ.get("B747_X", 190.0)), float(os.environ.get("B747_Y", -137.0))
+    c, t = cam("CAM_lineup", (p.x - 112.0, p.y + 40.0, z + 4.0), (p.x + 80.0, p.y - 48.0, z + 6.0), float(os.environ.get("LENS", 35)))
 else:
     raise SystemExit("unknown shot " + SHOT)
 sc.camera = c
