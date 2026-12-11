@@ -1,0 +1,10 @@
+01-cgaun-1984-toronto.jpg: "C-GAUN 604 Boeing 767-233 Air Canada, the "Gimli Glider", Toronto, July 14 1984. (5530418110).jpg" – Andrew Thomas from Shrewsbury, UK – CC BY-SA 2.0 – https://commons.wikimedia.org/wiki/File:C-GAUN_604_Boeing_767-233_Air_Canada,_the_%22Gimli_Glider%22,_Toronto,_July_14_1984._(5530418110).jpg
+02-cgaun-1983.jpg: "C-GAUN Aircraft.jpg" – Pierre Langlois – CC BY-SA 4.0 – https://commons.wikimedia.org/wiki/File:C-GAUN_Aircraft.jpg
+03-landung-faa.jpg: "Air Canada Flight 143 after emergency landing 2.jpg" – FAA – Public domain – https://commons.wikimedia.org/wiki/File:Air_Canada_Flight_143_after_emergency_landing_2.jpg
+04-landung-front.jpg: "Gimli Glider.jpg" – Copyright holder release per the ticket – CC BY-SA 3.0 – https://commons.wikimedia.org/wiki/File:Gimli_Glider.jpg
+05-mojave-2008.jpg: "Aca-767-C-GAUN-604-080201-01-8.jpg" – Akradecki – CC BY-SA 3.0 – https://commons.wikimedia.org/wiki/File:Aca-767-C-GAUN-604-080201-01-8.jpg
+06-cgaun-mia-1998.jpg: "8ci - Air Canada Boeing 767-233; C-GAUN@MIA;24.01.1998 (4931709366).jpg" – Aero Icarus from Zürich, Switzerland – CC BY-SA 2.0 – https://commons.wikimedia.org/wiki/File:8ci_-_Air_Canada_Boeing_767-233;_C-GAUN@MIA;24.01.1998_(4931709366).jpg
+07-cockpit-767.jpg: "Cockpit Boeing 767.jpg" – Stirling Day – CC BY-SA 4.0 – https://commons.wikimedia.org/wiki/File:Cockpit_Boeing_767.jpg
+08-overhead-767.jpg: "Overhead panels Boeing 767.jpg" – Stirling Day – CC BY-SA 4.0 – https://commons.wikimedia.org/wiki/File:Overhead_panels_Boeing_767.jpg
+09-gimli-airfield-dc3.jpg: "Douglas DC-3 CF-QHY at Gimli Industrial Park Airport.jpg" – Sajeewashaluka – CC BY-SA 3.0 – https://commons.wikimedia.org/wiki/File:Douglas_DC-3_CF-QHY_at_Gimli_Industrial_Park_Airport.jpg
+10-cockpit-767-300er.jpg: "Cockpit of Boeing 767-300ER 01.jpg" – Doronenko – CC BY-SA 4.0 – https://commons.wikimedia.org/wiki/File:Cockpit_of_Boeing_767-300ER_01.jpg
