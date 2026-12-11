@@ -54,9 +54,19 @@ def write_cube(path, fn, title):
         f.write(f'TITLE "{title}"\nLUT_3D_SIZE {N}\nDOMAIN_MIN 0 0 0\nDOMAIN_MAX 1 1 1\n')
         for v in out: f.write(f"{v[0]:.6f} {v[1]:.6f} {v[2]:.6f}\n")
 
+def look_A2(c):
+    """A + more cinematic contrast: deeper blacks, stronger S-curve, a touch more teal/orange split."""
+    c = look_A(c)
+    L = lum(c)
+    c = s_curve(c, 0.28)
+    sh = (1 - smooth(L, 0.05, 0.45))[..., None]
+    c = c - sh * 0.025 + sh * np.array([-0.01, 0.0, 0.012])
+    return np.clip(c, 0, 1)
+
 if __name__ == "__main__":
     od = sys.argv[1] if len(sys.argv) > 1 else os.path.dirname(os.path.abspath(__file__))
     os.makedirs(od, exist_ok=True)
     write_cube(os.path.join(od, "grade_A_doku.cube"), look_A, "AF4590 A Doku")
     write_cube(os.path.join(od, "grade_B_film2000.cube"), look_B, "AF4590 B Film 2000")
+    write_cube(os.path.join(od, "grade_A2_doku_kontrast.cube"), look_A2, "AF4590 A2 Doku Kontrast")
     print("written", od)
