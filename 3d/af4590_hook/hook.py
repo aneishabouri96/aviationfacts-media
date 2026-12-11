@@ -278,7 +278,7 @@ if FIRE_VDB and os.path.exists(FIRE_VDB):
     def pick(*cands):
         for c in cands:
             if c in names: return c
-        return names[0]
+        return names[0] if names else cands[0]
     g_den = pick("density_noise", "density"); g_fl = pick("flame_noise", "flame")
     piv = bpy.data.objects.new("FireSimPivot", None); C_FX.objects.link(piv); piv.parent = ac
     sx, syz = (float(v) for v in os.environ.get("SIM_SCALE", "0.75,0.5").split(","))
