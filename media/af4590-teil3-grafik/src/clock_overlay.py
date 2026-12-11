@@ -3,7 +3,7 @@
 import sys, subprocess
 sys.path.insert(0,'/tmp/af/src'); import gfx3, clock3
 from PIL import Image
-out=sys.argv[1]; s0=float(sys.argv[2]) if len(sys.argv)>2 else 0.0; s1=float(sys.argv[3]) if len(sys.argv)>3 else 383.0
+out=sys.argv[1]; s0=float(sys.argv[2]) if len(sys.argv)>2 else 0.0; s1=float(sys.argv[3]) if len(sys.argv)>3 else 373.3
 W,H,FPS=1920,1080,30
 ff=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgba','-s',f'{W}x{H}','-r',str(FPS),'-i','-','-c:v','libvpx-vp9','-pix_fmt','yuva420p','-b:v','600k','-deadline','realtime','-cpu-used','8','-auto-alt-ref','0',out],stdin=subprocess.PIPE)
 cache={}

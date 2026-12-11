@@ -45,14 +45,13 @@ CR={'ck-mae2':'Concorde F-BTSD, Musée de l\'Air et de l\'Espace · Photo: Disco
 # ---- clip renderers: f(v, u) with v = VO time, u = 0..1 within clip ----
 def c_enter(v,u):  # corridor view into the cockpit
     return credit(pan(I3+'ck-mae2.jpg',260,300,420,260,1400,u),CR['ck-mae2'])
-def c_marty(v,u):
-    im=pan(I3+'ck-boaa.jpg',0,180,200,180,1600,u); im=gfx3.seatmark(im,520+0*u,820,ease((v-6.6)/0.5)*0.9,260)
-    im=gfx3.namecard(im,'CAPTAIN','CHRISTIAN MARTY',['54 · MORE THAN 13,000 FLIGHT HOURS'],ease((v-6.8)/0.4),x=980,y=660)
+def c_marty(v,u):  # one photo for the captain (left seat), 6-16.6
+    im=pan(I3+'ck-boaa.jpg',0,180,140,180,1600,u)
+    sm=ease((v-6.6)/0.5)*(1-ease((v-10.5)/0.6))*0.9
+    if sm>0: im=gfx3.seatmark(im,520-105*u,820,sm,260)
+    lines=['54 · MORE THAN 13,000 FLIGHT HOURS']+(['CONCORDE CAPTAIN FOR LESS THAN A YEAR'] if v>=12.0 else [])
+    im=gfx3.namecard(im,'CAPTAIN','CHRISTIAN MARTY',lines,ease((v-6.8)/0.4),x=980,y=660)
     return credit(im,CR['ck-boaa'])
-def c_marty2(v,u):
-    im=pan(I3+'ck-102.jpg',0,150,200,150,1700,u)
-    im=gfx3.namecard(im,'CAPTAIN','CHRISTIAN MARTY',['54 · MORE THAN 13,000 FLIGHT HOURS','CONCORDE CAPTAIN FOR LESS THAN A YEAR'],1.0,x=980,y=660)
-    return credit(im,CR['ck-102'])
 # windsurf map (Natural Earth)
 import shapefile
 _land=None
@@ -84,18 +83,16 @@ def c_windsurf(v,u):
     im=chip(im,'MORE THAN 4,000 KM · OVER FIVE WEEKS',ease((v-25.2)/0.4),xy=(80,170),size=42)
     ImageDraw.Draw(im).text((W-60,H-46),'MAP: NATURAL EARTH · ROUTE SIMPLIFIED',font=F(22,700),fill=(150,150,150),anchor='rs')
     return im
-def c_marcot(v,u):
-    im=pan(I3+'ck-boaa.jpg',200,180,0,180,1600,u); im=gfx3.seatmark(im,1420,820,ease((v-28.6)/0.5)*0.9,260)
+def c_marcot(v,u):  # one photo for the first officer (right seat), Air France F-BTSD
+    y0=700+200*u; im=pan(I3+'ck-fbtsd.jpg',0,700,0,900,1280,u)
+    sm=ease((v-28.9)/0.5)*(1-ease((v-32.5)/0.6))*0.9
+    if sm>0: im=gfx3.seatmark(im,1440,int((1380-y0)*1.5),sm,230)
     im=gfx3.namecard(im,'FIRST OFFICER','JEAN MARCOT',['50 · MORE THAN 10,000 FLIGHT HOURS','NEARLY 2,700 ON CONCORDE'],ease((v-28.9)/0.4),x=80,y=640)
-    return credit(im,CR['ck-boaa'])
+    return credit(im,CR['ck-fbtsd'])
 def c_jard(v,u):
     im=pan(I3+'fe-bbdg.jpg',0,300,0,700,1920,u)
     im=gfx3.namecard(im,'FLIGHT ENGINEER','GILLES JARDINAUD',['58 · MORE THAN 12,000 FLIGHT HOURS'],ease((v-37.3)/0.4),x=80,y=720)
     return credit(im,CR['fe-bbdg'])
-def c_radio(v,u):
-    im=pan(I3+'ck-fbtsd.jpg',0,120,0,560,1280,u)
-    im=radio(im,'CREW TO GROUND CONTROL · 15:58','"…WE NEED THE WHOLE LENGTH OF 26 RIGHT."',ease((v-43.8)/0.3))
-    return credit(im,CR['ck-fbtsd'])
 import map3
 def c_runway(v,u):
     # IGN 2000 photo, runway 26R highlighted with length
@@ -108,13 +105,13 @@ def c_runway(v,u):
         mx,my_=(a[0]+b[0])/2,(a[1]+b[1])/2
         d.text((mx,my_+40),'RUNWAY 26R · 4,215 M',font=F(58),fill=Y,anchor='mt',stroke_width=6,stroke_fill=(0,0,0))
     d.text((W-60,H-46),'AERIAL IMAGE 2000: SOURCE IGN',font=F(22,700),fill=(190,190,190),anchor='rs',stroke_width=2,stroke_fill=(0,0,0))
+    ra=ease((v-43.8)/0.3)*(1-ease((v-49.0)/0.5))
+    if ra>0: im=radio(im,'CREW TO GROUND CONTROL · 15:58','"…WE NEED THE WHOLE LENGTH OF 26 RIGHT."',ra)
     return im
 def c_fbtsc90(v,u):
     im=pan(I2+'fbtsc-1990.jpg',0,80,140,70,1800,u); im=chip(im,'F-BTSC',ease((v-55.8)/0.3)); return credit(im,CR['fbtsc-1990'])
 def c_cvr(v,u):
     im=pan(I3+'ck-102.jpg',200,150,0,150,1700,u); im=chip(im,'16:12 · COCKPIT VOICE RECORDER STARTS',ease((v-62.6)/0.3)); return credit(im,CR['ck-102'])
-def c_cvr2(v,u):
-    im=pan(I3+'ck-fbtsd.jpg',0,560,0,300,1280,u); return credit(im,CR['ck-fbtsd'])
 def c_fuel(v,u):
     im=pan(I3+'fe-1984.jpg',0,80,220,80,1700,u); im=chip(im,'FUEL ON BOARD: ABOUT 95 TONNES',ease((v-72.8)/0.3))
     im=chip(im,'MORE THAN HALF OF THE AIRCRAFT\'S WEIGHT',ease((v-74.8)/0.3),xy=(80,170),size=42); return credit(im,CR['fe-1984'])
@@ -140,12 +137,13 @@ def loadsheet_heavy(v):
     return im
 def c_map(v,u):
     return map3.frame(clock3.tod(v),u,clock=False)
-CLIPS=[('3.1a-cockpit-tuer',0.0,6.0,c_enter),('3.1b-marty',6.0,11.6,c_marty),('3.1c-marty2',11.6,16.6,c_marty2),
+# NOTE: VO v3 adds 2.8 s after the first sentence. Clips 3.1b..3.3a keep their v1/v2 internal VO times; in the edit they sit 2.8 s later (3.1a is 8.8 s long). 3.9 uses v3 times.
+CLIPS=[('3.1a-cockpit-tuer',0.0,8.8,c_enter),('3.1b-marty',6.0,16.6,c_marty),
  ('3.1d-windsurf',16.6,28.6,c_windsurf),('3.1e-marcot',28.6,37.0,c_marcot),('3.1f-jardinaud',37.0,43.5,c_jard),
- ('3.1g-funk',43.5,49.2,c_radio),('3.1h-bahn26r',49.2,55.4,c_runway),('3.1i-fbtsc',55.4,61.2,c_fbtsc90),
- ('3.2a-cvr',61.2,66.0,c_cvr),('3.2b-cockpit',66.0,69.8,c_cvr2),('3.2c-kraftstoff',69.8,77.6,c_fuel),
+ ('3.1h-bahn26r',43.5,55.4,c_runway),('3.1i-fbtsc',55.4,61.2,c_fbtsc90),
+ ('3.2a-cvr',61.2,69.8,c_cvr),('3.2c-kraftstoff',69.8,77.6,c_fuel),
  ('3.2d-fbtsc-1975',77.6,84.4,c_reg1),('3.2e-fbtsc-2000',84.4,92.8,c_reg2),('3.2f-v1vr',92.8,109.0,c_v1vr),
- ('3.3a-ladeblatt',126.3,143.0,c_load),('3.9-karte',283.0,383.0,c_map)]
+ ('3.3a-ladeblatt',126.3,143.0,c_load),('3.9-karte',276.3,373.3,c_map)]
 if __name__=='__main__':
     mode=sys.argv[1]
     sel=sys.argv[2].split(',') if len(sys.argv)>2 else None
