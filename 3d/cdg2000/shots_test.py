@@ -1,0 +1,45 @@
+"""Test frames: Concorde on runway 26R (CDG 2000). usage: python shots_test.py <runway.blend> <concorde_clean.blend> <outdir> [shot...]"""
+import bpy, sys, math, os, importlib.util
+from mathutils import Vector
+a = sys.argv[sys.argv.index("--")+1:] if "--" in sys.argv else sys.argv[1:]
+RWY, CONC, OUT = a[0], a[1], a[2]; SHOTS = a[3:] or ["chase", "aerial", "low"]
+bpy.ops.wm.open_mainfile(filepath=RWY, load_ui=False)
+sc = bpy.context.scene; root = bpy.data.objects["RWY26R"]
+with bpy.data.libraries.load(CONC, link=False) as (src, dst):
+    dst.objects = list(src.objects)
+coll = bpy.data.collections.new("Concorde"); sc.collection.children.link(coll)
+for o in dst.objects:
+    if o is not None: coll.objects.link(o)
+cr = bpy.data.objects["CONCORDE_ROOT"]
+cr_base = cr.matrix_basis.copy()          # scale/rotation of the model fix
+holder = bpy.data.objects.new("CONCORDE_POS", None); sc.collection.objects.link(holder); holder.parent = root
+cr.parent = holder; cr.matrix_parent_inverse.identity(); cr.matrix_basis = cr_base
+sc.frame_set(250)
+# engine nozzles: warm afterburner glow placeholder (reheat on during take-off)
+def cam(name, loc, tgt, lens):
+    cd = bpy.data.cameras.new(name); cd.lens = lens; cd.clip_end = 60000
+    c = bpy.data.objects.new(name, cd); sc.collection.objects.link(c); c.parent = root; c.location = loc
+    t = bpy.data.objects.new(name + "_t", None); sc.collection.objects.link(t); t.parent = root; t.location = tgt
+    k = c.constraints.new("TRACK_TO"); k.target = t; k.track_axis = "TRACK_NEGATIVE_Z"; k.up_axis = "UP_Y"
+    return c
+spec = importlib.util.spec_from_file_location("rw", os.path.join(os.path.dirname(os.path.abspath(__file__)), "haze_post.py"))
+hp = importlib.util.module_from_spec(spec); spec.loader.exec_module(hp)
+SH = {
+  # Concorde rolling at ~1,500 m, just before the strip (slab 152 = 1,740 m)
+  "chase":  dict(pos=(1500, 0, 0), cam=((1385, 38, 16), (1512, 0, 4), 45)),
+  "side":   dict(pos=(1500, 0, 0), cam=((1525, -95, 5), (1502, 0, 5), 50)),
+  "aerial": dict(pos=(1500, 0, 0), cam=((1250, -330, 190), (1560, 0, 0), 55)),
+  "low":    dict(pos=(1500, 0, 0), cam=((1760, -30, 0.6), (1505, 2, 4), 85)),
+}
+sc.render.resolution_x, sc.render.resolution_y = 1920, 1080
+sc.cycles.samples = int(os.environ.get("SPP", 64))
+# ground stance at frame 250: mains 0.41 m up at x=-5.72, nose wheel 1.47 m up at x=12.46 -> pitch nose down
+from mathutils import Matrix
+TH = math.atan2(1.47-0.41, 12.46+5.72)
+pm = Vector((-5.72, 0, 0.41)); Rm = Matrix.Rotation(TH, 3, "Y"); off = pm - Rm @ pm
+STANCE = Vector((off.x, 0, off.z - 0.41))
+for s in SHOTS:
+    d = SH[s]; holder.location = Vector(d["pos"]) + STANCE; holder.rotation_euler = (0, TH, 0)
+    c = cam("CAM_" + s, *d["cam"]); sc.camera = c
+    hp.render_hazed(sc, os.path.join(OUT, f"shot_{s}.png"))
+bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, "cdg2000_concorde_test.blend"))

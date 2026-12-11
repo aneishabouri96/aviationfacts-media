@@ -41,20 +41,20 @@ def mat_concrete():
     brick = nt.nodes.new("ShaderNodeTexBrick")
     brick.offset = 0.0; brick.squash = 1.0
     brick.inputs["Scale"].default_value = 1/7.5
-    brick.inputs["Mortar Size"].default_value = 0.012
+    brick.inputs["Mortar Size"].default_value = 0.004
     brick.inputs["Brick Width"].default_value = 1.0
     brick.inputs["Row Height"].default_value = 1.0
-    brick.inputs["Color1"].default_value = (0.36, 0.355, 0.33, 1)
-    brick.inputs["Color2"].default_value = (0.42, 0.41, 0.385, 1)
-    brick.inputs["Mortar"].default_value = (0.12, 0.12, 0.11, 1)
+    brick.inputs["Color1"].default_value = (0.40, 0.395, 0.37, 1)
+    brick.inputs["Color2"].default_value = (0.43, 0.42, 0.395, 1)
+    brick.inputs["Mortar"].default_value = (0.22, 0.215, 0.20, 1)
     brick.inputs["Bias"].default_value = 0.0
     nt.links.new(co, brick.inputs["Vector"])
-    noise = nt.nodes.new("ShaderNodeTexNoise"); noise.inputs["Scale"].default_value = 0.35
+    noise = nt.nodes.new("ShaderNodeTexNoise"); noise.inputs["Scale"].default_value = 0.08
     noise.inputs["Detail"].default_value = 8
     nt.links.new(co, noise.inputs["Vector"])
     mix = nt.nodes.new("ShaderNodeMix"); mix.data_type = "RGBA"; mix.blend_type = "MULTIPLY"
-    mix.inputs["Factor"].default_value = 0.35
-    nt.links.new(brick.outputs["Color"], mix.inputs["A"]); nt.links.new(noise.outputs["Color"], mix.inputs["B"])
+    mix.inputs["Factor"].default_value = 0.55
+    nt.links.new(brick.outputs["Color"], mix.inputs["A"]); nt.links.new(noise.outputs["Fac"], mix.inputs["B"])
     # rubber deposits along the centreline near both touchdown zones (gradient along X)
     sep = nt.nodes.new("ShaderNodeSeparateXYZ"); nt.links.new(co, sep.inputs[0])
     absy = nt.nodes.new("ShaderNodeMath"); absy.operation = "ABSOLUTE"; nt.links.new(sep.outputs["Y"], absy.inputs[0])
@@ -169,7 +169,7 @@ def mat_light(name, col, strength):
     b.inputs["Emission Strength"].default_value = strength
     return m
 
-M_CON, M_ASP, M_SHO, M_PAINT, M_GRASS = mat_concrete(), mat_asphalt("Asphalt_tarmac"), mat_asphalt("Asphalt_shoulder", 0.11), mat_paint(), mat_grass()
+M_CON, M_ASP, M_SHO, M_PAINT, M_GRASS = mat_concrete(), mat_asphalt("Asphalt_tarmac"), mat_asphalt("Asphalt_shoulder", 0.17), mat_paint(), mat_grass()
 M_LW, M_LMETAL = mat_light("Light_white", (1, 0.95, 0.85, 1), 3.0), mat_asphalt("Light_metal", 0.3)
 
 # ---------- geometry helpers ----------
@@ -212,7 +212,8 @@ def ortho_material(name, img_path):
     gm.inputs["B"].default_value = (1.06, 0.97, 0.93, 1)
     nt.links.new(img.outputs["Color"], gm.inputs["A"])
     hsv = nt.nodes.new("ShaderNodeHueSaturation"); hsv.inputs["Saturation"].default_value = 0.9; hsv.inputs["Value"].default_value = 0.85
-    nt.links.new(gm.outputs["Result"], hsv.inputs["Color"])
+    bc = nt.nodes.new("ShaderNodeBrightContrast"); bc.inputs["Bright"].default_value = -0.03; bc.inputs["Contrast"].default_value = 0.18
+    nt.links.new(gm.outputs["Result"], bc.inputs["Color"]); nt.links.new(bc.outputs["Color"], hsv.inputs["Color"])
     co = nt.nodes.new("ShaderNodeTexCoord").outputs["Object"]
     fn = nt.nodes.new("ShaderNodeTexNoise"); fn.inputs["Scale"].default_value = 1.2; fn.inputs["Detail"].default_value = 8
     nt.links.new(co, fn.inputs["Vector"])
@@ -422,7 +423,7 @@ try: build_comp()
 except Exception as e: print("COMP FAIL", e)
 bpy.ops.wm.save_as_mainfile(filepath=OUT_BLEND)
 print("saved", OUT_BLEND)
-def render_hazed(out_png, haze=(0.66, 0.71, 0.80), dist=14000.0, maxf=0.92):
+def render_hazed(out_png, haze=(0.66, 0.71, 0.80), dist=26000.0, maxf=0.9):
     import numpy as np
     sc.render.use_compositing = False
     sc.render.image_settings.file_format = "PNG"; sc.render.image_settings.color_depth = "16"

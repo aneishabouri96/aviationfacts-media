@@ -7,6 +7,12 @@ REMOVE = {"Plane", "Plane.001", "Cloud GN.001", "Volume", "pngwing.com", "pngwin
 for o in list(sc.objects):
     if o.name in REMOVE or o.type in ("CAMERA", "LIGHT") or (o.type == "EMPTY" and o.empty_display_type == "IMAGE"):
         bpy.data.objects.remove(o, do_unlink=True)
+# objects outside the active view layer (excluded collections, e.g. duplicate skin Circle.001 + "window baults")
+# stay in the file as parents/drivers but must never render when appended elsewhere
+bpy.context.view_layer.update(); vis = set(o.name for o in bpy.context.view_layer.objects if o is not None)
+hid = [o.name for o in bpy.data.objects if o.name not in vis]
+for n in hid: bpy.data.objects[n].hide_render = True; bpy.data.objects[n].hide_viewport = True
+print("hidden (not in view layer)", len(hid))
 # materials: drop missing images -> neutral white; tail livery colours -> white
 fixed = []
 for m in bpy.data.materials:
@@ -25,8 +31,8 @@ for m in bpy.data.materials:
                     bc.default_value = (0.8, 0.8, 0.8, 1); fixed.append(m.name + "(col)")
             elif any(l.from_node.type == "TEX_IMAGE" for l in bc.links) is False and m.name in fixed:
                 pass
-PRESET = {"CeramicPlainWhite001_2K": ((0.82, 0.82, 0.80, 1), 0.0, 0.35),
-          "MetalZincGalvanized001_PREVIEW": ((0.55, 0.56, 0.57, 1), 1.0, 0.35),
+PRESET = {"CeramicPlainWhite001_2K": ((0.80, 0.80, 0.79, 1), 0.0, 0.5),
+          "MetalZincGalvanized001_PREVIEW": ((0.78, 0.78, 0.77, 1), 0.0, 0.5),
           "PlasticMoldDryBlast002_2K": ((0.04, 0.04, 0.04, 1), 0.0, 0.65)}
 for m in bpy.data.materials:
     if not m.use_nodes: continue
