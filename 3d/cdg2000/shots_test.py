@@ -24,10 +24,14 @@ def cam(name, loc, tgt, lens):
     return c
 spec = importlib.util.spec_from_file_location("rw", os.path.join(os.path.dirname(os.path.abspath(__file__)), "haze_post.py"))
 hp = importlib.util.module_from_spec(spec); spec.loader.exec_module(hp)
+spec2 = importlib.util.spec_from_file_location("grass", os.path.join(os.path.dirname(os.path.abspath(__file__)), "grass.py"))
+grass = importlib.util.module_from_spec(spec2); spec2.loader.exec_module(grass)
+GRASS_SHOTS = set(os.environ.get("GRASS", "chase,side,sidenorth,low").split(","))
 SH = {
   # Concorde rolling at ~1,500 m, just before the strip (slab 152 = 1,740 m)
   "chase":  dict(pos=(1500, 0, 0), cam=((1385, 38, 16), (1512, 0, 4), 45)),
   "side":   dict(pos=(1500, 0, 0), cam=((1525, -95, 5), (1502, 0, 5), 50)),
+  "sidenorth": dict(pos=(1500, 0, 0), cam=((1480, 90, 3.5), (1502, 0, 4.5), 50)),
   "aerial": dict(pos=(1500, 0, 0), cam=((1250, -330, 190), (1560, 0, 0), 55)),
   "terminal": dict(pos=(1500, 0, 0), cam=((1150, -700, 120), (2400, -1500, 10), 40)),
   "gonesse":  dict(pos=(1500, 0, 0), cam=((9200, -600, 260), (11500, 1500, 0), 32)),
@@ -43,5 +47,8 @@ STANCE = Vector((off.x, 0, off.z - 0.41))
 for s in SHOTS:
     d = SH[s]; holder.location = Vector(d["pos"]) + STANCE; holder.rotation_euler = (0, TH, 0)
     c = cam("CAM_" + s, *d["cam"]); sc.camera = c
+    for g in [o for o in sc.objects if o.name.startswith("Grass_near_")]: g.hide_render = True
+    if s in GRASS_SHOTS:
+        bpy.context.view_layer.update(); gr = grass.add_grass(sc, c)
     hp.render_hazed(sc, os.path.join(OUT, f"shot_{s}.png"))
 bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, "cdg2000_concorde_test.blend"))
