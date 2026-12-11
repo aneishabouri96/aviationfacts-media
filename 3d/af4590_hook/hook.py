@@ -41,6 +41,19 @@ def at_dist(d):
         else: hi = m
     f = (d-cum[lo])/max(1e-6, cum[hi]-cum[lo])
     return pts[lo].lerp(pts[hi], f), (pts[hi]-pts[lo]).normalized()
+# terrain (IGN RGE ALTI via city3d.py), relative to the east end of 26R; flight height is kept above smoothed terrain
+TERR = None
+CDG = os.environ.get("CDG_DIR", os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "cdg2000"))
+try:
+    sys.path.insert(0, CDG); import city3d
+    S_ = city3d.setup(os.path.join(CDG, "ortho"), os.path.join(CDG, "data"))
+    Z0 = city3d.DEM(os.path.join(CDG, "data", "dem17.bil"), 2400, 840, 2.44, 48.975, 2.62, 49.017, 0).at(*city3d.world_to_lonlat(S_, 0, 0))
+    _d14 = city3d.DEM(os.path.join(CDG, "data", "dem14.bil"), 1400, 1000, 2.24, 48.835, 2.86, 49.14, Z0)
+    def TERR(x, y):
+        return (sum(_d14.at(*city3d.world_to_lonlat(S_, x+dx, y+dy)) for dx, dy in ((0, 0), (300, 0), (-300, 0), (0, 300), (0, -300))) / 5.0) * (1 - city3d.runway_flatten(x, y))
+    print("terrain on, crash site rel. height", round(TERR(-10134, -1470), 1))
+except Exception as e:
+    print("no terrain", e)
 V = 96.0      # m/s (~187 kt), BEA: ~200 kt max, could not accelerate
 def state(t):
     """position (Vector3), heading vector 2D, pitch, roll for time t (s after lift-off)"""
@@ -51,6 +64,7 @@ def state(t):
         h = 62.0 * (1 - math.exp(-t / 10.0))       # levels off around 200 ft (BEA max ~200 ft)
     pitch = math.radians(9.7 if t >= 0 else 9.7 * max(0, 1 + t / 1.5))   # model rests 3.3 deg nose-up -> body ~13 deg
     roll = math.radians(-3.0 - 1.5 * math.sin(t * 0.7)) if t > 0 else 0.0   # slight left bank
+    if TERR and t > 0: h += TERR(p2.x, p2.y)
     return Vector((p2.x, p2.y, h + 0.0)), fwd, pitch, roll
 
 ac = bpy.data.objects.new("AC_ROOT", None); C_AC.objects.link(ac)
@@ -248,6 +262,34 @@ smoke.parent = ac; smoke.location = FIRE_ORIGIN + Vector((-14.0, 0, 0))
 smoke.data.materials.append(mat_smoke(SMOKE_LEN, SMOKE_R, 4.0))
 # smoke trail should stay roughly level, not pitch with the aircraft (it lags behind): counter the pitch a bit
 fire.rotation_euler = (0, math.radians(4.0), 0); smoke.rotation_euler = (0, math.radians(10.0), 0)
+# optional: baked Mantaflow sim (VDB from firesim.py) replaces the shader cones
+FIRE_VDB = os.environ.get("FIRE_VDB")      # path to one noise_XXXX.vdb (or data_XXXX.vdb)
+if FIRE_VDB and os.path.exists(FIRE_VDB):
+    vd = bpy.data.volumes.new("FireSim"); vd.filepath = FIRE_VDB
+    vd.grids.load(); names = [g.name for g in vd.grids]; print("VDB grids", names)
+    def pick(*cands):
+        for c in cands:
+            if c in names: return c
+        return names[0]
+    g_den = pick("density_noise", "density"); g_fl = pick("flame_noise", "flame")
+    vo = bpy.data.objects.new("FireSim", vd); C_FX.objects.link(vo); vo.parent = ac
+    vo.location = FIRE_ORIGIN; vo.rotation_euler = (0, math.radians(4.0), 0)
+    vm = bpy.data.materials.new("FireSim_mat"); vm.use_nodes = True; vt = vm.node_tree
+    for n in list(vt.nodes):
+        if n.type != "OUTPUT_MATERIAL": vt.nodes.remove(n)
+    pv = vt.nodes.new("ShaderNodeVolumePrincipled"); pv.inputs["Color"].default_value = (0.025, 0.023, 0.021, 1)
+    ad = vt.nodes.new("ShaderNodeAttribute"); ad.attribute_name = g_den
+    af = vt.nodes.new("ShaderNodeAttribute"); af.attribute_name = g_fl
+    dmul = vt.nodes.new("ShaderNodeMath"); dmul.operation = "MULTIPLY"; dmul.inputs[1].default_value = float(os.environ.get("SIM_DENS", "3.0"))
+    vt.links.new(ad.outputs["Fac"], dmul.inputs[0]); vt.links.new(dmul.outputs[0], pv.inputs["Density"])
+    emul = vt.nodes.new("ShaderNodeMath"); emul.operation = "MULTIPLY"; emul.inputs[1].default_value = float(os.environ.get("SIM_FLAME", "20"))
+    vt.links.new(af.outputs["Fac"], emul.inputs[0]); vt.links.new(emul.outputs[0], pv.inputs["Emission Strength"])
+    tm = vt.nodes.new("ShaderNodeMapRange"); tm.inputs["To Min"].default_value = 1000; tm.inputs["To Max"].default_value = 2300
+    vt.links.new(af.outputs["Fac"], tm.inputs["Value"])
+    bbn = vt.nodes.new("ShaderNodeBlackbody"); vt.links.new(tm.outputs[0], bbn.inputs[0]); vt.links.new(bbn.outputs[0], pv.inputs["Emission Color"])
+    vt.links.new(pv.outputs[0], vt.nodes["Material Output"].inputs["Volume"])
+    vd.materials.append(vm)
+    fire.hide_render = True; smoke.hide_render = os.environ.get("KEEP_SMOKE") != "1"
 # flame light so the wing underside and gear glow
 fl = bpy.data.lights.new("FireGlow", "POINT"); fl.energy = 3.0e5; fl.color = (1.0, 0.45, 0.12); fl.shadow_soft_size = 4
 flo = bpy.data.objects.new("FireGlow", fl); C_FX.objects.link(flo); flo.parent = ac; flo.location = FIRE_ORIGIN + Vector((-10, 0, -1.0))
@@ -274,7 +316,7 @@ T_BELOW = 6.0
 pb, fb, _, _ = state(T_BELOW)
 below = cam("CAM_below", 24)
 below.location = pb + Vector((-fb.y, fb.x, 0)) * 55.0 + Vector((0, 0, 1.6)) - pb.z * Vector((0, 0, 1)) + Vector((0, 0, 0))
-below.location.z = 1.6
+below.location.z = 1.6 + (TERR(below.location.x, below.location.y) if TERR else 0)
 for f in range(int((T_BELOW-4)*FPS), int((T_BELOW+4)*FPS) + 1):
     p, _, _, _ = state(f / FPS); look(below, p + Vector((0, 0, 2.0))); below.keyframe_insert("rotation_euler", frame=f)
 
