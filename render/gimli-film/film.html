@@ -95,7 +95,7 @@ function build(){const T=id=>TL[id][0],E=id=>TL[id][1];const S=[];const add=(a,b
  add(22.0,T('S1e')-.2,(lt,d)=>{photo('07-cockpit-767',lt,d,[.5,.45,1.2],[.5,.5,1.35],0);g.fillStyle=`rgba(0,0,0,${.15+.75*sm((lt-.8)/2.4)})`;g.fillRect(0,0,W,H);credit('Boeing 767 flight deck (later aircraft) · Stirling Day, CC BY-SA 4.0',1-sm(lt/3));});
  add(T('S1e')-.2,T('S1f')-.2,(lt,d)=>{three('sideOff',lt);lowerThird('DELIVERED','LESS THAN FOUR MONTHS EARLIER',lt-.6,d-.6);});
  add(T('S1f')-.2,T('S1g')-.4,(lt,d)=>{three('frontOff',lt);bigQ(['HOW DOES A BRAND-NEW JET','RUN OUT OF FUEL?'],lt-.3,d-.3);});
- add(T('S1g')-.4,T('S2a')-.4,(lt,d)=>{three('awayOff',lt);txt('17 MINUTES LATER …',W/2,H-160,{size:60,alpha:inA(lt-1.5)*(1-inA(lt-d+.6))});});
+ add(T('S1g')-.4,T('S2a')-.4,(lt,d)=>{three('awayOff',lt);txt('17 MINUTES TO DECIDE',W/2,H-160,{size:60,alpha:inA(lt-1.5)*(1-inA(lt-d+.6))});});
  add(T('S2a')-.4,T('S2b'),lt=>three('reg',lt));
  // S2
  add(T('S2b'),T('S2b')+6.5,(lt,d)=>{photo('01-cgaun-1984-toronto',lt,d,[.62,.64,1.1],[.45,.64,1.22]);lowerThird('BOEING 767-200','C-GAUN · AIR CANADA FLEET NUMBER 604',lt-.3,d-.3);credit('C-GAUN, Toronto 1984 · Andrew Thomas, CC BY-SA 2.0');});
@@ -130,23 +130,26 @@ function build(){const T=id=>TL[id][0],E=id=>TL[id][1];const S=[];const add=(a,b
    txt('RAM AIR TURBINE',W/2,140,{size:70,color:Y,alpha:inA(lt)});const t2=T('S4l')-T('S4k');txt('FLIGHT CONTROLS ✓',W/2-330,H-130,{size:52,color:'#4cd17a',alpha:inA(lt-t2-.8)});txt('FLAPS ✗   SPEED BRAKES ✗',W/2+260,H-130,{size:52,color:RED,alpha:inA(lt-t2-3.2)});});
  // S5
  add(T('S5a')-.3,T('S5b'),lt=>three('sideOff',lt+1));
- add(T('S5b'),T('S5c'),(lt,d)=>{const v={cx:-96.4,cy:50.45,s:lerp(260,280,lt/d)};mapBase(v);city('Winnipeg',v,1,false,-1);city('Gimli',v,1,false,1);const pos=[-95.2,50.75];const p=proj(...pos,v);
+ add(T('S5b'),T('S5c'),(lt,d)=>{const v={cx:-96.4,cy:50.45,s:lerp(260,280,lt/d)};mapBase(v);city('Winnipeg',v,1,false,-1);const pos=[-95.2,50.75];const p=proj(...pos,v);
    planeIcon(p[0],p[1],Math.PI*.95,1.4,Y);const pw=proj(...CITY.Winnipeg,v),pg=proj(...CITY.Gimli,v);const a1=inA(lt-3.2),a2=inA(lt-5.5);
-   g.save();g.setLineDash([10,10]);g.lineWidth=4;g.strokeStyle=`rgba(255,255,255,${a1})`;g.beginPath();g.moveTo(...p);g.lineTo(...pw);g.stroke();g.strokeStyle=`rgba(255,204,0,${a2})`;g.beginPath();g.moveTo(...p);g.lineTo(...pg);g.stroke();g.restore();
-   txt('65 MI',(p[0]+pw[0])/2-30,(p[1]+pw[1])/2+30,{size:48,alpha:a1});txt('45 MI',(p[0]+pg[0])/2,(p[1]+pg[1])/2-40,{size:48,color:Y,alpha:a2});txt('35,000 FT',140,110,{size:56,align:'left',alpha:inA(lt-1.2)});vign(.3);});
+   g.save();g.setLineDash([10,10]);g.lineWidth=4;g.strokeStyle=`rgba(255,255,255,${a1})`;g.beginPath();g.moveTo(...p);g.lineTo(...pw);g.stroke();g.restore();
+   txt('65 MI',(p[0]+pw[0])/2-30,(p[1]+pw[1])/2+30,{size:48,alpha:a1});txt('35,000 FT',140,110,{size:56,align:'left',alpha:inA(lt-1.2)});vign(.3);});
  add(T('S5c'),T('S5e'),(lt,d)=>{bg();grid();const x0=220,y0=230,x1=W-200,y1=H-200;g.strokeStyle='#5a6a80';g.lineWidth=3;g.beginPath();g.moveTo(x0,y1);g.lineTo(x1,y1);g.stroke();
    const k=sm(lt/2.6);g.strokeStyle=Y;g.lineWidth=8;g.beginPath();g.moveTo(x0,y0);g.lineTo(lerp(x0,x1*0.82,k),lerp(y0,y1,k));g.stroke();
    txt('–500 FT PER MILE',x0+40,y0-60,{size:52,align:'left',alpha:inA(lt-.4)});txt('GIMLI',x1*.62,y1+60,{size:48,alpha:inA(lt-1.5)});txt('WINNIPEG',x1-60,y1+60,{size:48,color:RED,alpha:inA(lt-T('S5d')+T('S5c'))});
    if(lt>T('S5d')-T('S5c'))txt('OUT OF REACH',x1-120,y1-120,{size:64,color:RED,alpha:inA(lt-T('S5d')+T('S5c'))});});
- add(T('S5e'),T('S5f'),(lt,d)=>{photo('09-gimli-airfield-dc3',lt,d,[.4,.5,1.05],[.6,.5,1.18]);lowerThird('GIMLI, MANITOBA','FORMER RCAF STATION',lt-.3,d-.3);credit('Gimli airfield (later photo) · Sajeewashaluka, CC BY-SA 3.0');});
+ add(T('S5e'),T('S5e')+5.6,(lt,d)=>{const v={cx:-96.4,cy:50.45,s:lerp(280,300,lt/d)};mapBase(v);city('Winnipeg',v,.5,false,-1);city('Gimli',v,inA(lt-2.6),true,-1);const pos=[-95.2,50.75];const p=proj(...pos,v);
+   planeIcon(p[0],p[1],Math.PI*.95,1.4,Y);const pg=proj(...CITY.Gimli,v);const a2=inA(lt-2.0);g.save();g.setLineDash([10,10]);g.lineWidth=5;g.strokeStyle=`rgba(255,204,0,${a2})`;g.beginPath();g.moveTo(...p);g.lineTo(...pg);g.stroke();g.restore();
+   txt('45 MI',(p[0]+pg[0])/2,(p[1]+pg[1])/2-40,{size:52,color:Y,alpha:a2});vign(.3);});
+ add(T('S5e')+5.6,T('S5f'),(lt,d)=>{photo('09-gimli-airfield-dc3',lt,d,[.4,.5,1.05],[.6,.5,1.18]);lowerThird('GIMLI, MANITOBA','FORMER RCAF STATION',lt-.3,d-.3);credit('Gimli airfield (later photo) · Sajeewashaluka, CC BY-SA 3.0');});
  add(T('S5f'),T('S6a')-.3,(lt,d)=>{bg('#0d1b12');grid(.035);g.save();g.translate(W/2,H/2);g.rotate(-.35);g.fillStyle='#2b2f33';g.fillRect(-760,-60,1520,120);g.fillRect(-760,-330,1520,120);
    g.strokeStyle='#ddd';g.setLineDash([40,30]);g.lineWidth=5;[-270,0].forEach(y=>{g.beginPath();g.moveTo(-720,y);g.lineTo(720,y);g.stroke();});g.setLineDash([]);
    const a=inA(lt-T('S5g')+T('S5f')+.2);g.fillStyle=`rgba(224,49,59,${.55*a})`;g.fillRect(-200,-60,700,120);g.restore();
    txt('CLOSED TO AIRLINERS',W/2,140,{size:66,color:Y,alpha:inA(lt)});txt('OLD RUNWAY = RACE TRACK · CAR CLUB FAMILY DAY',W/2,H-130,{size:56,color:RED,alpha:a});});
  // S6
  add(T('S6a')-.3,T('S6c'),(lt,d)=>{bg();grid();txt('LANDING GEAR',W/2,140,{size:70,color:Y,alpha:inA(lt)});const tb=T('S6b')-T('S6a');
-   [['NOSE',0],['LEFT MAIN',1],['RIGHT MAIN',1]].forEach(([n,ok],i)=>{const x=W/2+(i-1)*480,y=H/2;const a=inA(lt-tb-2.4-i*.3);g.save();g.globalAlpha=inA(lt-.8);g.fillStyle='#1b2638';g.beginPath();g.roundRect(x-150,y-120,300,240,26);g.fill();g.restore();
-    txt(n,x,y-50,{size:46,alpha:inA(lt-.8)});txt(ok?'DOWN & LOCKED':'NOT LOCKED',x,y+40,{size:44,color:ok?'#4cd17a':RED,alpha:a});});});
+   [['NOSE',0],['LEFT MAIN',1],['RIGHT MAIN',1]].forEach(([n,ok],i)=>{const x=W/2+(i-1)*480,y=H/2;const a=inA(lt-tb-(ok?3.4+i*.3:5.2));g.save();g.globalAlpha=inA(lt-.8);g.fillStyle='#1b2638';g.beginPath();g.roundRect(x-150,y-120,300,240,26);g.fill();g.restore();
+    txt(n,x,y-50,{size:46,alpha:inA(lt-.8)});txt(ok?'DOWN & LOCKED':'NOT LOCKED',x,y+(ok?40:20),{size:44,color:ok?'#4cd17a':AMB,alpha:a});if(!ok)txt('DOWN?',x,y+78,{size:52,color:AMB,alpha:inA(lt-tb-6.6)*(.6+.4*Math.sin(lt*5))});});});
  add(T('S6c'),T('S6d'),(lt,d)=>{bg();grid();const x0=200,y0=320,x1=W-260,y1=H-220;g.strokeStyle='#5a6a80';g.lineWidth=3;g.beginPath();g.moveTo(x0,y1);g.lineTo(W-120,y1);g.stroke();
    g.strokeStyle='rgba(255,255,255,.5)';g.setLineDash([12,12]);g.lineWidth=4;g.beginPath();g.moveTo(x0,y0+160);g.lineTo(x1,y1);g.stroke();g.setLineDash([]);
    const k=sm(lt/2);g.strokeStyle=RED;g.lineWidth=8;g.beginPath();g.moveTo(x0,y0);g.lineTo(lerp(x0,x1-140,k),lerp(y0,y1-260,k));g.stroke();txt('TOO HIGH',W/2,160,{size:80,color:RED,alpha:inA(lt-.6)});txt('RUNWAY',x1,y1+50,{size:44});});
@@ -156,8 +159,8 @@ function build(){const T=id=>TL[id][0],E=id=>TL[id][1];const S=[];const add=(a,b
  add(T('S6h'),T('S6k'),(lt,d)=>{bg('#101418');grid(.03);const y=H/2+60,x0=140,x1=W-140;g.fillStyle='#2b2f33';g.fillRect(x0,y-70,x1-x0,140);g.strokeStyle='#ddd';g.setLineDash([40,30]);g.lineWidth=5;g.beginPath();g.moveTo(x0+40,y);g.lineTo(x1-40,y);g.stroke();g.setLineDash([]);
    const td=T('S6i')-T('S6h'),br=T('S6j')-T('S6h');const k=sm((lt-td)/(d-td-.5));const px=lerp(x0+120,x1-380,k);planeIcon(px,y,0,2.2,'#fff');
    if(lt>td){txt('2 TYRES BURST',W/2,180,{size:66,color:RED,alpha:inA(lt-td-.6)});}if(lt>br){g.fillStyle=`rgba(255,180,60,${Math.random()*.6})`;for(let i=0;i<14;i++){g.fillRect(px-60-Math.random()*200,y-10+Math.random()*30,8,3);}
-    txt('NOSE ON THE RUNWAY · SLIDING',W/2,H-140,{size:56,alpha:inA(lt-br-.5)});}
-   g.fillStyle=Y;g.fillRect(x1-150,y-130,24,260);txt('SPECTATORS',x1-138,y-170,{size:40,color:Y});});
+    txt('NOSE GEAR COLLAPSES',W/2,H-200,{size:66,color:RED,alpha:inA(lt-br-2.2)});txt('NOSE ON THE RUNWAY · SLIDING',W/2,H-120,{size:50,alpha:inA(lt-br-4.5)});}
+   g.fillStyle=Y;g.fillRect(x1-150,y-130,24,260);txt('RACERS & FAMILIES',x1-138,y-170,{size:40,color:Y});});
  add(T('S6k'),T('S6l'),(lt,d)=>{photo('03-landung-faa',lt,d,[.45,.5,1.1],[.55,.5,1.25]);credit('Air Canada Flight 143 at Gimli · FAA, public domain');});
  add(T('S6l'),T('S6m'),(lt,d)=>{photo('04-landung-front',lt,d,[.4,.6,1.1],[.55,.5,1.25]);credit('C-GAUN at Gimli, 1983 · CC BY-SA 3.0 (copyright holder release)');});
  add(T('S6m'),T('B1')-.3,(lt,d)=>{photo('03-landung-faa',lt,d,[.5,.5,1.25],[.5,.5,1.1],.35);card('69 ON BOARD · 0 KILLED','',lt-.4,d-.4);credit('FAA, public domain');});
