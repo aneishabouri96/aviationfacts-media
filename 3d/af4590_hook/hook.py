@@ -272,8 +272,12 @@ if FIRE_VDB and os.path.exists(FIRE_VDB):
             if c in names: return c
         return names[0]
     g_den = pick("density_noise", "density"); g_fl = pick("flame_noise", "flame")
-    vo = bpy.data.objects.new("FireSim", vd); C_FX.objects.link(vo); vo.parent = ac
-    vo.location = FIRE_ORIGIN; vo.rotation_euler = (0, math.radians(4.0), 0)
+    piv = bpy.data.objects.new("FireSimPivot", None); C_FX.objects.link(piv); piv.parent = ac
+    sx, syz = (float(v) for v in os.environ.get("SIM_SCALE", "0.75,0.5").split(","))
+    piv.scale = (sx, syz, syz)
+    piv.location = FIRE_ORIGIN; piv.rotation_euler = (0, math.radians(float(os.environ.get("SIM_TILT", "4"))), 0)
+    vo = bpy.data.objects.new("FireSim", vd); C_FX.objects.link(vo); vo.parent = piv
+    vo.location = (-152.0, -22.0, -26.0)      # VDB origin = sim domain min corner; emitter sits at sim (0,0,0)
     vm = bpy.data.materials.new("FireSim_mat"); vm.use_nodes = True; vt = vm.node_tree
     for n in list(vt.nodes):
         if n.type != "OUTPUT_MATERIAL": vt.nodes.remove(n)
@@ -283,8 +287,10 @@ if FIRE_VDB and os.path.exists(FIRE_VDB):
     dmul = vt.nodes.new("ShaderNodeMath"); dmul.operation = "MULTIPLY"; dmul.inputs[1].default_value = float(os.environ.get("SIM_DENS", "3.0"))
     vt.links.new(ad.outputs["Fac"], dmul.inputs[0]); vt.links.new(dmul.outputs[0], pv.inputs["Density"])
     emul = vt.nodes.new("ShaderNodeMath"); emul.operation = "MULTIPLY"; emul.inputs[1].default_value = float(os.environ.get("SIM_FLAME", "20"))
-    vt.links.new(af.outputs["Fac"], emul.inputs[0]); vt.links.new(emul.outputs[0], pv.inputs["Emission Strength"])
-    tm = vt.nodes.new("ShaderNodeMapRange"); tm.inputs["To Min"].default_value = 1000; tm.inputs["To Max"].default_value = 2300
+    fpow = vt.nodes.new("ShaderNodeMath"); fpow.operation = "POWER"; fpow.inputs[1].default_value = float(os.environ.get("SIM_FPOW", "3.0"))
+    vt.links.new(af.outputs["Fac"], fpow.inputs[0])
+    vt.links.new(fpow.outputs[0], emul.inputs[0]); vt.links.new(emul.outputs[0], pv.inputs["Emission Strength"])
+    tm = vt.nodes.new("ShaderNodeMapRange"); tm.inputs["To Min"].default_value = 1150; tm.inputs["To Max"].default_value = 2000
     vt.links.new(af.outputs["Fac"], tm.inputs["Value"])
     bbn = vt.nodes.new("ShaderNodeBlackbody"); vt.links.new(tm.outputs[0], bbn.inputs[0]); vt.links.new(bbn.outputs[0], pv.inputs["Emission Color"])
     vt.links.new(pv.outputs[0], vt.nodes["Material Output"].inputs["Volume"])
