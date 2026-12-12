@@ -18,7 +18,7 @@ const FR={};function mkFrame(key,q){return new Promise(r=>{const f=document.crea
  const chk=()=>{try{if(f.contentWindow.ready===true){r();return;}}catch(e){}setTimeout(chk,100)};chk();});}
 const SHOTS={
  quit:'shot=open&dur=5&tl=0.6&tr=1.6&dim=2.4', engDown:'shot=engine&dur=4&tl=-99&tr=-99&dim=-99',
- sideOff:'shot=side&dur=6&tl=-99&tr=-99&dim=-99', slip:'shot=front&dur=18&tl=-99&tr=-99&dim=-99&slip=1&gear=1'};
+ sideOff:'shot=side&dur=6&tl=-99&tr=-99&dim=-99', frontOff:'shot=front&dur=6&tl=-99&tr=-99&dim=-99'};
 // ---------- drawing helpers ----------
 function bg(c=NAVY){g.fillStyle=c;g.fillRect(0,0,W,H);}
 function vign(a=.5){const gr=g.createRadialGradient(W/2,H/2,H*.35,W/2,H/2,H*.95);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,`rgba(0,0,0,${a})`);g.fillStyle=gr;g.fillRect(0,0,W,H);}
@@ -83,10 +83,9 @@ function side767(cx,cy,sc){g.save();g.translate(cx,cy);g.scale(sc,sc);g.shadowCo
 // ---------- 3D shot ----------
 function three(key,lt){const f=FR[key];if(!f){bg('#111');return;}f.contentWindow.renderAt(Math.max(0,lt));g.drawImage(f.contentDocument.querySelector('canvas'),0,0,W,H);}
 
-const SUB={K1:'41,000 feet. Both engines just stopped.',K2:'So how did two pilots land this 767 with no engines at all?',K3:"And the runway they picked had a car club's family day on it.",
- K4:'The captain, Robert Pearson, flew gliders in his spare time.',K5:'He held the jet at its best glide speed. His first officer remembered an old air force base nearby: Gimli.',
- K6:'But they were coming in far too high.',K7:"So Pearson crossed the controls. Left wing down, nose right. A glider pilot's sideslip.",
- K8:'The jet dropped fast without speeding up, hit the runway, and stopped about 500 feet from the families.',K9:'Everyone on board survived.'};
+const SUB={K1:'41,000 feet. Both engines just stopped.',N2:'This Air Canada 767 was almost brand new. And its fuel tanks were empty.',N3:'The cockpit screens went dark.',
+ N4:'Winnipeg, the nearest big airport, was too far away to glide to.',N5:'69 people on board. About 17 minutes in the air left.',
+ N6:'The captain had one thing going for him: he flew gliders in his spare time.',N7:'And what was waiting on the runway they picked, no one in the cockpit knew.'};
 let WORDS=[];
 function buildWords(){for(const[id,s] of Object.entries(SUB)){const [a,b]=TL[id];const w=s.split(' ');const wt=w.map(x=>x.length+2);const tot=wt.reduce((p,c)=>p+c,0);let acc=0;
  w.forEach((x,i)=>{WORDS.push({id,w:x,t:a+(b-a)*acc/tot,e:a+(b-a)*(acc+wt[i])/tot});acc+=wt[i];});}}
@@ -101,40 +100,19 @@ function head2(l1,l2,lt,y=330,s1=110,s2=110,dur=99){const a=inA(lt,.35)*(1-inA(l
 function cred(s,a=1){txt(s,W/2,H-150,{size:22,font:'Inter',weight:400,color:'rgba(255,255,255,.75)',alpha:a});}
 let PLAN=[];
 function build(){const T=id=>TL[id][0],E=id=>TL[id][1];const S=[];const add=(a,b,f)=>S.push([a,b,f]);
- // K1 hook: engines quit, text from frame 1
  add(0,3.75,(lt,d)=>{three('quit',lt+.3);head2('41,000 FT','BOTH ENGINES OUT',lt+.35,300,120,104);});
- // K2 question
- add(3.75,6.3,(lt,d)=>{photo('07-cockpit-767',lt,d,[.42,.45,1.0],[.52,.48,1.12],.5);annunciator(W/2,780,'L FUEL PRESS',true,lt,1.6);annunciator(W/2,960,'R FUEL PRESS',lt>.9,lt,1.6);cred('Boeing 767 flight deck (later aircraft) · Stirling Day, CC BY-SA 4.0');});
- add(6.3,8.85,(lt,d)=>{three('engDown',lt);head2('HOW DID THEY','LAND THIS JET?',lt-.1,300,96,96);});
- // K3 runway + family day
- add(8.85,11.0,(lt,d)=>{bg('#0d1b12');grid(.035);g.save();g.translate(W/2,H/2-60);g.rotate(-1.15);g.fillStyle='#2b2f33';g.fillRect(-760,-70,1520,140);g.fillRect(-760,-360,1520,140);
-   g.strokeStyle='#ddd';g.setLineDash([40,30]);g.lineWidth=5;[-290,0].forEach(y=>{g.beginPath();g.moveTo(-720,y);g.lineTo(720,y);g.stroke();});g.setLineDash([]);
-   const a=inA(lt-.5);g.fillStyle=`rgba(224,49,59,${.6*a})`;g.fillRect(-150,-70,600,140);g.restore();
-   txt('THE RUNWAY THEY PICKED',W/2,300,{size:80,color:Y,alpha:inA(lt)});txt('RACE TRACK TODAY',W/2,1560,{size:70,color:RED,alpha:inA(lt-.6)});});
- add(11.0,T('K4')-.1,(lt,d)=>{photo('09-gimli-airfield-dc3',lt,d,[.35,.55,1.0],[.5,.55,1.1],.25);head2('CAR CLUB','FAMILY DAY',lt-.1,300,110,110);cred('Gimli airfield today · Sajeewashaluka, CC BY-SA 3.0');});
- // K4 captain
- add(T('K4')-.1,T('K5')-.1,(lt,d)=>{photo('02-cgaun-1983',lt,d,[.35,.5,1.0],[.55,.5,1.08]);head2('CAPT. ROBERT PEARSON','GLIDER PILOT',lt-.6,300,84,110);cred('C-GAUN, the Gimli Glider · Pierre Langlois, CC BY-SA 4.0');});
- // K5 glide + Gimli map
- add(T('K5')-.1,T('K5')+3.6,(lt,d)=>{three('sideOff',lt+1);head2('BEST GLIDE SPEED','NO ENGINES · NO NOISE',lt-.3,300,96,72);});
- add(T('K5')+3.6,T('K6')-.1,(lt,d)=>{const v={cx:-97.0,cy:50.3,s:lerp(170,200,lt/d)};mapBase(v);city('Winnipeg',v,.7,false,1);city('Gimli',v,inA(lt-1.6),true,1);
-   const r=route([[-95.6,51.4],[-96.4,50.9],'Gimli'],v,sm(lt/(d*1.1)),{dash:true});planeIcon(r.end[0],r.end[1],r.ang,1.5);
-   txt('OLD AIR FORCE BASE',W/2,330,{size:84,color:Y,alpha:inA(lt-1.6)});vign(.35);});
- // K6 too high
- add(T('K6')-.1,T('K7')-.1,(lt,d)=>{bg();grid();const x0=120,y0=520,x1=W-120,y1=1500;g.strokeStyle='#5a6a80';g.lineWidth=3;g.beginPath();g.moveTo(80,y1);g.lineTo(W-80,y1);g.stroke();
-   g.fillStyle='#2b2f33';g.fillRect(x1-330,y1-14,330,28);g.setLineDash([12,10]);g.strokeStyle='rgba(255,255,255,.5)';g.lineWidth=4;g.beginPath();g.moveTo(x0,y1-620);g.lineTo(x1-300,y1);g.stroke();g.setLineDash([]);
-   const k=sm(lt/1.8);g.strokeStyle=RED;g.lineWidth=10;g.beginPath();g.moveTo(x0,y0);g.lineTo(lerp(x0,x1-160,k),lerp(y0,y1-420,k));g.stroke();
-   txt('FAR TOO HIGH',W/2,330,{size:110,color:RED,alpha:inA(lt-.3)});txt('NORMAL PATH',x0+100,y1-285,{size:40,font:'Inter',weight:600,color:'rgba(255,255,255,.7)',alpha:inA(lt-.6)});txt('RUNWAY',x1-165,y1+60,{size:48});});
- // K7 sideslip (3D, gear down)
- add(T('K7')-.1,T('K8')-.1,(lt,d)=>{three('slip',lt+2.2);const tl=T('K7')+2.0-T('K7');txt('LEFT WING DOWN',W/2,300,{size:96,alpha:inA(lt-1.6)});txt('NOSE RIGHT',W/2,400,{size:96,alpha:inA(lt-2.4)});txt('SIDESLIP',W/2,530,{size:130,color:Y,alpha:inA(lt-4.0)});});
- // K8 landing photos
- add(T('K8')-.1,T('K8')+3.4,(lt,d)=>{photo('04-landung-front',lt,d,[.45,.5,1.0],[.55,.5,1.1]);head2('NO ENGINES.','ON THE RUNWAY.',lt-.3,300,100,100);cred('Gimli, July 23, 1983 · CC BY-SA 3.0 (Wikimedia Commons)');});
- add(T('K8')+3.4,T('K9')-.1,(lt,d)=>{photo('03-landung-faa',lt,d,[.4,.5,1.0],[.6,.5,1.08]);head2('STOPPED ≈500 FT','FROM THE FAMILIES',lt-1.2,300,96,96);cred('Air Canada Flight 143 after landing · FAA, public domain');});
- // K9 + end overlay (question for the long video)
- add(T('K9')-.1,999,(lt,d)=>{photo('01-cgaun-1984-toronto',lt,6,[.45,.6,1.0],[.55,.6,1.1],.25+.45*sm((lt-2.3)/.6));
-   if(lt<2.4){head2('69 ON BOARD','ALL SURVIVED',lt-.1,300,110,110);}
-   else{const a=inA(lt-2.4);txt('BUT WHY DID',W/2,640,{size:110,alpha:a});txt('A BRAND-NEW JET',W/2,750,{size:110,alpha:a});txt('RUN OUT OF FUEL?',W/2,860,{size:110,color:Y,alpha:a});
-    txt('FULL STORY ↓ LINK BELOW',W/2,1040,{size:62,font:'Barlow',weight:700,alpha:inA(lt-3.0)});}
-   cred('C-GAUN, Toronto 1984 · Andrew Thomas, CC BY-SA 2.0');});
+ add(3.75,6.9,(lt,d)=>{photo('01-cgaun-1984-toronto',lt,d,[.62,.6,1.0],[.5,.6,1.08]);head2('BOEING 767','ALMOST BRAND NEW',lt-.2,300,100,100);cred('C-GAUN, Toronto 1984 · Andrew Thomas, CC BY-SA 2.0');});
+ add(6.9,T('N3')-.15,(lt,d)=>{three('engDown',lt);head2('FUEL TANKS','EMPTY',lt-1.0,300,110,130);});
+ add(T('N3')-.15,T('N4')-.15,(lt,d)=>{photo('07-cockpit-767',lt,d,[.45,.45,1.0],[.5,.5,1.1],0);g.fillStyle=`rgba(0,0,0,${.1+.72*sm((lt-.5)/1.4)})`;g.fillRect(0,0,W,H);head2(null,'SCREENS DARK',lt-.6,330,0,120);cred('Boeing 767 flight deck (later aircraft) · Stirling Day, CC BY-SA 4.0',1-sm(lt/2));});
+ add(T('N4')-.15,T('N5')-.15,(lt,d)=>{const v={cx:-95.2,cy:50.2,s:lerp(150,175,lt/d)};mapBase(v);city('Winnipeg',v,1,true,-1);
+   const r=route([[-91.5,50.6],[-93.6,50.3]],v,sm(lt/(d*.8)));route([[-93.6,50.3],'Winnipeg'],v,sm((lt-1.4)/1.6),{dash:true,color:RED,lw:5});planeIcon(r.end[0],r.end[1],r.ang,1.5);
+   txt('TOO FAR TO GLIDE',W/2,330,{size:104,color:RED,alpha:inA(lt-2.2)});vign(.35);});
+ add(T('N5')-.15,T('N6')-.2,(lt,d)=>{three('sideOff',lt+1);head2('69 ON BOARD','~17 MINUTES LEFT',lt-.2,300,110,100);});
+ add(T('N6')-.2,T('N7')-.2,(lt,d)=>{photo('02-cgaun-1983',lt,d,[.35,.5,1.0],[.55,.5,1.08]);head2('CAPT. ROBERT PEARSON','GLIDER PILOT',lt-1.2,300,84,120);cred('C-GAUN, the Gimli Glider · Pierre Langlois, CC BY-SA 4.0');});
+ add(T('N7')-.2,T('N7')+2.2,(lt,d)=>{three('frontOff',lt+1);});
+ add(T('N7')+2.2,E('N7')+.35,(lt,d)=>{photo('09-gimli-airfield-dc3',lt,d,[.35,.55,1.0],[.45,.55,1.08],.2);head2('ON THE RUNWAY','?',lt-.4,300,100,140);cred('Gimli airfield today · Sajeewashaluka, CC BY-SA 3.0');});
+ add(E('N7')+.35,999,(lt,d)=>{photo('09-gimli-airfield-dc3',lt+2.4,6,[.35,.55,1.0],[.45,.55,1.08],.2+.55*sm(lt/.5));const a=inA(lt-.2);
+   txt('HOW DID IT END?',W/2,760,{size:130,color:Y,alpha:a});txt('FULL STORY ↓',W/2,900,{size:84,alpha:inA(lt-.8)});});
  PLAN=S;}
 window.renderAt=t=>{let seg=PLAN.find(s=>t>=s[0]&&t<s[1])||PLAN[PLAN.length-1];g.save();g.clearRect(0,0,W,H);seg[2](t-seg[0],seg[1]-seg[0]);g.restore();
  const toEnd=seg[1]-t,fromStart=t-seg[0];const f=Math.max(0,1-Math.min(fromStart,toEnd)/.15);if(f>0&&t>.2){g.fillStyle=`rgba(0,0,0,${f*.45})`;g.fillRect(0,0,W,H);}subs(t);};

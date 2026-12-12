@@ -1,6 +1,6 @@
 # Gimli Short: own music + wind bed + warning chimes + voice, -14 LUFS
 import json,numpy as np,soundfile as sf,scipy.signal as ss,pyloudnorm as pyln
-sr=24000;DUR=47.0;N=int(DUR*sr);T={x['id']:x['start'] for x in json.load(open('timing.json'))}
+sr=24000;DUR=36.0;N=int(DUR*sr);T={x['id']:x['start'] for x in json.load(open('timing.json'))}
 rng=np.random.default_rng(3)
 def f(n):return 440*2**((n-69)/12)
 def lpf(x,fc,o=2):b,a=ss.butter(o,min(fc,sr/2*.95)/(sr/2));return ss.lfilter(b,a,x)
@@ -36,12 +36,12 @@ def riser(t0,t1,g=.07):
     for i in range(0,L,seg):y[i:i+seg]=lpf(x[i:i+seg],300+5000*k[i]**2,1)
     mus[s:e]+=g*y*k**2
 # score
-hit(0.05,.35);prog(['Dm','Dm/C','Bbmaj7','A'],0,T['K3'],g=.05,fc=900);pulse(0.4,T['K3'],g=.05,grow=.5)
-prog(['Dm','F','C','Bb'],T['K3'],T['K5']+3.6,g=.045,fc=1100);arp(['Dm','F','C','Bb'],T['K3']+.4,T['K5']+3.6)
-prog(['Dm','Bb','Gm','A'],T['K5']+3.6,T['K7'],g=.05,fc=1000)
-prog(['Dm','Dm/C','Bbmaj7','A'],T['K7'],T['K8']+3.4,g=.055,fc=1000);pulse(T['K7'],T['K8']+3.3,bpm=100,g=.05,grow=1.0);riser(T['K8'],T['K8']+3.3,.08);hit(T['K8']+3.3,.32)
-prog(['F','C','Bb','F'],T['K8']+3.3,T['K9']+1.6,g=.045,fc=1400);arp(['F','C','Bb','F'],T['K8']+3.5,T['K9']+1.6,up=24)
-prog(['Dm','A'],T['K9']+2.3,DUR,g=.05,fc=900);hit(T['K9']+2.3,.22)
+E={x['id']:x['end'] for x in json.load(open('timing.json'))}
+hit(0.05,.35);prog(['Dm','Dm/C','Bbmaj7','A'],0,T['N4'],g=.05,fc=900);pulse(0.4,T['N4'],g=.05,grow=.4)
+prog(['Dm','Bb','Gm','A'],T['N4'],T['N6'],g=.05,fc=1000);pulse(T['N4'],T['N6'],bpm=96,g=.045,grow=.3)
+prog(['F','C','Bb','A'],T['N6'],T['N7'],g=.045,fc=1300);arp(['F','C','Bb','A'],T['N6']+.3,T['N7'])
+prog(['Dm','Dm/C','Bbmaj7','A'],T['N7'],E['N7']+.4,g=.055,fc=1000);pulse(T['N7'],E['N7']+.3,bpm=104,g=.05,grow=1.0);riser(T['N7']+.5,E['N7']+.35,.09);hit(E['N7']+.35,.38)
+pad('Dm',E['N7']+.35,DUR,g=.045,fc=700)
 mus*=env(N,.02,1.2);rv=np.zeros(N)
 for d,gg in[(.071,.35),(.113,.3),(.173,.25),(.29,.18),(.41,.12)]:k=int(d*sr);rv[k:]+=gg*mus[:-k]
 mus=mus+lpf(rv,3500);mus/=np.abs(mus).max()
@@ -51,8 +51,7 @@ eng=lpf(rng.standard_normal(N),1800)*0+np.sin(2*np.pi*(95-20*np.clip((t-.6)/2,0,
 eng*=np.clip(1-(t-.6)/1.8,0,1);bed=wind/np.abs(wind).max()*.18+eng/np.abs(eng).max()*.22
 # warning chimes during cockpit shot 3.75-6.3
 ch=np.zeros(N)
-for t0 in(3.8,4.95):
-    L=int(.5*sr);s=int(t0*sr);tt=np.arange(L)/sr;ch[s:s+L]+=(np.sin(2*np.pi*880*tt)+.5*np.sin(2*np.pi*1320*tt))*np.exp(-tt*6)
+L=int(1.2*sr);s0=int((T['N3']-.1)*sr);tt=np.arange(L)/sr;ch[s0:s0+L]+=np.sin(2*np.pi*np.cumsum(900*np.exp(-tt*2.5)+60)/sr)*np.exp(-tt*2.2)*.6
 v,_=sf.read('stimme.wav');voice=np.zeros(N);voice[:min(N,len(v))]=v[:N]
 # duck
 vd=np.convolve(np.abs(voice),np.ones(sr//10)/(sr//10),'same');duck=1-.45*np.clip(vd/ (vd.max()*.15),0,1)
