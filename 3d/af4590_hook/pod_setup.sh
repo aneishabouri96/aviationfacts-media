@@ -9,6 +9,6 @@ for v in 5.3.1 5.3.0; do
 done
 /w/blender/blender -v | head -1
 [ -d repo ] || git clone --depth 1 -b claude/project-thread-oioq51 https://github.com/aneishabouri96/aviationfacts-media repo
-cd repo && git pull -q; cd 3d/cdg2000/data && gunzip -kf roads.json.gz; cd ..
+cd repo && git pull -q; cd 3d/cdg2000/data && gunzip -kf *.json.gz; cd ..
 NO_FAR=1 NO_APRON=1 CITY_DIR=$PWD/data ORTHO_DIR=$PWD/ortho /w/blender/blender -b --python-use-system-env --python runway26r.py -- /w/base5.blend > /w/base.log 2>&1
 ls -la /w/base5.blend && echo SETUP_DONE
