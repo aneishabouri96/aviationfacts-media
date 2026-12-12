@@ -123,7 +123,7 @@ function build(){const T=id=>TL[id][0],E=id=>TL[id][1];const S=[];const add=(a,b
  add(T('K6')-.1,T('K7')-.1,(lt,d)=>{bg();grid();const x0=120,y0=520,x1=W-120,y1=1500;g.strokeStyle='#5a6a80';g.lineWidth=3;g.beginPath();g.moveTo(80,y1);g.lineTo(W-80,y1);g.stroke();
    g.fillStyle='#2b2f33';g.fillRect(x1-330,y1-14,330,28);g.setLineDash([12,10]);g.strokeStyle='rgba(255,255,255,.5)';g.lineWidth=4;g.beginPath();g.moveTo(x0,y1-620);g.lineTo(x1-300,y1);g.stroke();g.setLineDash([]);
    const k=sm(lt/1.8);g.strokeStyle=RED;g.lineWidth=10;g.beginPath();g.moveTo(x0,y0);g.lineTo(lerp(x0,x1-160,k),lerp(y0,y1-420,k));g.stroke();
-   txt('FAR TOO HIGH',W/2,330,{size:110,color:RED,alpha:inA(lt-.3)});txt('NORMAL PATH',x0+230,y1-500,{size:40,font:'Inter',weight:600,color:'rgba(255,255,255,.7)',alpha:inA(lt-.6)});txt('RUNWAY',x1-165,y1+60,{size:48});});
+   txt('FAR TOO HIGH',W/2,330,{size:110,color:RED,alpha:inA(lt-.3)});txt('NORMAL PATH',x0+400,y1-560,{size:40,font:'Inter',weight:600,color:'rgba(255,255,255,.7)',alpha:inA(lt-.6)});txt('RUNWAY',x1-165,y1+60,{size:48});});
  // K7 sideslip (3D, gear down)
  add(T('K7')-.1,T('K8')-.1,(lt,d)=>{three('slip',lt+2.2);const tl=T('K7')+2.0-T('K7');txt('LEFT WING DOWN',W/2,300,{size:96,alpha:inA(lt-1.6)});txt('NOSE RIGHT',W/2,400,{size:96,alpha:inA(lt-2.4)});txt('SIDESLIP',W/2,530,{size:130,color:Y,alpha:inA(lt-4.0)});});
  // K8 landing photos
