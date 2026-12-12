@@ -84,6 +84,8 @@ def lat_off(t):   # drift to the left after the burst (thrust loss on engines 1+
     if t < T_BURST: return 0.0
     if t < 0: return 9.0 * smooth((t - T_BURST) / D2)
     return 9.0 * math.exp(-t / 4.0)
+GEAR_X, GEAR_Z = -5.73, 0.414      # rear main-axle tyre contact, aircraft local (pivot for the rotation)
+GROUND_DP = float(os.environ.get("GROUND_DP", "3.3")); GROUND_PMAX = 7.9   # deg nose-down on the ground (model's built-in attitude)
 def state(t):
     """position (Vector3), heading vector 2D, pitch, roll for time t (s after lift-off)"""
     if t < 0:   # still on the runway
@@ -93,8 +95,10 @@ def state(t):
         h = 62.0 * (1 - math.exp(-t / 10.0))       # levels off around 200 ft (BEA max ~200 ft)
         h *= 1.0 - 0.85 * smooth((t - (T_END - 9.0)) / 9.0)   # sinks in the last seconds (behind the trees)
     p2 = p2 + LEFT * lat_off(t)
-    if t >= 0: pitch = math.radians(9.7 + 6.0 * smooth((t - (T_END - 10.0)) / 8.0))
-    else: pitch = math.radians(9.7 * smooth((t - T_ROT) / (-T_ROT)))   # slow rotation, BEA
+    if t >= 0: pitch = math.radians(9.7 - (9.7 - GROUND_PMAX) * (1.0 - smooth(t / 2.0)) + 6.0 * smooth((t - (T_END - 10.0)) / 8.0))
+    else:   # slow rotation (BEA). The model's mesh sits 3.3 deg nose-up, so on the ground it is pitched -3.3 deg to put all wheels down
+        # capped at GROUND_PMAX: the model's tail bumper touches the runway at 8.2 deg (measured), the last bit comes after lift-off
+        pitch = math.radians(-GROUND_DP + (GROUND_PMAX + GROUND_DP) * smooth((t - T_ROT) / (-T_ROT)))
     roll = math.radians(-3.0 - 1.5 * math.sin(t * 0.7) - 55.0 * smooth((t - (T_END - 9.0)) / 8.0)) if t > 0 else 0.0
     if t > 0:   # fighting to stay airborne: growing unsteadiness in roll/pitch, small height bobbing (last ~35 s)
         w = smooth((t - (T_END - 35.0)) / 12.0) * (1.0 - 0.5 * smooth((t - (T_END - 5.0)) / 4.0))
@@ -103,7 +107,10 @@ def state(t):
         h += w * (2.5 * math.sin(t * 0.9) + 1.0 * math.sin(t * 2.3 + 0.5))
     if TERR and t > 0: h += TERR(p2.x, p2.y)
     # rotate about the main gear, not the origin: keep the bogies on the runway while the nose comes up
-    h += 0.4 - (-5.0 * math.sin(pitch) + 0.4 * math.cos(pitch))
+    # (measured on the model 12.12.: rear main axle tyre bottom at local x -5.73, z 0.414; nose tyre x 12.46, z 1.47)
+    h_new = -(GEAR_X * math.sin(pitch) + GEAR_Z * math.cos(pitch))
+    h_old = 0.4 - (-5.0 * math.sin(pitch) + 0.4 * math.cos(pitch))
+    h += h_new if t < 0 else h_new + (h_old - h_new) * smooth(t / 3.0)
     return Vector((p2.x, p2.y, h + 0.0)), fwd, pitch, roll
 print("timeline: roll", round(T_ROLL, 1), "s, burst at", round(T_BURST, 1), "s, S_B", round(S_B), "m, A_AIR", round(A_AIR, 3))
 
@@ -157,6 +164,10 @@ def import_concorde(path):
     for c, et in curves.items(): c.animation_data_clear(); c.eval_time = et
     for o, mb in frozen.items(): o.matrix_basis = mb
     sc.frame_set(keep_f)
+    # the visor ('windshield', hidden) follows a NurbsPath and drags its visible children km away: hide them
+    ws = bpy.data.objects.get("windshield")
+    if ws:
+        for ch in ws.children_recursive: ch.hide_render = True; ch.hide_viewport = True
     root = bpy.data.objects["CONCORDE_ROOT"]
     M = root.matrix_basis.copy(); root.parent = ac; root.matrix_parent_inverse.identity(); root.matrix_basis = M
     return objs
