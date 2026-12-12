@@ -1,0 +1,143 @@
+<!doctype html><html><head><meta charset="utf-8">
+<!-- Gimli Glider SHORT (9:16) compositor, derived from film.html. renderAt(t) draws one frame at absolute time t (s).
+     3D shots come from ../s1/index.html in iframes (same origin); photos from bilder/; map from map.json. -->
+<style>html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#000}canvas{position:absolute;inset:0}iframe{position:absolute;left:0;top:0;width:1080px;height:1920px;border:0;visibility:hidden}
+@font-face{font-family:Barlow;src:url(fonts/BarlowCondensed-700.woff);font-weight:700}@font-face{font-family:Barlow;src:url(fonts/BarlowCondensed-800.woff);font-weight:800}@font-face{font-family:Barlow;src:url(fonts/BarlowCondensed-500.woff);font-weight:500}
+@font-face{font-family:Inter;src:url(fonts/Inter-400.woff);font-weight:400}@font-face{font-family:Inter;src:url(fonts/Inter-600.woff);font-weight:600}@font-face{font-family:Mono;src:url(fonts/JetBrainsMono-700.woff);font-weight:700}
+</style></head><body><canvas id="c" width="1080" height="1920"></canvas>
+<script>
+const W=1080,H=1920,cv=document.getElementById('c'),g=cv.getContext('2d');
+const Y='#FFCC00',NAVY='#0b1220',RED='#e0313b',AMB='#ffb000';
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),sm=x=>{x=cl(x);return x*x*(3-2*x)},lerp=(a,b,t)=>a+(b-a)*t,ease=x=>{x=cl(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2};
+let TL={};
+// ---------- assets ----------
+const IMG={};const PH=['01-cgaun-1984-toronto','02-cgaun-1983','03-landung-faa','04-landung-front','05-mojave-2008','06-cgaun-mia-1998','07-cockpit-767','08-overhead-767','09-gimli-airfield-dc3','10-cockpit-767-300er'];
+function loadImg(n){return new Promise(r=>{const i=new Image();i.onload=()=>{IMG[n]=i;r()};i.onerror=()=>r();i.src='bilder/'+n+'.jpg';});}
+let MAP=null;
+const FR={};function mkFrame(key,q){return new Promise(r=>{const f=document.createElement('iframe');f.src='3d/index.html?nonote&vert&vz=0.9&'+q;document.body.append(f);FR[key]=f;
+ const chk=()=>{try{if(f.contentWindow.ready===true){r();return;}}catch(e){}setTimeout(chk,100)};chk();});}
+const SHOTS={
+ quit:'shot=open&dur=5&tl=0.6&tr=1.6&dim=2.4', engDown:'shot=engine&dur=4&tl=-99&tr=-99&dim=-99',
+ sideOff:'shot=side&dur=6&tl=-99&tr=-99&dim=-99', slip:'shot=front&dur=18&tl=-99&tr=-99&dim=-99&slip=1&gear=1'};
+// ---------- drawing helpers ----------
+function bg(c=NAVY){g.fillStyle=c;g.fillRect(0,0,W,H);}
+function vign(a=.5){const gr=g.createRadialGradient(W/2,H/2,H*.35,W/2,H/2,H*.95);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,`rgba(0,0,0,${a})`);g.fillStyle=gr;g.fillRect(0,0,W,H);}
+function grid(a=.06){g.strokeStyle=`rgba(140,170,220,${a})`;g.lineWidth=1;for(let x=0;x<W;x+=60){g.beginPath();g.moveTo(x,0);g.lineTo(x,H);g.stroke()}for(let y=0;y<H;y+=60){g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke()}}
+function txt(s,x,y,{size=64,font='Barlow',weight=800,color='#fff',align='center',alpha=1,shadow=true,ls=0}={}){g.save();g.globalAlpha*=alpha;g.font=`${weight} ${size}px ${font}`;g.textAlign=align;g.textBaseline='middle';g.fillStyle=color;
+ if(ls)g.letterSpacing=ls+'px';if(shadow){g.shadowColor='rgba(0,0,0,.75)';g.shadowBlur=18;g.shadowOffsetY=3;}g.fillText(s,x,y);g.restore();}
+function inA(lt,d=.45){return sm(lt/d);} // fade/slide-in amount
+// photo with smooth pan/zoom: a/b = [cx,cy,zoom] (cx,cy in 0..1 of the image)
+function photo(n,lt,dur,a=[.5,.5,1.05],b=[.5,.5,1.18],grade=0){const im=IMG[n];if(!im){bg('#222');txt('['+n+']',W/2,H/2,{size:40,weight:500});return;}
+ const k=ease(lt/dur);const cx=lerp(a[0],b[0],k),cy=lerp(a[1],b[1],k),z=lerp(a[2],b[2],k);const s=Math.max(W/im.width,H/im.height)*z;const dw=im.width*s,dh=im.height*s;
+ let x=W/2-cx*dw,y=H/2-cy*dh;x=Math.min(0,Math.max(W-dw,x));y=Math.min(0,Math.max(H-dh,y));g.drawImage(im,x,y,dw,dh);
+ if(grade){g.fillStyle=`rgba(5,10,25,${grade})`;g.fillRect(0,0,W,H);}vign(.55);}
+function credit(s,alpha=1){txt(s,W-40,H-28,{size:20,font:'Inter',weight:400,color:'rgba(255,255,255,.75)',align:'right',alpha,shadow:true});}
+function lowerThird(t1,t2,lt,dur){const a=inA(lt,.5)*(1-inA(lt-dur+.5,.5));if(a<=0)return;const x=120,y=H-210;g.save();g.globalAlpha=a;g.fillStyle=Y;g.fillRect(x,y-58,8,120);
+ txt(t1,x+34,y-18,{size:64,align:'left'});txt(t2,x+36,y+38,{size:34,font:'Inter',weight:600,color:'#e7ecf5',align:'left'});g.restore();}
+function bigQ(lines,lt,dur,col='#fff'){const a=inA(lt,.6)*(1-inA(lt-dur+.6,.6));lines.forEach((l,i)=>txt(l,W/2,H/2-((lines.length-1)*55)+i*110,{size:96,color:i==lines.length-1?Y:col,alpha:a}));}
+function card(t1,t2,lt,dur){const a=inA(lt,.5)*(1-inA(lt-dur+.5,.5));g.save();g.globalAlpha=a*.78;g.fillStyle='#070b14';g.fillRect(0,H/2-150,W,300);g.restore();
+ txt(t1,W/2,H/2-40,{size:92,alpha:a,color:Y});if(t2)txt(t2,W/2,H/2+60,{size:40,font:'Inter',weight:600,alpha:a});}
+// ---------- map ----------
+const BB={lon0:-112,lon1:-70,lat0:42,lat1:58};
+function proj(lon,lat,v){const lat0=50;const x=(lon-v.cx)*Math.cos(lat0*Math.PI/180)*v.s+W/2,y=-(lat-v.cy)*v.s+H/2;return [x,y];}
+const CITY={Montreal:[-73.57,45.50],Ottawa:[-75.70,45.42],Edmonton:[-113.49,53.55],Winnipeg:[-97.14,49.90],Gimli:[-96.99,50.63],'Red Lake':[-93.79,51.03]};
+function mapBase(v){bg('#0a1626');g.lineJoin='round';
+ const poly=(L,fill,stroke,lw)=>{for(const r of L){g.beginPath();r.forEach((c,i)=>{const p=proj(c[0],c[1],v);i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1])});if(fill){g.fillStyle=fill;g.fill();}if(stroke){g.strokeStyle=stroke;g.lineWidth=lw;g.stroke();}}};
+ poly(MAP.land,'#16263a','rgba(120,150,190,.35)',1.2);poly(MAP.lakes,'#0a1626','rgba(120,150,190,.35)',1);
+ g.setLineDash([6,8]);poly(MAP.prov,null,'rgba(160,180,210,.25)',1.2);poly(MAP.border,null,'rgba(200,210,230,.45)',1.6);g.setLineDash([]);grid(.035);}
+function city(n,v,a=1,big=false,side=1){const p=proj(...CITY[n],v);g.save();g.globalAlpha=a;g.fillStyle=big?Y:'#fff';g.beginPath();g.arc(p[0],p[1],big?11:8,0,7);g.fill();g.restore();
+ txt(n.toUpperCase(),p[0]+side*22,p[1]-2,{size:big?44:36,align:side>0?'left':'right',alpha:a,color:big?Y:'#fff'});}
+function route(pts,v,k,{color=Y,dash=false,lw=6}={}){const P=pts.map(n=>Array.isArray(n)?proj(n[0],n[1],v):proj(...CITY[n],v));let tot=0;const seg=[];for(let i=1;i<P.length;i++){const d=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);seg.push(d);tot+=d;}
+ let rem=tot*cl(k);g.save();g.strokeStyle=color;g.lineWidth=lw;g.lineCap='round';if(dash)g.setLineDash([14,14]);g.beginPath();g.moveTo(...P[0]);let end=P[0],ang=0;
+ for(let i=1;i<P.length&&rem>0;i++){const f=Math.min(1,rem/seg[i-1]);end=[lerp(P[i-1][0],P[i][0],f),lerp(P[i-1][1],P[i][1],f)];ang=Math.atan2(P[i][1]-P[i-1][1],P[i][0]-P[i-1][0]);g.lineTo(...end);rem-=seg[i-1];}
+ g.stroke();g.restore();return {end,ang};}
+function planeIcon(x,y,ang,s=1,col='#fff'){g.save();g.translate(x,y);g.rotate(ang+Math.PI/2);g.scale(s,s);g.fillStyle=col;g.shadowColor='rgba(0,0,0,.6)';g.shadowBlur=10;g.beginPath();
+ g.moveTo(0,-26);g.lineTo(4,-18);g.lineTo(4,-6);g.lineTo(26,6);g.lineTo(26,11);g.lineTo(4,5);g.lineTo(3,18);g.lineTo(10,24);g.lineTo(10,27);g.lineTo(0,24);g.lineTo(-10,27);g.lineTo(-10,24);g.lineTo(-3,18);g.lineTo(-4,5);g.lineTo(-26,11);g.lineTo(-26,6);g.lineTo(-4,-6);g.lineTo(-4,-18);g.closePath();g.fill();g.restore();}
+// ---------- instrument graphics ----------
+function gauge(x,y,r,label,val,blank,warn=false){g.save();g.translate(x,y);g.fillStyle='#05080d';g.strokeStyle='#4a5566';g.lineWidth=6;g.beginPath();g.arc(0,0,r,0,7);g.fill();g.stroke();
+ g.strokeStyle='#8a96a8';g.lineWidth=3;for(let i=0;i<=10;i++){const a=Math.PI*.75+i/10*Math.PI*1.5;g.beginPath();g.moveTo(Math.cos(a)*r*.78,Math.sin(a)*r*.78);g.lineTo(Math.cos(a)*r*.9,Math.sin(a)*r*.9);g.stroke();}
+ if(blank){g.fillStyle=warn?RED:'#6b7586';g.font='700 '+r*.42+'px Mono';g.textAlign='center';g.textBaseline='middle';g.fillText('- - -',0,0);}
+ else{const a=Math.PI*.75+val*Math.PI*1.5;g.strokeStyle='#fff';g.lineWidth=7;g.lineCap='round';g.beginPath();g.moveTo(0,0);g.lineTo(Math.cos(a)*r*.7,Math.sin(a)*r*.7);g.stroke();}
+ g.restore();txt(label,x,y+r+44,{size:34,font:'Inter',weight:600,color:'#c9d2e0'});}
+function annunciator(x,y,label,on,lt,sc=1){const blink=on&&(Math.floor(lt*2.6)%2==0);const w=340*sc,h=110*sc;g.save();g.fillStyle=blink?AMB:'#2a2010';g.shadowColor=AMB;g.shadowBlur=blink?40*sc:0;g.fillRect(x-w/2,y-h/2,w,h);g.restore();
+ g.strokeStyle='#000';g.lineWidth=4*sc;g.strokeRect(x-w/2,y-h/2,w,h);txt(label,x,y,{size:46*sc,font:'Mono',weight:700,color:blink?'#1a1200':'#5a4a20',shadow:false});}
+function dial(x,y,r,label,kind,lt){g.save();g.translate(x,y);g.fillStyle='#07090d';g.beginPath();g.arc(0,0,r,0,7);g.fill();g.strokeStyle='#3c4656';g.lineWidth=8;g.stroke();
+ if(kind==='hor'){g.save();g.beginPath();g.arc(0,0,r*.9,0,7);g.clip();g.rotate(Math.sin(lt*.7)*.08);g.fillStyle='#2f6fb5';g.fillRect(-r,-r,2*r,r+r*.08*Math.sin(lt));g.fillStyle='#7a4a22';g.fillRect(-r,r*.08*Math.sin(lt),2*r,r);g.restore();
+  g.strokeStyle=Y;g.lineWidth=6;g.beginPath();g.moveTo(-r*.5,0);g.lineTo(-r*.15,0);g.lineTo(0,r*.12);g.lineTo(r*.15,0);g.lineTo(r*.5,0);g.stroke();}
+ else{g.strokeStyle='#cfd6e2';g.lineWidth=3;for(let i=0;i<36;i++){const a=i/36*Math.PI*2;const l=i%3?r*.08:r*.16;g.beginPath();g.moveTo(Math.cos(a)*(r*.88-l),Math.sin(a)*(r*.88-l));g.lineTo(Math.cos(a)*r*.88,Math.sin(a)*r*.88);g.stroke();}
+  let a=0;if(kind==='spd')a=-Math.PI/2+1.9+Math.sin(lt*.5)*.03;if(kind==='alt')a=-Math.PI/2-lt*1.3;if(kind==='cmp')a=-Math.PI/2+Math.sin(lt*.9)*.4;
+  g.strokeStyle='#fff';g.lineWidth=8;g.lineCap='round';g.beginPath();g.moveTo(0,0);g.lineTo(Math.cos(a)*r*.72,Math.sin(a)*r*.72);g.stroke();g.fillStyle='#fff';g.beginPath();g.arc(0,0,10,0,7);g.fill();}
+ g.restore();txt(label,x,y+r+42,{size:32,font:'Inter',weight:600,color:'#c9d2e0'});}
+function side767(cx,cy,sc){g.save();g.translate(cx,cy);g.scale(sc,sc);g.shadowColor='rgba(0,0,0,.5)';g.shadowBlur=30;
+ g.fillStyle='#e3e7ec';g.beginPath();g.moveTo(-600,12);g.bezierCurveTo(-600,-34,-566,-58,-490,-60);g.lineTo(330,-60);g.lineTo(560,-42);g.lineTo(612,-30);g.lineTo(600,-14);g.lineTo(380,40);g.lineTo(-490,60);g.bezierCurveTo(-568,58,-600,40,-600,12);g.closePath();g.fill();g.shadowBlur=0;
+ g.beginPath();g.moveTo(330,-58);g.lineTo(520,-262);g.lineTo(588,-262);g.lineTo(606,-34);g.closePath();g.fill();
+ g.fillStyle='#c8102e';g.beginPath();g.moveTo(400,-56);g.lineTo(530,-250);g.lineTo(586,-250);g.lineTo(600,-40);g.closePath();g.fill();
+ g.fillStyle='#c8102e';g.fillRect(-540,-20,900,11);
+ g.fillStyle='#c4cad2';g.beginPath();g.moveTo(450,-24);g.lineTo(600,-30);g.lineTo(612,-20);g.lineTo(480,-10);g.closePath();g.fill();
+ g.fillStyle='#1c2430';for(let x=-430;x<330;x+=24)g.fillRect(x,-42,9,13);g.beginPath();g.moveTo(-566,-26);g.lineTo(-540,-42);g.lineTo(-508,-42);g.lineTo(-512,-26);g.closePath();g.fill();
+ g.fillRect(-472,-46,22,58);g.fillRect(250,-46,22,58);
+ g.fillStyle='#b9bfc7';g.beginPath();g.moveTo(-150,26);g.lineTo(210,26);g.lineTo(120,44);g.lineTo(-170,44);g.closePath();g.fill();
+ g.fillStyle='#b9bfc7';g.fillRect(-170,40,110,22);g.fillStyle='#aab1ba';g.beginPath();g.roundRect(-260,52,220,72,34);g.fill();g.fillStyle='#3a4048';g.beginPath();g.ellipse(-258,88,10,32,0,0,7);g.fill();
+ g.strokeStyle='rgba(0,0,0,.18)';g.lineWidth=2;g.beginPath();g.moveTo(80,40);g.lineTo(220,38);g.stroke();
+ g.restore();}
+// ---------- 3D shot ----------
+function three(key,lt){const f=FR[key];if(!f){bg('#111');return;}f.contentWindow.renderAt(Math.max(0,lt));g.drawImage(f.contentDocument.querySelector('canvas'),0,0,W,H);}
+
+const SUB={K1:'41,000 feet. Both engines just stopped.',K2:'So how did two pilots land this 767 with no engines at all?',K3:"And the runway they picked had a car club's family day on it.",
+ K4:'The captain, Robert Pearson, flew gliders in his spare time.',K5:'He held the jet at its best glide speed. His first officer remembered an old air force base nearby: Gimli.',
+ K6:'But they were coming in far too high.',K7:"So Pearson crossed the controls. Left wing down, nose right. A glider pilot's sideslip.",
+ K8:'The jet dropped fast without speeding up, hit the runway, and stopped about 500 feet from the families.',K9:'Everyone on board survived.'};
+let WORDS=[];
+function buildWords(){for(const[id,s] of Object.entries(SUB)){const [a,b]=TL[id];const w=s.split(' ');const wt=w.map(x=>x.length+2);const tot=wt.reduce((p,c)=>p+c,0);let acc=0;
+ w.forEach((x,i)=>{WORDS.push({id,w:x,t:a+(b-a)*acc/tot,e:a+(b-a)*(acc+wt[i])/tot});acc+=wt[i];});}}
+// word-by-word subtitle: current chunk of up to 3 words, active word yellow, dark box
+function subs(t){const cur=WORDS.findIndex(x=>t>=x.t&&t<x.e+.25);if(cur<0)return;const id=WORDS[cur].id;const L=WORDS.filter(x=>x.id==id);const k=L.indexOf(WORDS[cur]);
+ const c0=Math.floor(k/3)*3;const chunk=L.slice(c0,c0+3);g.save();g.font='800 76px Barlow';const sp=20;const ws=chunk.map(x=>g.measureText(x.w.toUpperCase()).width);const tw=ws.reduce((a,b)=>a+b,0)+sp*(chunk.length-1);
+ const y=1330;g.fillStyle='rgba(17,17,17,.82)';g.beginPath();g.roundRect(W/2-tw/2-28,y-56,tw+56,112,14);g.fill();let x=W/2-tw/2;
+ chunk.forEach((c,i)=>{g.fillStyle=(t>=c.t)?(c===WORDS[cur]?'#FFCC00':'#fff'):'rgba(255,255,255,.55)';g.textBaseline='middle';g.fillText(c.w.toUpperCase(),x,y+3);x+=ws[i]+sp;});g.restore();}
+function topShade(a){const gr=g.createLinearGradient(0,0,0,760);gr.addColorStop(0,`rgba(0,0,0,${.6*a})`);gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,W,760);}
+function head2(l1,l2,lt,y=330,s1=110,s2=110,dur=99){const a=inA(lt,.35)*(1-inA(lt-dur+.4,.4));if(a<=0)return;topShade(a);const dy=(1-ease(cl(lt/.4)))*40;
+ if(l1)txt(l1,W/2,y+dy,{size:s1,alpha:a});if(l2)txt(l2,W/2,y+s1*.95+dy,{size:s2,color:Y,alpha:a});}
+function cred(s,a=1){txt(s,W/2,H-150,{size:22,font:'Inter',weight:400,color:'rgba(255,255,255,.75)',alpha:a});}
+let PLAN=[];
+function build(){const T=id=>TL[id][0],E=id=>TL[id][1];const S=[];const add=(a,b,f)=>S.push([a,b,f]);
+ // K1 hook: engines quit, text from frame 1
+ add(0,3.75,(lt,d)=>{three('quit',lt+.3);head2('41,000 FT','BOTH ENGINES OUT',lt+.35,300,120,104);});
+ // K2 question
+ add(3.75,6.3,(lt,d)=>{photo('07-cockpit-767',lt,d,[.42,.45,1.0],[.52,.48,1.12],.5);annunciator(W/2,780,'L FUEL PRESS',true,lt,1.6);annunciator(W/2,960,'R FUEL PRESS',lt>.9,lt,1.6);cred('Boeing 767 flight deck (later aircraft) · Stirling Day, CC BY-SA 4.0');});
+ add(6.3,8.85,(lt,d)=>{three('engDown',lt);head2('HOW DID THEY','LAND THIS JET?',lt-.1,300,96,96);});
+ // K3 runway + family day
+ add(8.85,11.0,(lt,d)=>{bg('#0d1b12');grid(.035);g.save();g.translate(W/2,H/2-60);g.rotate(-1.15);g.fillStyle='#2b2f33';g.fillRect(-760,-70,1520,140);g.fillRect(-760,-360,1520,140);
+   g.strokeStyle='#ddd';g.setLineDash([40,30]);g.lineWidth=5;[-290,0].forEach(y=>{g.beginPath();g.moveTo(-720,y);g.lineTo(720,y);g.stroke();});g.setLineDash([]);
+   const a=inA(lt-.5);g.fillStyle=`rgba(224,49,59,${.6*a})`;g.fillRect(-150,-70,600,140);g.restore();
+   txt('THE RUNWAY THEY PICKED',W/2,300,{size:80,color:Y,alpha:inA(lt)});txt('RACE TRACK TODAY',W/2,1560,{size:70,color:RED,alpha:inA(lt-.6)});});
+ add(11.0,T('K4')-.1,(lt,d)=>{photo('09-gimli-airfield-dc3',lt,d,[.35,.55,1.0],[.5,.55,1.1],.25);head2('CAR CLUB','FAMILY DAY',lt-.1,300,110,110);cred('Gimli airfield today · Sajeewashaluka, CC BY-SA 3.0');});
+ // K4 captain
+ add(T('K4')-.1,T('K5')-.1,(lt,d)=>{photo('02-cgaun-1983',lt,d,[.35,.5,1.0],[.55,.5,1.08]);head2('CAPT. ROBERT PEARSON','GLIDER PILOT',lt-.6,300,84,110);cred('C-GAUN, the Gimli Glider · Pierre Langlois, CC BY-SA 4.0');});
+ // K5 glide + Gimli map
+ add(T('K5')-.1,T('K5')+3.6,(lt,d)=>{three('sideOff',lt+1);head2('BEST GLIDE SPEED','NO ENGINES · NO NOISE',lt-.3,300,96,72);});
+ add(T('K5')+3.6,T('K6')-.1,(lt,d)=>{const v={cx:-97.0,cy:50.3,s:lerp(170,200,lt/d)};mapBase(v);city('Winnipeg',v,.7,false,1);city('Gimli',v,inA(lt-1.6),true,1);
+   const r=route([[-95.6,51.4],[-96.4,50.9],'Gimli'],v,sm(lt/(d*1.1)),{dash:true});planeIcon(r.end[0],r.end[1],r.ang,1.5);
+   txt('OLD AIR FORCE BASE',W/2,330,{size:84,color:Y,alpha:inA(lt-1.6)});vign(.35);});
+ // K6 too high
+ add(T('K6')-.1,T('K7')-.1,(lt,d)=>{bg();grid();const x0=120,y0=520,x1=W-120,y1=1500;g.strokeStyle='#5a6a80';g.lineWidth=3;g.beginPath();g.moveTo(80,y1);g.lineTo(W-80,y1);g.stroke();
+   g.fillStyle='#2b2f33';g.fillRect(x1-330,y1-14,330,28);g.setLineDash([12,10]);g.strokeStyle='rgba(255,255,255,.5)';g.lineWidth=4;g.beginPath();g.moveTo(x0,y1-620);g.lineTo(x1-300,y1);g.stroke();g.setLineDash([]);
+   const k=sm(lt/1.8);g.strokeStyle=RED;g.lineWidth=10;g.beginPath();g.moveTo(x0,y0);g.lineTo(lerp(x0,x1-160,k),lerp(y0,y1-420,k));g.stroke();
+   txt('FAR TOO HIGH',W/2,330,{size:110,color:RED,alpha:inA(lt-.3)});txt('NORMAL PATH',x0+230,y1-500,{size:40,font:'Inter',weight:600,color:'rgba(255,255,255,.7)',alpha:inA(lt-.6)});txt('RUNWAY',x1-165,y1+60,{size:48});});
+ // K7 sideslip (3D, gear down)
+ add(T('K7')-.1,T('K8')-.1,(lt,d)=>{three('slip',lt+2.2);const tl=T('K7')+2.0-T('K7');txt('LEFT WING DOWN',W/2,300,{size:96,alpha:inA(lt-1.6)});txt('NOSE RIGHT',W/2,400,{size:96,alpha:inA(lt-2.4)});txt('SIDESLIP',W/2,530,{size:130,color:Y,alpha:inA(lt-4.0)});});
+ // K8 landing photos
+ add(T('K8')-.1,T('K8')+3.4,(lt,d)=>{photo('04-landung-front',lt,d,[.45,.5,1.0],[.55,.5,1.1]);head2('NO ENGINES.','ON THE RUNWAY.',lt-.3,300,100,100);cred('Gimli, July 23, 1983 · CC BY-SA 3.0 (Wikimedia Commons)');});
+ add(T('K8')+3.4,T('K9')-.1,(lt,d)=>{photo('03-landung-faa',lt,d,[.4,.5,1.0],[.6,.5,1.08]);head2('STOPPED ≈500 FT','FROM THE FAMILIES',lt-1.2,300,96,96);cred('Air Canada Flight 143 after landing · FAA, public domain');});
+ // K9 + end overlay (question for the long video)
+ add(T('K9')-.1,999,(lt,d)=>{photo('01-cgaun-1984-toronto',lt,6,[.45,.6,1.0],[.55,.6,1.1],.25+.45*sm((lt-2.3)/.6));
+   if(lt<2.4){head2('69 ON BOARD','ALL SURVIVED',lt-.1,300,110,110);}
+   else{const a=inA(lt-2.4);txt('BUT WHY DID',W/2,640,{size:110,alpha:a});txt('A BRAND-NEW JET',W/2,750,{size:110,alpha:a});txt('RUN OUT OF FUEL?',W/2,860,{size:110,color:Y,alpha:a});
+    txt('FULL STORY ↓ LINK BELOW',W/2,1040,{size:62,font:'Barlow',weight:700,alpha:inA(lt-3.0)});}
+   cred('C-GAUN, Toronto 1984 · Andrew Thomas, CC BY-SA 2.0');});
+ PLAN=S;}
+window.renderAt=t=>{let seg=PLAN.find(s=>t>=s[0]&&t<s[1])||PLAN[PLAN.length-1];g.save();g.clearRect(0,0,W,H);seg[2](t-seg[0],seg[1]-seg[0]);g.restore();
+ const toEnd=seg[1]-t,fromStart=t-seg[0];const f=Math.max(0,1-Math.min(fromStart,toEnd)/.15);if(f>0&&t>.2){g.fillStyle=`rgba(0,0,0,${f*.45})`;g.fillRect(0,0,W,H);}subs(t);};
+(async()=>{const tm=await (await fetch('short-timing.json')).json();tm.forEach(x=>TL[x.id]=[x.start,x.end]);MAP=await (await fetch('map.json')).json();
+ await Promise.all(PH.map(loadImg));for(const[k,q] of Object.entries(SHOTS))await mkFrame(k,q);for(const f of['800 40px Barlow','700 40px Barlow','500 40px Barlow','400 40px Inter','600 40px Inter','700 40px Mono'])await document.fonts.load(f);await document.fonts.ready;buildWords();build();window.ready=true;})();
+</script></body></html>
