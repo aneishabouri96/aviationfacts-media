@@ -459,7 +459,13 @@ def ab_material(name):
     m1 = nt.nodes.new("ShaderNodeMath"); m1.operation = "MULTIPLY"; nt.links.new(dia.outputs[0], m1.inputs[0]); nt.links.new(fall.outputs[0], m1.inputs[1])
     m2 = nt.nodes.new("ShaderNodeMath"); m2.operation = "MULTIPLY"; nt.links.new(m1.outputs[0], m2.inputs[0]); nt.links.new(lvl.outputs[0], m2.inputs[1])
     m3 = nt.nodes.new("ShaderNodeMath"); m3.operation = "MULTIPLY"; m3.inputs[1].default_value = float(os.environ.get("AB_GAIN", "4")); nt.links.new(m2.outputs[0], m3.inputs[0])
-    em = nt.nodes.new("ShaderNodeEmission"); nt.links.new(ramp.outputs[0], em.inputs["Color"]); nt.links.new(m3.outputs[0], em.inputs["Strength"])
+    # soft edges: fade the glow where the cone surface turns away from the camera, so it reads as a plume, not a neon tube
+    lw = nt.nodes.new("ShaderNodeLayerWeight"); lw.inputs["Blend"].default_value = 0.5
+    inv = nt.nodes.new("ShaderNodeMath"); inv.operation = "SUBTRACT"; inv.inputs[0].default_value = 1.0; nt.links.new(lw.outputs["Facing"], inv.inputs[1])
+    pw = nt.nodes.new("ShaderNodeMath"); pw.operation = "POWER"; pw.inputs[1].default_value = float(os.environ.get("AB_SOFT", "1.5")); nt.links.new(inv.outputs[0], pw.inputs[0])
+    fl = nt.nodes.new("ShaderNodeMapRange"); fl.inputs["To Min"].default_value = float(os.environ.get("AB_FLOOR", "0.45")); nt.links.new(pw.outputs[0], fl.inputs["Value"])
+    m4 = nt.nodes.new("ShaderNodeMath"); m4.operation = "MULTIPLY"; nt.links.new(m3.outputs[0], m4.inputs[0]); nt.links.new(fl.outputs[0], m4.inputs[1])
+    em = nt.nodes.new("ShaderNodeEmission"); nt.links.new(ramp.outputs[0], em.inputs["Color"]); nt.links.new(m4.outputs[0], em.inputs["Strength"])
     tr = nt.nodes.new("ShaderNodeBsdfTransparent"); ad_ = nt.nodes.new("ShaderNodeAddShader")
     nt.links.new(em.outputs[0], ad_.inputs[0]); nt.links.new(tr.outputs[0], ad_.inputs[1])
     nt.links.new(ad_.outputs[0], nt.nodes["Material Output"].inputs["Surface"])
@@ -654,7 +660,7 @@ det.rotation_euler = (Vector((-6.0, 3.0, 2.0)) - Vector(det.location)).to_track_
 # E) fire look-dev camera (aircraft-relative, port side, level with the plume)
 fx = cam("CAM_fxdev", 28); fx.parent = ac; fx.location = (-30.0, 70.0, 6.0)
 fx.rotation_euler = (Vector((-55.0, 4.0, 10.0)) - Vector(fx.location)).to_track_quat("-Z", "Y").to_euler()
-BOUNCE = float(os.environ.get("BOUNCE", "450"))
+BOUNCE = float(os.environ.get("BOUNCE", "250"))   # was 450: with no shadows the big panel over-lit nose gear and fin on the ground
 if BOUNCE > 0:
     bl = bpy.data.lights.new("GroundBounce", "AREA"); bl.shape = "RECTANGLE"; bl.size = 60.0; bl.size_y = 30.0
     bl.energy = BOUNCE * 60 * 30 / 10.0; bl.color = (1.0, 0.95, 0.88); bl.use_shadow = False

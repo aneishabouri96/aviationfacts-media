@@ -10,7 +10,7 @@ SHOTS=(
 "eng2     CAM_eng2      -1800 -1650 SAMPLES=32"
 "gear     CAM_gear      -1533 -1353 SAMPLES=32"
 "rollside CAM_rollside  -680  -530  SAMPLES=32"
-"burst    CAM_burst     -393  -381  SLOW=6 BOUNCE=1000 SAMPLES=32 VSTEP=6"
+"burst    CAM_burst     -393  -381  SLOW=6 BOUNCE=550 SAMPLES=32 VSTEP=6"
 "ignite   CAM_ignite    -385  -235  SAMPLES=32 VSTEP=6"
 "drift    CAM_drift     -150  0     SAMPLES=32 VSTEP=6"
 "chase    CAM_chase     1161  1335  SAMPLES=32 VSTEP=6"
