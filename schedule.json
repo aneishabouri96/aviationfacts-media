@@ -531,5 +531,130 @@
     ],
     "caption": "Aim at a hill. Then turn 47 degrees, a few hundred feet above the rooftops. 🏙️✈️\n\nThat was the famous Runway 13 approach at Hong Kong's Kai Tak Airport. Pilots followed a guidance beam straight toward a hillside in Kowloon, where an orange and white checkerboard told them when to bank hard right and line up with the runway.\n\nAnd Kai Tak was busy: 29.5 million passengers in 1996, on a single runway in the middle of the city. On 6 July 1998, after 73 years, Cathay Pacific CX251 to London became the last passenger flight out. A few hours later, Hong Kong's new airport at Chek Lap Kok took over.\n\nDid you ever land at Kai Tak, or watch the checkerboard turn? 👇\n\n📸 Photo: Ozzy Delaney (CC BY 2.0)\nSources: Hong Kong Civil Aviation Department, HK Government, South China Morning Post, CNN Travel\n\n#kaitak #hongkong #airportstories #aviationhistory #avgeek",
     "note": "approved by Arian 15.12. 00:52 Berlin (Kai Tak Airport Stories, photo Ozzy Delaney CC BY 2.0)"
+  },
+  {
+    "id": "2026-12-16-mythfact-toilet",
+    "publish_at": "2026-12-16T17:00:00Z",
+    "type": "carousel",
+    "media": [
+      "posts/2026-12-16-mythfact-toilet/01.jpg",
+      "posts/2026-12-16-mythfact-toilet/02.jpg",
+      "posts/2026-12-16-mythfact-toilet/03.jpg",
+      "posts/2026-12-16-mythfact-toilet/04.jpg",
+      "posts/2026-12-16-mythfact-toilet/05.jpg",
+      "posts/2026-12-16-mythfact-toilet/06.jpg"
+    ],
+    "caption": "Myth or fact: the plane toilet edition. 🚽\n\n1️⃣ Waste is dumped mid-air? MYTH. It goes into a sealed holding tank that's drained on the ground.\n2️⃣ \"Blue ice\" is real? FACT, but rare: water with blue disinfectant can leak and freeze on the outside of the plane.\n3️⃣ The flush uses outside air? FACT: in flight, the vacuum toilet uses the pressure difference between the cabin and the thin air outside.\n4️⃣ Invented in the 1970s? FACT: James Kemper developed it, and it first flew on a Boeing in 1982.\n\nWhich one surprised you? 👇\n\n🎨 Cover: Illustration, AI-generated\n\n#mythorfact #avgeek #aviationfacts #cabin #didyouknow",
+    "note": "approved by Arian (Freigabe-Karte 15.12.)"
+  },
+  {
+    "id": "story-2026-12-16-teaser-toilet",
+    "publish_at": "2026-12-16T17:30:00Z",
+    "type": "story",
+    "media": [
+      "posts/stories/2026-12-16-teaser-toilet.jpg"
+    ],
+    "after": "2026-12-16-mythfact-toilet",
+    "note": "teaser, approved with carousel"
+  },
+  {
+    "id": "2026-12-17-firstflight",
+    "publish_at": "2026-12-17T17:00:00Z",
+    "type": "carousel",
+    "media": [
+      "posts/2026-12-17-firstflight/01.jpg",
+      "posts/2026-12-17-firstflight/02.jpg",
+      "posts/2026-12-17-firstflight/03.jpg",
+      "posts/2026-12-17-firstflight/04.jpg",
+      "posts/2026-12-17-firstflight/05.jpg",
+      "posts/2026-12-17-firstflight/06.jpg"
+    ],
+    "caption": "17 December 1903, Kitty Hawk, North Carolina. Orville Wright lifted off for 12 seconds: the first controlled, sustained, powered flight in history. ✈️\n\nThe brothers flew four times that day; Wilbur's final flight covered 852 feet (260 m) in 59 seconds. Exactly 32 years later, on 17 December 1935, the Douglas DC-3 took to the air for the first time.\n\nHappy birthday, aviation. 123 years and counting. What would you ask the Wright brothers? 👇\n\n📷 John T. Daniels, public domain\n\n#wrightbrothers #firstflight #dc3 #thisdayinaviation #aviationhistory",
+    "note": "approved by Arian (Freigabe-Karte 15.12.)"
+  },
+  {
+    "id": "story-2026-12-17-teaser-firstflight",
+    "publish_at": "2026-12-17T17:30:00Z",
+    "type": "story",
+    "media": [
+      "posts/stories/2026-12-17-teaser-firstflight.jpg"
+    ],
+    "after": "2026-12-17-firstflight",
+    "note": "teaser, approved with carousel"
+  },
+  {
+    "id": "2026-12-18-longest",
+    "publish_at": "2026-12-18T17:00:00Z",
+    "type": "carousel",
+    "media": [
+      "posts/2026-12-18-longest/01.jpg",
+      "posts/2026-12-18-longest/02.jpg",
+      "posts/2026-12-18-longest/03.jpg",
+      "posts/2026-12-18-longest/04.jpg",
+      "posts/2026-12-18-longest/05.jpg",
+      "posts/2026-12-18-longest/06.jpg"
+    ],
+    "caption": "Over 18 hours. Nonstop. ✈️\n\nThe longest scheduled flight in the world connects Singapore and New York JFK. Singapore Airlines flies more than 15,300 km (9,500 miles) with the Airbus A350-900ULR, a version built for \"Ultra Long Range\" flights. And the record may not last: Qantas plans nonstop Sydney–London flights from late 2027, about 17,000 km in up to 22 hours.\n\nCould you sit through 18 hours? 👇\n\n📸 Photo: Pranav Srikanth / Wikimedia Commons (CC BY-SA 4.0)\n\n#singaporeairlines #a350 #longestflight #avgeek #aviationfacts",
+    "note": "approved by Arian (Freigabe-Karte 15.12.)"
+  },
+  {
+    "id": "story-2026-12-18-teaser-longest",
+    "publish_at": "2026-12-18T17:30:00Z",
+    "type": "story",
+    "media": [
+      "posts/stories/2026-12-18-teaser-longest.jpg"
+    ],
+    "after": "2026-12-18-longest",
+    "note": "teaser, approved with carousel"
+  },
+  {
+    "id": "2026-12-19-airportcodes",
+    "publish_at": "2026-12-19T17:00:00Z",
+    "type": "carousel",
+    "media": [
+      "posts/2026-12-19-airportcodes/01.jpg",
+      "posts/2026-12-19-airportcodes/02.jpg",
+      "posts/2026-12-19-airportcodes/03.jpg",
+      "posts/2026-12-19-airportcodes/04.jpg",
+      "posts/2026-12-19-airportcodes/05.jpg",
+      "posts/2026-12-19-airportcodes/06.jpg"
+    ],
+    "caption": "Chicago's airport is ORD. Not CHI. Not OHA. Here's why. 🛫\n\nORD: O'Hare opened as Orchard Field. It was renamed in 1949, the code stayed.\nMSY: New Orleans' airfield sat on land called the Moisant Stock Yards, after aviator John Moisant.\nMCO: Orlando's airport used to be McCoy Air Force Base.\nLAX: Los Angeles was \"LA\". When codes grew to three letters, an X was added.\n\nWhich airport code always confused you? 👇\n\n📸 Photo: Ad Meskens / Wikimedia Commons (CC BY-SA 3.0)\n\n#airportcodes #ohare #chicago #avgeek #aviationfacts",
+    "note": "approved by Arian (Freigabe-Karte 15.12.)"
+  },
+  {
+    "id": "story-2026-12-19-teaser-airportcodes",
+    "publish_at": "2026-12-19T17:30:00Z",
+    "type": "story",
+    "media": [
+      "posts/stories/2026-12-19-teaser-airportcodes.jpg"
+    ],
+    "after": "2026-12-19-airportcodes",
+    "note": "teaser, approved with carousel"
+  },
+  {
+    "id": "2026-12-20-chickengun",
+    "publish_at": "2026-12-20T17:00:00Z",
+    "type": "carousel",
+    "media": [
+      "posts/2026-12-20-chickengun/01.jpg",
+      "posts/2026-12-20-chickengun/02.jpg",
+      "posts/2026-12-20-chickengun/03.jpg",
+      "posts/2026-12-20-chickengun/04.jpg",
+      "posts/2026-12-20-chickengun/05.jpg",
+      "posts/2026-12-20-chickengun/06.jpg"
+    ],
+    "caption": "Yes, engineers fire chickens at jet engines. On purpose. 🐔✈️\n\nBefore a new engine is certified, real birds are shot into it with a compressed-air cannon. For the largest engines, the FAA test uses a single 3.65 kg (8 lb) bird: the engine may shut down, but it must not fail dangerously. In the flock test, several birds hit at once, and the engine must keep at least 75% of its thrust and run for another 20 minutes.\n\nHad you heard of the chicken gun before? 👇\n\n📸 Photo: real bird-strike damage on a JT8D engine · Plenumchamber / Wikimedia Commons (CC BY-SA 3.0)\n\n#birdstrike #jetengine #avgeek #aviationfacts #didyouknow",
+    "note": "approved by Arian (Freigabe-Karte 15.12.)"
+  },
+  {
+    "id": "story-2026-12-20-teaser-chickengun",
+    "publish_at": "2026-12-20T17:30:00Z",
+    "type": "story",
+    "media": [
+      "posts/stories/2026-12-20-teaser-chickengun.jpg"
+    ],
+    "after": "2026-12-20-chickengun",
+    "note": "teaser, approved with carousel"
   }
 ]
