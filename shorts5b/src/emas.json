@@ -1,0 +1,264 @@
+{
+ "name": "emas",
+ "lines": [
+  "Why would an airport build the end of its runway to break on purpose?",
+  "Sometimes a jet lands too fast, or on a wet runway, and simply runs out of runway.",
+  "Past the end, there may be a highway, a river or a steep drop.",
+  "And many airports have no room for a longer safety area.",
+  "So what happens to a jet that rolls off the end?",
+  "At some airports, it drives into a trap.",
+  "It looks like ordinary pavement. But it's built from lightweight, crushable concrete blocks, or foamed glass.",
+  "The tires sink in, the blocks collapse, and the jet slows down hard, without flipping over.",
+  "It can stop most jets that run off at about 80 miles an hour.",
+  "In the US alone, it has caught 26 overrunning planes with 497 people aboard. Follow for more."
+ ],
+ "media": "/home/user/repo/shorts5b/media/emas",
+ "hook": {
+  "l1": "IT SANK.",
+  "l2": "ON PURPOSE.",
+  "end": 2.8
+ },
+ "out": "/mnt/project-files/youtube/short-emas/short-emas-v1.mp4",
+ "yellow": [
+  "break",
+  "trap",
+  "crushable",
+  "concrete",
+  "foamed",
+  "glass",
+  "sink",
+  "collapse",
+  "runway",
+  "26",
+  "497"
+ ],
+ "shots": [
+  [
+   0.0,
+   "v03-faa-real-overruns-jets-stuck-in-emas.mp4",
+   4.0,
+   {
+    "x0": 0.55,
+    "x1": 0.45,
+    "z0": 1.0,
+    "z1": 1.08
+   }
+  ],
+  [
+   4.2,
+   "v05-faa-jet-landing-sunset.mp4",
+   0.8,
+   {
+    "x0": 0.5,
+    "x1": 0.5,
+    "z0": 1.0,
+    "z1": 1.05
+   }
+  ],
+  [
+   6.7,
+   "v07-faa-runway-landings-dca.mp4",
+   8.0,
+   {
+    "x0": 0.5,
+    "x1": 0.5,
+    "z0": 1.0,
+    "z1": 1.06
+   }
+  ],
+  [
+   9.9,
+   "v01-faa-jet-landing-over-river-dca.mp4",
+   3.2,
+   {
+    "x0": 0.3,
+    "x1": 0.6,
+    "z0": 1.0,
+    "z1": 1.03
+   }
+  ],
+  [
+   13.7,
+   "p05-london-city-resa-works.jpg",
+   0,
+   {
+    "x0": 0.2,
+    "x1": 0.6,
+    "z0": 1.0,
+    "z1": 1.04
+   }
+  ],
+  [
+   17.5,
+   "v01-faa-jet-landing-over-river-dca.mp4",
+   0.0,
+   {
+    "x0": 0.5,
+    "x1": 0.5,
+    "z0": 1.0,
+    "z1": 1.05
+   }
+  ],
+  [
+   20.6,
+   "v03-faa-real-overruns-jets-stuck-in-emas.mp4",
+   0.0,
+   {
+    "x0": 0.5,
+    "x1": 0.5,
+    "z0": 1.0,
+    "z1": 1.08
+   }
+  ],
+  [
+   23.3,
+   "p01-emas-pad-boston-logan-22r.jpg",
+   0,
+   {
+    "x0": 0.3,
+    "x1": 0.6,
+    "z0": 1.0,
+    "z1": 1.05
+   }
+  ],
+  [
+   26.3,
+   "v03-faa-real-overruns-jets-stuck-in-emas.mp4",
+   8.0,
+   {
+    "x0": 0.5,
+    "x1": 0.5,
+    "z0": 1.0,
+    "z1": 1.03
+   }
+  ],
+  [
+   27.3,
+   "p03-emas-construction.jpg",
+   0,
+   {
+    "x0": 0.4,
+    "x1": 0.6,
+    "z0": 1.0,
+    "z1": 1.06
+   }
+  ],
+  [
+   29.9,
+   "v03-faa-real-overruns-jets-stuck-in-emas.mp4",
+   2.0,
+   {
+    "x0": 0.5,
+    "x1": 0.45,
+    "z0": 1.0,
+    "z1": 1.05
+   }
+  ],
+  [
+   31.9,
+   "v03-faa-real-overruns-jets-stuck-in-emas.mp4",
+   11.0,
+   {
+    "x0": 0.5,
+    "x1": 0.5,
+    "z0": 1.0,
+    "z1": 1.05
+   }
+  ],
+  [
+   33.9,
+   "v03-faa-real-overruns-jets-stuck-in-emas.mp4",
+   12.0,
+   {
+    "x0": 0.5,
+    "x1": 0.5,
+    "z0": 1.0,
+    "z1": 1.05
+   }
+  ],
+  [
+   35.7,
+   "v02-faa-emas-bed-plane-landing-over.mp4",
+   1.0,
+   {
+    "x0": 0.5,
+    "x1": 0.5,
+    "z0": 1.0,
+    "z1": 1.04
+   }
+  ],
+  [
+   37.7,
+   "v02-faa-emas-bed-plane-landing-over.mp4",
+   3.0,
+   {
+    "x0": 0.4,
+    "x1": 0.6,
+    "z0": 1.0,
+    "z1": 1.04
+   }
+  ],
+  [
+   40.0,
+   "v03-faa-real-overruns-jets-stuck-in-emas.mp4",
+   4.0,
+   {
+    "x0": 0.5,
+    "x1": 0.4,
+    "z0": 1.08,
+    "z1": 1.16
+   }
+  ],
+  [
+   42.9,
+   "v03-faa-real-overruns-jets-stuck-in-emas.mp4",
+   0.0,
+   {
+    "x0": 0.5,
+    "x1": 0.5,
+    "z0": 1.0,
+    "z1": 1.1
+   }
+  ],
+  [
+   44.9,
+   "v03-faa-real-overruns-jets-stuck-in-emas.mp4",
+   2.7,
+   {
+    "x0": 0.55,
+    "x1": 0.5,
+    "z0": 1.0,
+    "z1": 1.04
+   }
+  ]
+ ],
+ "chips": [
+  [
+   35.8,
+   39.6,
+   "70 KNOTS \u2248 80 MPH"
+  ],
+  [
+   40.1,
+   44.0,
+   "26 PLANES \u00b7 497 PEOPLE"
+  ]
+ ],
+ "credits": [
+  [
+   0,
+   4.1,
+   "Video: FAA"
+  ],
+  [
+   23.3,
+   26.2,
+   "Photo: 4300streetcar / CC BY 4.0"
+  ],
+  [
+   13.7,
+   17.4,
+   "Photo: AJBC1 / CC BY-SA 4.0"
+  ]
+ ]
+}

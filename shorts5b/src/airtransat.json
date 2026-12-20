@@ -1,0 +1,285 @@
+{
+ "name": "airtransat",
+ "lines": [
+  "How did an airliner with no fuel reach an island in the middle of the Atlantic?",
+  "August 2001. Air Transat Flight 236, Toronto to Lisbon, 306 people on board.",
+  "Over the ocean, the crew sees fuel draining from the right wing.",
+  "Treating it as an imbalance, they pump fuel across from the left wing, straight into a leak.",
+  "A cracked fuel line is spraying it overboard.",
+  "The right engine quits. Thirteen minutes later, the left one too.",
+  "The nearest runway is Lajes, in the Azores, about 65 nautical miles away.",
+  "The Airbus glides in silence for 19 minutes.",
+  "So could it even reach the island?",
+  "It arrived too high, S-turned to lose height, and crossed the runway at about 200 knots.",
+  "All 306 people survived. Follow for more."
+ ],
+ "hook": {
+  "l1": "NO FUEL.",
+  "l2": "NO ENGINES.",
+  "end": 2.8
+ },
+ "out": "/mnt/project-files/youtube/short-airtransat236/short-airtransat236-v1.mp4",
+ "speed": 1.12,
+ "media": "/home/user/repo/shorts5b/media/airtransat",
+ "yellow": [
+  "fuel",
+  "leak",
+  "engine",
+  "engines",
+  "lajes",
+  "azores",
+  "silence",
+  "survived",
+  "306",
+  "19"
+ ],
+ "shots": [
+  [
+   0.0,
+   "p01-flight236-after-landing-lajes.jpg",
+   0,
+   {
+    "x0": 0.45,
+    "x1": 0.55,
+    "z0": 1.0,
+    "z1": 1.12
+   }
+  ],
+  [
+   2.65,
+   "v03-window-view-a330-trent-engine-climb.mp4",
+   18,
+   {
+    "x0": 0.8,
+    "x1": 0.75,
+    "z0": 1.45,
+    "z1": 1.52,
+    "y": 1.0,
+    "y1": 1.0
+   }
+  ],
+  [
+   4.87,
+   "p03-c-gits-azores-glider.jpg",
+   0,
+   {
+    "x0": 0.3,
+    "x1": 0.6,
+    "z0": 1.0,
+    "z1": 1.04
+   }
+  ],
+  [
+   8.2,
+   "p05-c-gits-gatwick-1999.jpg",
+   0,
+   {
+    "x0": 0.4,
+    "x1": 0.6,
+    "z0": 1.0,
+    "z1": 1.05
+   }
+  ],
+  [
+   10.69,
+   "v06-clouds-from-above-4k-src.mp4",
+   12,
+   {
+    "x0": 0.4,
+    "x1": 0.6,
+    "z0": 1.0,
+    "z1": 1.03
+   }
+  ],
+  [
+   13.37,
+   "v03-window-view-a330-trent-engine-climb.mp4",
+   8,
+   {
+    "x0": 0.8,
+    "x1": 0.75,
+    "z0": 1.45,
+    "z1": 1.52,
+    "y": 1.0,
+    "y1": 1.0
+   }
+  ],
+  [
+   17.23,
+   "p11-a330-flight-deck-displays.jpg",
+   0,
+   {
+    "x0": 0.4,
+    "x1": 0.6,
+    "z0": 1.0,
+    "z1": 1.06
+   }
+  ],
+  [
+   19.73,
+   "p10-a330-cockpit.jpg",
+   0,
+   {
+    "x0": 0.5,
+    "x1": 0.4,
+    "z0": 1.0,
+    "z1": 1.05
+   }
+  ],
+  [
+   22.41,
+   "p04-c-gits-1999-old-livery-man.jpg",
+   0,
+   {
+    "x0": 0.45,
+    "x1": 0.55,
+    "y": 0.6,
+    "z0": 1.6,
+    "z1": 1.75
+   }
+  ],
+  [
+   25.37,
+   "v03-window-view-a330-trent-engine-climb.mp4",
+   28,
+   {
+    "x0": 0.8,
+    "x1": 0.75,
+    "z0": 1.45,
+    "z1": 1.52,
+    "y": 1.0,
+    "y1": 1.0
+   }
+  ],
+  [
+   29.44,
+   "p09-lajes-field.jpg",
+   0,
+   {
+    "x0": 0.4,
+    "x1": 0.6,
+    "z0": 1.0,
+    "z1": 1.04
+   }
+  ],
+  [
+   32.18,
+   "p08-lajes-air-base-2009.jpg",
+   0,
+   {
+    "x0": 0.3,
+    "x1": 0.6,
+    "z0": 1.0,
+    "z1": 1.04
+   }
+  ],
+  [
+   35.1,
+   "v06-clouds-from-above-4k-src.mp4",
+   15,
+   {
+    "x0": 0.5,
+    "x1": 0.6,
+    "z0": 1.0,
+    "z1": 1.04
+   }
+  ],
+  [
+   38.26,
+   "p09-lajes-field.jpg",
+   0,
+   {
+    "x0": 0.7,
+    "x1": 0.5,
+    "z0": 1.1,
+    "z1": 1.15
+   }
+  ],
+  [
+   40.26,
+   "v05-window-view-a330-final-approach.mp4",
+   22,
+   {
+    "x0": 0.8,
+    "x1": 0.75,
+    "z0": 1.45,
+    "z1": 1.52,
+    "y": 1.0,
+    "y1": 1.0
+   }
+  ],
+  [
+   43.26,
+   "v05-window-view-a330-final-approach.mp4",
+   38,
+   {
+    "x0": 0.8,
+    "x1": 0.75,
+    "z0": 1.45,
+    "z1": 1.52,
+    "y": 1.0,
+    "y1": 1.0
+   }
+  ],
+  [
+   45.9,
+   "p01-flight236-after-landing-lajes.jpg",
+   0,
+   {
+    "x0": 0.55,
+    "x1": 0.45,
+    "z0": 1.12,
+    "z1": 1.0
+   }
+  ]
+ ],
+ "chips": [
+  [
+   4.97,
+   8.2,
+   "AUGUST 24, 2001"
+  ],
+  [
+   25.470000000000002,
+   29.26,
+   "BOTH ENGINES OUT"
+  ],
+  [
+   31.08,
+   34.92,
+   "\u2248 65 NM TO LAJES"
+  ],
+  [
+   35.1,
+   38.08,
+   "19 MIN GLIDE"
+  ],
+  [
+   45.9,
+   50.129999999999995,
+   "306 ABOARD \u00b7 ALL SURVIVED"
+  ]
+ ],
+ "credits": [
+  [
+   0,
+   2.65,
+   "Photo: FAA"
+  ],
+  [
+   4.87,
+   8.2,
+   "Photo: RAF-YYC / CC BY-SA 2.0"
+  ],
+  [
+   8.2,
+   10.69,
+   "Photo: Pete Macklin / CC BY 2.0"
+  ],
+  [
+   22.41,
+   25.37,
+   "Photo: Ken Fielding / CC BY-SA 3.0"
+  ]
+ ]
+}

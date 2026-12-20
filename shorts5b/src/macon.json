@@ -1,0 +1,238 @@
+{
+ "name": "macon",
+ "lines": [
+  "How did the US Navy land fighter planes on an airship, in mid-air?",
+  "In the early 1930s, before radar, the Navy built two giant airships to scout the Pacific.",
+  "One of them, USS Macon, was 785 feet long, more than two football fields.",
+  "Inside its hull was a hangar for up to five small biplane fighters: Curtiss Sparrowhawks.",
+  "They flew out ahead, searching the ocean far beyond the airship's view.",
+  "But the airship had no deck to land on.",
+  "So how did they get back inside?",
+  "The airship lowered a steel trapeze into the slipstream.",
+  "The pilot flew up underneath and caught the bar with a hook on top of his wing.",
+  "Then the trapeze lifted the fighter, pilot still aboard, into the belly of the airship. Follow for more."
+ ],
+ "hook": {
+  "l1": "FIGHTER PLANES",
+  "l2": "ON AN AIRSHIP.",
+  "end": 2.8
+ },
+ "out": "/mnt/project-files/youtube/short-uss-macon/short-uss-macon-v1.mp4",
+ "media": "/home/user/repo/shorts5b/media/macon",
+ "yellow": [
+  "airship",
+  "mid-air",
+  "macon",
+  "sparrowhawks",
+  "trapeze",
+  "hook",
+  "deck",
+  "radar",
+  "pacific"
+ ],
+ "shots": [
+  [
+   0.0,
+   "v01-trapeze-hookon-plane-on-macon-1932.mp4",
+   5.0,
+   {
+    "x0": 0.5,
+    "x1": 0.5,
+    "y": 0.45,
+    "z0": 1.0,
+    "z1": 1.08,
+    "eq": "eq=contrast=1.08,unsharp=5:5:0.6"
+   }
+  ],
+  [
+   4.5,
+   "v04-macon-in-flight-1933.mp4",
+   6.0,
+   {
+    "x0": 0.55,
+    "x1": 0.45,
+    "z0": 1.0,
+    "z1": 1.05,
+    "eq": "eq=contrast=1.08"
+   }
+  ],
+  [
+   8.0,
+   "p11-macon-zrs5-in-flight.jpg",
+   0,
+   {
+    "x0": 0.2,
+    "x1": 0.6,
+    "z0": 1.0,
+    "z1": 1.04
+   }
+  ],
+  [
+   11.5,
+   "v06-macon-landing-at-mast-sunnyvale-720p.mp4",
+   8.0,
+   {
+    "x0": 0.3,
+    "x1": 0.55,
+    "z0": 1.0,
+    "z1": 1.04,
+    "eq": "eq=contrast=1.08,unsharp=5:5:0.6"
+   }
+  ],
+  [
+   14.8,
+   "p04-macon-over-manhattan.jpg",
+   0,
+   {
+    "x0": 0.3,
+    "x1": 0.55,
+    "z0": 1.0,
+    "z1": 1.05
+   }
+  ],
+  [
+   18.0,
+   "p12-akron-hangar-f9c-1932.jpg",
+   0,
+   {
+    "x0": 0.25,
+    "x1": 0.45,
+    "y": 0.75,
+    "z0": 1.08,
+    "z1": 1.14
+   }
+  ],
+  [
+   21.0,
+   "p13-sparrowhawk-smithsonian-udvar-hazy.jpg",
+   0,
+   {
+    "x0": 0.35,
+    "x1": 0.55,
+    "z0": 1.0,
+    "z1": 1.06
+   }
+  ],
+  [
+   24.0,
+   "v04-macon-in-flight-1933.mp4",
+   12.0,
+   {
+    "x0": 0.4,
+    "x1": 0.6,
+    "z0": 1.0,
+    "z1": 1.04,
+    "eq": "eq=contrast=1.08"
+   }
+  ],
+  [
+   26.0,
+   "p02-sparrowhawk-approaching-macon-trapeze.jpg",
+   0,
+   {
+    "x0": 0.4,
+    "x1": 0.55,
+    "y": 0.6,
+    "z0": 1.0,
+    "z1": 1.06
+   }
+  ],
+  [
+   27.9,
+   "p01-macon-with-sparrowhawk-fighter.jpg",
+   0,
+   {
+    "x0": 0.3,
+    "x1": 0.7,
+    "z0": 1.0,
+    "z1": 1.04
+   }
+  ],
+  [
+   30.6,
+   "p03-macon-trapeze-and-hoist.jpg",
+   0,
+   {
+    "x0": 0.5,
+    "x1": 0.5,
+    "y": 0.45,
+    "z0": 1.0,
+    "z1": 1.15
+   }
+  ],
+  [
+   32.7,
+   "v02-trapeze-approach-hookon-release.mp4",
+   14.0,
+   {
+    "x0": 0.5,
+    "x1": 0.5,
+    "z0": 1.0,
+    "z1": 1.06,
+    "eq": "eq=contrast=1.08,unsharp=5:5:0.6"
+   }
+  ],
+  [
+   36.2,
+   "v02-trapeze-approach-hookon-release.mp4",
+   18.0,
+   {
+    "x0": 0.5,
+    "x1": 0.5,
+    "z0": 1.0,
+    "z1": 1.08,
+    "eq": "eq=contrast=1.08,unsharp=5:5:0.6"
+   }
+  ],
+  [
+   40.7,
+   "v01-trapeze-hookon-plane-on-macon-1932.mp4",
+   12.0,
+   {
+    "x0": 0.5,
+    "x1": 0.5,
+    "y": 0.4,
+    "z0": 1.0,
+    "z1": 1.1,
+    "eq": "eq=contrast=1.08,unsharp=5:5:0.6"
+   }
+  ],
+  [
+   43.8,
+   "p09-xf9c-hooking-onto-akron-1932.jpg",
+   0,
+   {
+    "x0": 0.5,
+    "x1": 0.5,
+    "y": 0.7,
+    "y1": 0.9,
+    "z0": 1.08,
+    "z1": 1.14
+   }
+  ]
+ ],
+ "chips": [
+  [
+   4.6,
+   7.5,
+   "BEFORE RADAR"
+  ],
+  [
+   11.6,
+   14.6,
+   "785 FT LONG"
+  ]
+ ],
+ "credits": [
+  [
+   0,
+   4.4,
+   "Film: U.S. Navy / NARA"
+  ],
+  [
+   32.7,
+   43.8,
+   "Film: U.S. Navy / NARA"
+  ]
+ ]
+}
