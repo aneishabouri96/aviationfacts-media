@@ -1,6 +1,8 @@
 # Blender 5.x script: SR-71 inlet unstart + breakup reconstruction (vertical 1080x1920).
+# v3: noise-displaced irregular fracture (no planar cuts), staggered cascade, panels/flakes/sparks,
+#     volumetric fireballs + fuel vapour, camera follows the crew section.
 # Usage: blender -b -P sr71_breakup.py -- GLB OUTDIR [preview]
-#   preview -> renders only frames 1, 60, 100, 130, 170 as PNG (quick check)
+#   preview -> renders only PREVIEW_FRAMES (default 90,120,128,140,170,240) as PNG
 #   otherwise renders all frames as PNG sequence into OUTDIR/frames/
 import bpy, sys, math, random, os
 from mathutils import Vector, Matrix
@@ -28,7 +30,7 @@ try:
 except Exception:
     pass
 sc.render.use_motion_blur = True
-sc.render.motion_blur_shutter = 0.5
+sc.render.motion_blur_shutter = 1.0
 sc.view_settings.view_transform = 'AgX'
 sc.view_settings.look = 'AgX - Medium High Contrast'
 sc.view_settings.exposure = float(os.environ.get('EXPOSURE', '-1.0'))
@@ -63,7 +65,12 @@ for m in jet.data.materials:
         else:
             mix.inputs['A'].default_value = inp.default_value
         nt_.links.new(mix.outputs['Result'], inp)
-        try: b.inputs['Roughness'].default_value = 0.45
+        for nm_, val in (('Roughness', 0.55), ('Specular IOR Level', 0.3)):
+            try:
+                if not b.inputs[nm_].is_linked: b.inputs[nm_].default_value = val
+            except Exception: pass
+        try:
+            if not b.inputs['Metallic'].is_linked: b.inputs['Metallic'].default_value = min(b.inputs['Metallic'].default_value, 0.4)
         except Exception: pass
 # longest axis = fuselage
 xs = [v.co for v in jet.data.vertices]
@@ -93,120 +100,302 @@ if h > w:  # wings vertical -> roll 90
 if os.environ.get('FLIP', '') == '1':
     jet.data.transform(Matrix.Rotation(math.radians(180), 4, 'Y'))
 
-# ---------- split into chunks (by face centroid cell) ----------
+# ---------- v3 fracture: irregular noise-displaced cells (no planar cuts, no caps) ----------
 import bmesh
-bpy.ops.object.mode_set(mode='EDIT')
-bpy.ops.mesh.select_all(action='SELECT')
-for y in (9.0, 2.0, -7.0):
-    bpy.ops.mesh.bisect(plane_co=(0, y, 0), plane_no=(0, 1, 0), use_fill=False)
-    bpy.ops.mesh.select_all(action='SELECT')
-for x in (-3.2, 3.2):
-    bpy.ops.mesh.bisect(plane_co=(x, 0, 0), plane_no=(1, 0, 0), use_fill=False)
-    bpy.ops.mesh.select_all(action='SELECT')
-bpy.ops.object.mode_set(mode='OBJECT')
-def cellof(c):
-    yi = 0 if c.y > 9 else 1 if c.y > 2 else 2 if c.y > -7 else 3
-    xi = 0 if c.x < -3.2 else 1 if c.x <= 3.2 else 2
-    return (yi, xi)
-keys = sorted({cellof(p.center) for p in jet.data.polygons})
+from mathutils import noise, kdtree
+CHAR = bpy.data.materials.new('charred'); CHAR.use_nodes = True
+_cb = CHAR.node_tree.nodes['Principled BSDF']
+_cb.inputs['Base Color'].default_value = (0.02, 0.017, 0.014, 1); _cb.inputs['Roughness'].default_value = 0.9
+_cb.inputs['Metallic'].default_value = 0.35
+# inside of the skin (backfaces) reads as dark, burnt metal
+for m in (jet.data.materials if os.environ.get('NOBACK') != '1' else []):
+    if not m or not m.node_tree: continue
+    nt_ = m.node_tree
+    outs = [n for n in nt_.nodes if n.type == 'OUTPUT_MATERIAL']
+    if not outs or not outs[0].inputs['Surface'].is_linked: continue
+    outn = outs[0]; src = outn.inputs['Surface'].links[0].from_socket
+    geo = nt_.nodes.new('ShaderNodeNewGeometry'); chb = nt_.nodes.new('ShaderNodeBsdfPrincipled')
+    chb.inputs['Base Color'].default_value = (0.015, 0.013, 0.011, 1); chb.inputs['Roughness'].default_value = 0.9
+    ms_ = nt_.nodes.new('ShaderNodeMixShader')
+    nt_.links.new(geo.outputs['Backfacing'], ms_.inputs[0]); nt_.links.new(src, ms_.inputs[1])
+    nt_.links.new(chb.outputs[0], ms_.inputs[2]); nt_.links.new(ms_.outputs[0], outn.inputs['Surface'])
+
+def dn(c):
+    return noise.noise(c * 0.33) * 1.6 + noise.noise(c * 1.4 + Vector((7.1, 3.3, 1.9))) * 0.45
+REAR_SEEDS = [Vector((random.uniform(-2.0, 2.0), y, random.uniform(-1.2, 0.4))) for y in (1.5, -2.5, -6.0, -9.5, -13.0, -16.5)]
+def major(c):
+    d = dn(c)
+    if c.z > 1.4 + 0.25 * d and c.y < -8.5:
+        return 'tailR' if c.x > 0 else 'tailL'
+    if c.y + d > 3.2:
+        return 'crew'
+    side = 'R' if c.x > 0 else 'L'
+    a = abs(c.x) + 0.7 * d
+    if a > 6.4:
+        return 'wing' + side
+    if a > 3.0:
+        return ('nacF' if c.y + d > -7.0 else 'nacA') + side
+    q = c + Vector((d, d * 0.8, 0)) * 0.9
+    return 'rear%d' % min(range(len(REAR_SEEDS)), key=lambda i: (REAR_SEEDS[i] - q).length)
+OFFS = [Vector(v) * 0.45 for v in ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1))]
+cents = [p.center.copy() for p in jet.data.polygons]
+labs, band = [], []
+for i, c in enumerate(cents):
+    mj = major(c); labs.append(mj)
+    if any(major(c + o) != mj for o in OFFS):
+        band.append(i)
+final = list(labs); fine_major = {}
+NFINE = int(os.environ.get('NFINE', '170'))
+if band:
+    seeds = random.sample(band, min(NFINE, len(band)))
+    kd = kdtree.KDTree(len(seeds))
+    for j, i in enumerate(seeds): kd.insert(cents[i], j)
+    kd.balance()
+    for i in band:
+        _, j, dist = kd.find(cents[i])
+        if dist < 1.5:
+            final[i] = 'f%d' % j; fine_major['f%d' % j] = labs[seeds[j]]
+groups = {}
+for i, k in enumerate(final): groups.setdefault(k, []).append(i)
+for k in list(groups):          # tiny slivers go back to their big piece
+    if k.startswith('f') and len(groups[k]) < 4:
+        for i in groups.pop(k): groups.setdefault(labs[i], []).append(i)
+
 rig = bpy.data.objects.new('JET', None); sc.collection.objects.link(rig)
-chunks = []
-for k in keys:
-    ch = jet.copy(); ch.data = jet.data.copy(); sc.collection.objects.link(ch)
-    bm = bmesh.new(); bm.from_mesh(ch.data)
-    bmesh.ops.delete(bm, geom=[f for f in bm.faces if cellof(f.calc_center_median()) != k], context='FACES')
-    bm.to_mesh(ch.data); bm.free()
-    n = len(ch.data.polygons)
-    if n < 30:
-        bpy.data.objects.remove(ch); continue
-    bpy.ops.object.select_all(action='DESELECT'); ch.select_set(True); bpy.context.view_layer.objects.active = ch
-    bpy.ops.object.origin_set(type='ORIGIN_GEOMETRY', center='BOUNDS')
-    ch.name = f'chunk_{k[0]}_{k[1]}'; ch.parent = rig
-    chunks.append((k, ch, n))
+pieces = {}
+for k, idx in groups.items():
+    keep = set(idx)
+    me = jet.data.copy(); me.name = 'm_' + k
+    bm = bmesh.new(); bm.from_mesh(me); bm.faces.ensure_lookup_table()
+    bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.index not in keep], context='FACES')
+    if not bm.verts:
+        bm.free(); continue
+    xs_ = [v.co for v in bm.verts]
+    lo = Vector((min(v.x for v in xs_), min(v.y for v in xs_), min(v.z for v in xs_)))
+    hi = Vector((max(v.x for v in xs_), max(v.y for v in xs_), max(v.z for v in xs_)))
+    ctr = (lo + hi) / 2
+    bmesh.ops.translate(bm, vec=-ctr, verts=bm.verts)
+    bm.to_mesh(me); bm.free()
+    me.materials.append(CHAR)
+    ob = bpy.data.objects.new('p_' + k, me); sc.collection.objects.link(ob)
+    ob.parent = rig; ob.location = ctr
+    # (no Solidify: its extra shell z-fights at this clip range; torn openings show the dark backfaces instead)
+    kind = 'crew' if k == 'crew' else 'fine' if k.startswith('f') else 'big'
+    pieces[k] = dict(ob=ob, ctr=ctr.copy(), kind=kind, size=(hi - lo).length,
+                     major=fine_major.get(k, k), n=len(idx))
 bpy.data.objects.remove(jet)
+print('PIECES', len(pieces), sorted((k, p['n']) for k, p in pieces.items() if p['kind'] != 'fine'))
 
-# ---------- jet motion (in rig) ----------
-# rig flies along +Y; camera parented to a follower so the jet stays framed.
-V = 940.0  # m/s ~ Mach 3.18 at altitude
-def key_rig(f, rot_deg, loc):
+# ---------- jet motion before the break: violent yaw right + pitch up, growing shudder ----------
+V = 940.0  # m/s ~ Mach 3.18 (ground scroll)
+F_BREAK = 116
+def key_rig(f, rot_deg):
     rig.rotation_euler = [math.radians(a) for a in rot_deg]
-    rig.location = loc
     rig.keyframe_insert('rotation_euler', frame=f)
-    rig.keyframe_insert('location', frame=f)
-key_rig(1, (0, 35, 0), (0, 0, 0))          # 35 deg right bank (roll about Y)
-key_rig(F_UNSTART, (0, 36, 0), (0, 0, 0))
-key_rig(F_UNSTART + 18, (6, 40, -14), (0, 0, 0))   # yaw right + pitch up
-key_rig(F_BREAK, (16, 48, -30), (0, 0, 2))
-# jet itself stays in camera space; background scroll gives speed
+key_rig(1, (0, 35, 0)); key_rig(F_UNSTART, (0, 36, 0))
+for f in range(F_UNSTART + 2, F_BREAK, 2):
+    t = min(1.0, (f - F_UNSTART) / 30); e = 1 - (1 - t) ** 2
+    late = max(0, f - F_UNSTART - 30) * 0.45
+    amp = 0.3 + 2.4 * min(1.0, (f - F_UNSTART) / 40)
+    key_rig(f, (22 * e + late + random.uniform(-amp, amp), 36 + 17 * e + random.uniform(-amp, amp),
+                -38 * e - late + random.uniform(-amp, amp)))
+sc.frame_set(F_BREAK)
+R = rig.matrix_world.copy(); R3 = R.to_3x3(); Ri = R3.inverted()
 
-# chunk separation after F_BREAK
-for k, ch, n in chunks:
-    base = ch.location.copy()
-    ch.keyframe_insert('location', frame=F_BREAK)
-    ch.keyframe_insert('rotation_euler', frame=F_BREAK)
-    out = Vector((base.x * 0.6 + random.uniform(-3, 3), random.uniform(-2, 2) - (3 - k[0]) * 1.5, random.uniform(-4, 6)))
-    drag = (3 - k[0]) * 9 + random.uniform(0, 8)  # rear pieces fall back faster
-    for f, t in ((F_BREAK + 20, 0.25), (F_BREAK + 60, 1.0), (F_END, 2.6)):
-        ch.location = base + out * t * 1.6 + Vector((0, -drag * t * t * 1.0, -t * t * 3.5))
-        ch.rotation_euler = [random.uniform(-1, 1) * t * 2.2 for _ in range(3)]
-        ch.keyframe_insert('location', frame=f)
-        ch.keyframe_insert('rotation_euler', frame=f)
-    if ch.animation_data and ch.animation_data.action:
-        try:
-            for fc in ch.animation_data.action.fcurves:
-                for kp in fc.keyframe_points:
-                    kp.interpolation = 'BEZIER'
-        except Exception:
-            pass
+# ---------- cascade: who lets go when (frames) ----------
+REL = {'wingR': 116, 'nacAR': 117, 'tailR': 118, 'nacFR': 119, 'rear2': 120, 'rear1': 121, 'crew': 122,
+       'rear0': 122, 'tailL': 123, 'rear3': 124, 'nacFL': 124, 'nacAL': 125, 'wingL': 126, 'rear4': 127, 'rear5': 129}
+AIR = float(os.environ.get('AIR', '55'))
+air_l = Ri @ Vector((0, -AIR, 0)); up_l = Ri @ Vector((0, 0, 1)); right_l = Ri @ Vector((1, 0, 0))
+DT = 1.0 / FPS
+def sim(p0, v0, c, f0, f1, air):
+    p, v, P, Vv = p0.copy(), v0.copy(), {}, {}
+    k = 1 - math.exp(-c * DT)
+    for f in range(f0, f1 + 1):
+        P[f] = p.copy(); Vv[f] = v.copy()
+        v += (air - v) * k; p += v * DT
+    return P, Vv
+def rv(a, b):
+    return Vector([random.uniform(-1, 1) for _ in range(3)]).normalized() * random.uniform(a, b)
+traj = {}
+for k, pc in pieces.items():
+    ob, ctr = pc['ob'], pc['ctr']
+    fr = REL.get(pc['major'], 124)
+    if pc['kind'] == 'crew':
+        c = 0.11; v0 = up_l * 1.6 + right_l * 0.8; w = Vector((2.3, 0.35, 0.9))
+    elif pc['kind'] == 'big':
+        out = Vector((ctr.x, ctr.y + 3, ctr.z * 0.3));  out = out.normalized() if out.length > 0.1 else rv(1, 1)
+        c = random.uniform(0.13, 0.30) * (1.4 if k.startswith(('tail', 'wing')) else 1)
+        v0 = out * random.uniform(1.5, 3.8) + up_l * random.uniform(-0.8, 1.6)
+        if k.startswith('tail'): v0 += up_l * 3.5
+        w = Vector([random.choice((-1, 1)) * random.uniform(0.5, 2.4) for _ in range(3)])
+    else:
+        fr = fr + random.randint(-3, 1)
+        out = Vector((ctr.x, ctr.y + 3, ctr.z)); out = out.normalized() if out.length > 0.1 else rv(1, 1)
+        c = random.uniform(0.9, 2.2); v0 = out * random.uniform(3, 8) + rv(0, 3)
+        w = Vector([random.choice((-1, 1)) * random.uniform(5, 14) for _ in range(3)])
+    end = F_END if pc['kind'] != 'fine' else min(F_END, fr + 70)
+    P, Vv = sim(ctr, v0, c, fr, end, air_l)
+    traj[k] = (P, Vv, fr, end)
+    # shudder / flex while still attached
+    if pc['kind'] == 'big':
+        for f in range(98, fr, 2):
+            a = math.radians(1.4) * (f - 98) / max(1, fr - 98)
+            ob.rotation_euler = (random.uniform(-a, a), random.uniform(-a, a) * 1.6, random.uniform(-a, a) * 0.5)
+            ob.keyframe_insert('rotation_euler', frame=f)
+    ob.location = ctr; ob.keyframe_insert('location', frame=fr)
+    rot0 = Vector(ob.rotation_euler)
+    for f in list(range(fr + 2, end + 1, 2)) + ([end] if (end - fr) % 2 else []):
+        ob.location = P[f]; ob.keyframe_insert('location', frame=f)
+        ob.rotation_euler = rot0 + w * ((f - fr) * DT); ob.keyframe_insert('rotation_euler', frame=f)
+    ob.rotation_euler = rot0; ob.keyframe_insert('rotation_euler', frame=fr)
+    if end < F_END:
+        ob.scale = (1, 1, 1); ob.keyframe_insert('scale', frame=end)
+        ob.scale = (0, 0, 0); ob.keyframe_insert('scale', frame=end + 1)
+def wpos(k, f):
+    P, Vv, fr, end = traj[k]
+    f = min(max(f, fr), end)
+    return R @ P[f], R3 @ Vv[f]
 
-# ---------- effects: small unstart flash + vapour, brief fireball at break ----------
-def glow_mat(name, col, strength, transp):
+# ---------- shared meshes / materials for debris and effects ----------
+def flat_mat(name, col, metal=0.6, rough=0.45, emit=None):
     m = bpy.data.materials.new(name); m.use_nodes = True
-    nt = m.node_tree; nt.nodes.clear()
-    e = nt.nodes.new('ShaderNodeEmission'); e.inputs[0].default_value = (*col, 1); e.inputs[1].default_value = strength
-    t = nt.nodes.new('ShaderNodeBsdfTransparent')
-    mx = nt.nodes.new('ShaderNodeMixShader'); mx.inputs[0].default_value = transp
-    o = nt.nodes.new('ShaderNodeOutputMaterial')
-    nt.links.new(e.outputs[0], mx.inputs[1]); nt.links.new(t.outputs[0], mx.inputs[2]); nt.links.new(mx.outputs[0], o.inputs[0])
-    try: m.surface_render_method = 'BLENDED'
-    except Exception: pass
+    b = m.node_tree.nodes['Principled BSDF']; b.inputs['Base Color'].default_value = (*col, 1)
+    b.inputs['Metallic'].default_value = metal; b.inputs['Roughness'].default_value = rough
+    if emit:
+        b.inputs['Emission Color'].default_value = (*emit[0], 1); b.inputs['Emission Strength'].default_value = emit[1]
     return m
-NAC = Vector((5.5, -13.0, 0.3))   # right nacelle exhaust (rig space)
-bpy.ops.mesh.primitive_uv_sphere_add(radius=0.8, location=NAC)
-flash = bpy.context.object; flash.parent = rig; flash.data.materials.append(glow_mat('flash', (1, .55, .2), 12, 0.7))
-for f, sx in ((1, 0.01), (F_UNSTART - 1, 0.01), (F_UNSTART + 1, 1.0), (F_UNSTART + 3, 1.3), (F_UNSTART + 5, 0.6), (F_UNSTART + 8, 0.01)):
-    flash.scale = (sx, sx * 1.8, sx); flash.keyframe_insert('scale', frame=f)
-bpy.ops.mesh.primitive_uv_sphere_add(radius=1.0, location=(0, -1, 0))
-fire = bpy.context.object; fire.parent = rig; fire.data.materials.append(glow_mat('fireball', (1, .45, .12), 25, 0.5))
-for f, sx in ((1, 0.01), (F_BREAK - 1, 0.01), (F_BREAK + 2, 2.2), (F_BREAK + 6, 3.6), (F_BREAK + 12, 2.0), (F_BREAK + 16, 0.01)):
-    fire.scale = (sx, sx * 1.3, sx * 0.8); fire.keyframe_insert('scale', frame=f)
-smoke = bpy.data.materials.new('vapour'); smoke.use_nodes = True
-snt = smoke.node_tree; snt.nodes.clear()
-pv = snt.nodes.new('ShaderNodeVolumePrincipled'); pv.inputs['Color'].default_value = (.92, .92, .95, 1)
-pv.inputs['Density'].default_value = float(os.environ.get('VAPOUR', '0.07'))
-so_ = snt.nodes.new('ShaderNodeOutputMaterial'); snt.links.new(pv.outputs[0], so_.inputs['Volume'])
+FLAKE = flat_mat('flake', (0.03, 0.03, 0.035))
+SPARK = flat_mat('spark', (1, .6, .25), 0, 0.5, ((1, .55, .2), 60))
+flake_meshes = []
+for j in range(5):
+    n = random.randint(4, 7)
+    vs = [(math.cos(a) * random.uniform(.5, 1), math.sin(a) * random.uniform(.5, 1), random.uniform(-.12, .12))
+          for a in sorted(random.uniform(0, 2 * math.pi) for _ in range(n))]
+    me = bpy.data.meshes.new('flake%d' % j); me.from_pydata(vs, [], [list(range(n))]); me.materials.append(FLAKE)
+    flake_meshes.append(me)
+bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=1, radius=1); _s = bpy.context.object
+spark_mesh = _s.data; spark_mesh.materials.append(SPARK); bpy.data.objects.remove(_s)
+cube = bpy.data.meshes.new('volcube')
+cube.from_pydata([(x, y, z) for x in (-1, 1) for y in (-1, 1) for z in (-1, 1)], [],
+                 [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)])
+def vol_mat(name, col, emit=0):
+    m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; nt.nodes.clear(); N = nt.nodes; L = nt.links.new
+    tc = N.new('ShaderNodeTexCoord'); oi = N.new('ShaderNodeObjectInfo')
+    sep = N.new('ShaderNodeSeparateColor'); L(oi.outputs['Color'], sep.inputs[0])
+    nz = N.new('ShaderNodeTexNoise'); nz.noise_dimensions = '4D'
+    nz.inputs['Scale'].default_value = 1.7; nz.inputs['Detail'].default_value = 8; nz.inputs['Roughness'].default_value = 0.62
+    L(tc.outputs['Object'], nz.inputs['Vector']); L(sep.outputs['Blue'], nz.inputs['W'])
+    ln = N.new('ShaderNodeVectorMath'); ln.operation = 'LENGTH'; L(tc.outputs['Object'], ln.inputs[0])
+    fo = N.new('ShaderNodeMapRange'); fo.interpolation_type = 'SMOOTHSTEP'
+    fo.inputs['From Min'].default_value = 0.2; fo.inputs['From Max'].default_value = 1.0
+    fo.inputs['To Min'].default_value = 1.0; fo.inputs['To Max'].default_value = 0.0
+    L(ln.outputs['Value'], fo.inputs['Value'])
+    nm = N.new('ShaderNodeMapRange'); nm.interpolation_type = 'SMOOTHSTEP'
+    nm.inputs['From Min'].default_value = 0.46; nm.inputs['From Max'].default_value = 0.72
+    L(nz.outputs['Fac'], nm.inputs['Value'])
+    d = N.new('ShaderNodeMath'); d.operation = 'MULTIPLY'; L(nm.outputs['Result'], d.inputs[0]); L(fo.outputs['Result'], d.inputs[1])
+    dr = N.new('ShaderNodeMath'); dr.operation = 'MULTIPLY'; L(d.outputs[0], dr.inputs[0]); L(sep.outputs['Red'], dr.inputs[1])
+    pv = N.new('ShaderNodeVolumePrincipled'); pv.inputs['Color'].default_value = (*col, 1)
+    L(dr.outputs[0], pv.inputs['Density'])
+    if emit:
+        f2 = N.new('ShaderNodeMath'); f2.operation = 'POWER'; f2.inputs[1].default_value = 3.0; L(fo.outputs['Result'], f2.inputs[0])
+        e2 = N.new('ShaderNodeMath'); e2.operation = 'MULTIPLY'; L(f2.outputs[0], e2.inputs[0]); L(sep.outputs['Green'], e2.inputs[1])
+        e3 = N.new('ShaderNodeMath'); e3.operation = 'MULTIPLY'; L(e2.outputs[0], e3.inputs[0]); L(d.outputs[0], e3.inputs[1])
+        e4 = N.new('ShaderNodeMath'); e4.operation = 'MULTIPLY'; e4.inputs[1].default_value = emit; L(e3.outputs[0], e4.inputs[0])
+        pv.inputs['Emission Color'].default_value = (1, .28, .03, 1); L(e4.outputs[0], pv.inputs['Emission Strength'])
+    o = N.new('ShaderNodeOutputMaterial'); L(pv.outputs[0], o.inputs['Volume'])
+    return m
+FIRE = vol_mat('fire', (0.10, 0.095, 0.09), emit=float(os.environ.get('FIRE', '40')))
+VAPOUR = vol_mat('vapour', (0.93, 0.94, 0.97))
 try:
-    sc.eevee.volumetric_end = 400; sc.eevee.volumetric_tile_size = '4'
+    sc.eevee.volumetric_start = 0.5; sc.eevee.volumetric_end = 500; sc.eevee.volumetric_tile_size = '4'
+    sc.eevee.volumetric_samples = 64
 except Exception:
     pass
-def puff_at(p, f0, s0, s1, drift, life):
-    bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2, radius=1, location=p)
-    puff = bpy.context.object; puff.data.materials.append(smoke); puff.parent = rig
-    puff.scale = (0.01,) * 3; puff.keyframe_insert('scale', frame=f0 - 1)
-    puff.scale = (s0,) * 3; puff.keyframe_insert('scale', frame=f0); puff.keyframe_insert('location', frame=f0)
-    puff.location = p + drift; puff.scale = (s1,) * 3
-    puff.keyframe_insert('location', frame=f0 + life); puff.keyframe_insert('scale', frame=f0 + life)
-    puff.scale = (0.01,) * 3; puff.keyframe_insert('scale', frame=f0 + life + 1)
-# thin vapour trail from the right nacelle after unstart
-for i in range(22):
-    f0 = F_UNSTART + 2 + i * 2
-    puff_at(NAC + Vector((random.uniform(-.3, .3), random.uniform(-1, 1), random.uniform(-.3, .3))), f0, 0.35, 1.4,
-            Vector((random.uniform(-.5, .5), -18, random.uniform(-.2, .6))), 18)
-# fuel vapour cloud at breakup
-for i in range(30):
-    f0 = F_BREAK + 1 + int(i * 0.8)
-    puff_at(Vector((random.uniform(-4, 4), random.uniform(-10, 6), random.uniform(-1.5, 1.5))), f0, 0.7, 2.0,
-            Vector((random.uniform(-3, 3), random.uniform(-22, -8), random.uniform(-1, 2))), 40)
+def vol_obj(name, mat):
+    me = cube.copy(); me.materials.append(mat)
+    ob = bpy.data.objects.new(name, me); sc.collection.objects.link(ob); return ob
+def key_color(ob, f, r, g, b):
+    ob.color = (r, g, b, 1); ob.keyframe_insert('color', frame=f)
+def key_world_path(ob, P, f0, f1, w=None, step=2):
+    for f in list(range(f0, f1 + 1, step)) + [f1]:
+        ob.location = P[f]; ob.keyframe_insert('location', frame=f)
+        if w is not None:
+            ob.rotation_euler = w * ((f - f0) * DT); ob.keyframe_insert('rotation_euler', frame=f)
+def appear(ob, f0, f1, s):
+    ob.scale = (0, 0, 0); ob.keyframe_insert('scale', frame=f0 - 1); ob.keyframe_insert('scale', frame=f1 + 1)
+    ob.scale = s; ob.keyframe_insert('scale', frame=f0); ob.keyframe_insert('scale', frame=f1)
+AIR_W = Vector((0, -AIR, 0))
+big_keys = [k for k, p in pieces.items() if p['kind'] != 'fine']
+
+# ---------- unstart: small, short flash + thin vapour from the right nacelle ----------
+NAC = Vector((5.0, -13.0, 0.3))
+bpy.ops.mesh.primitive_uv_sphere_add(radius=0.7, location=NAC)
+flash = bpy.context.object; flash.parent = rig
+flash.data.materials.append(flat_mat('flash', (1, .6, .3), 0, 1, ((1, .55, .2), 30)))
+for f, sx in ((1, 0.0), (F_UNSTART - 1, 0.0), (F_UNSTART + 1, 1.0), (F_UNSTART + 3, 1.2), (F_UNSTART + 5, 0.5), (F_UNSTART + 8, 0.0)):
+    flash.scale = (sx, sx * 1.8, sx); flash.keyframe_insert('scale', frame=f)
+for i, f0 in enumerate(range(F_UNSTART + 2, REL['nacAR'], 3)):
+    sc.frame_set(f0); p0 = rig.matrix_world @ (NAC + Vector((0, -1.5, 0)))
+    P, _ = sim(p0, Vector((0, -10, 0)), 2.5, f0, f0 + 30, AIR_W)
+    pf = vol_obj('trail%d' % i, VAPOUR); key_world_path(pf, P, f0, f0 + 30, step=3)
+    for f, s in ((f0, 0.7), (f0 + 30, 3.0)):
+        pf.scale = (s, s * 1.6, s); pf.keyframe_insert('scale', frame=f)
+    key_color(pf, f0 - 1, 0, 0, i); key_color(pf, f0 + 1, 0.55, 0, i + 0.1); key_color(pf, f0 + 30, 0, 0, i + 1.2)
+
+# ---------- break: volumetric fireballs + glow lights ----------
+for i, (pl, f0) in enumerate(((Vector((4.5, -5, 0)), 117), (Vector((0, -4, 0)), 120), (Vector((0, 2.5, 0)), 122), (Vector((-4.5, -5, 0)), 125))):
+    p0 = R @ pl
+    P, _ = sim(p0, rv(1, 4), 1.1, f0, F_END, AIR_W)
+    fb = vol_obj('fire%d' % i, FIRE); key_world_path(fb, P, f0, F_END, step=3)
+    fb.rotation_euler = [random.uniform(0, 6) for _ in range(3)]
+    for f, s in ((f0 - 1, 0.0), (f0, 1.5), (f0 + 4, 4.5), (f0 + 12, 7.0), (f0 + 40, 10.0), (F_END, 13.0)):
+        fb.scale = (s, s * 1.25, s * 0.9); fb.keyframe_insert('scale', frame=f)
+    for f, r, g in ((f0, 0.0, 0.0), (f0 + 2, 1.6, 1.0), (f0 + 6, 2.0, 0.6), (f0 + 12, 2.2, 0.15), (f0 + 18, 2.0, 0.0), (f0 + 70, 0.8, 0.0), (min(F_END, f0 + 110), 0.0, 0.0)):
+        key_color(fb, f, r, g, i * 3 + (f - f0) * 0.03)
+    lt = bpy.data.lights.new('glow%d' % i, 'POINT'); lt.color = (1, .5, .2); lt.shadow_soft_size = 2
+    lo_ = bpy.data.objects.new('glow%d' % i, lt); sc.collection.objects.link(lo_); key_world_path(lo_, P, f0, min(F_END, f0 + 30), step=3)
+    for f, e in ((f0 - 1, 0), (f0 + 2, 25000), (f0 + 10, 9000), (f0 + 24, 0)):
+        lt.energy = e; lt.keyframe_insert('energy', frame=f)
+
+# sparks from the tear lines
+for i in range(int(os.environ.get('SPARKS', '110'))):
+    f0 = random.randint(F_BREAK, F_BREAK + 26); life = random.randint(8, 18)
+    src = random.choice(big_keys); p0, v = wpos(src, f0)
+    P, _ = sim(p0 + rv(0, 1.5), v + rv(8, 30), 3.0, f0, min(F_END, f0 + life), AIR_W)
+    sp = bpy.data.objects.new('spark%d' % i, spark_mesh); sc.collection.objects.link(sp)
+    key_world_path(sp, P, f0, min(F_END, f0 + life), step=1)
+    appear(sp, f0, min(F_END, f0 + life), (0.05,) * 3)
+
+# flakes / skin panels streaming back from all pieces until the end
+nfl = 0
+for f0 in range(F_BREAK + 1, F_END - 4):
+    for _ in range(4 if f0 < F_BREAK + 40 else 3):
+        src = random.choice(big_keys + ['crew'] * 2)
+        if src not in traj: continue
+        p0, v = wpos(src, f0)
+        life = min(F_END, f0 + 60)
+        P, _ = sim(p0 + rv(0.5, 2.5), v + rv(2, 8), random.uniform(1.6, 3.4), f0, life, AIR_W)
+        fl = bpy.data.objects.new('flake%d' % nfl, random.choice(flake_meshes)); sc.collection.objects.link(fl)
+        key_world_path(fl, P, f0, life, Vector([random.uniform(-15, 15) for _ in range(3)]))
+        s = random.uniform(0.15, 0.9); appear(fl, f0, life, (s, s * random.uniform(.5, 1), s))
+        nfl += 1
+
+# white fuel vapour streaming from the torn wing tanks
+nv = 0
+for src in ('nacFR', 'rear1', 'nacFL'):
+    if src not in traj: continue
+    fr = traj[src][2]
+    for f0 in range(fr + 1, F_END - 3, 4):
+        p0, v = wpos(src, f0); life = min(F_END, f0 + 40)
+        P, _ = sim(p0 + rv(0, 1), v * 0.6, 2.6, f0, life, AIR_W)
+        pf = vol_obj('vap%d' % nv, VAPOUR); key_world_path(pf, P, f0, life, step=4)
+        for f, s in ((f0, 1.0), (life, 4.5)):
+            pf.scale = (s, s * 1.8, s); pf.keyframe_insert('scale', frame=f)
+        key_color(pf, f0 - 1, 0, 0, nv); key_color(pf, f0 + 1, 0.5, 0, nv + 0.1); key_color(pf, life, 0, 0, nv + 1.5)
+        nv += 1
+print('FX flakes', nfl, 'vapour', nv)
 
 # ---------- world: high-altitude sky + far ground ----------
 world = bpy.data.worlds.new('W'); sc.world = world; world.use_nodes = True
@@ -253,42 +442,33 @@ if GROUND_TEX and os.path.exists(GROUND_TEX):
     for fc_owner in (gp,):
         pass
 
-# ---------- camera: chase from rear-right-above; after the break follow the cockpit chunk ----------
+# ---------- camera: chase from rear-right-above; after the break follow the crew section ----------
 cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam')); sc.collection.objects.link(cam); sc.camera = cam
 cam.data.lens = 38
 cam.data.clip_start = 0.5; cam.data.clip_end = 600000  # ground plane sits 24 km below
 tgt = bpy.data.objects.new('tgt', None); sc.collection.objects.link(tgt)
-tc = cam.constraints.new('TRACK_TO'); tc.target = tgt; tc.track_axis = 'TRACK_NEGATIVE_Z'; tc.up_axis = 'UP_Y'
-CAM_OFF = Vector((26, -46, 9))
-for f, cl, tl in ((1, CAM_OFF, (0, 2, 0)), (F_BREAK, Vector((22, -40, 8)), (0, 0, 1))):
+tcn = cam.constraints.new('TRACK_TO'); tcn.target = tgt; tcn.track_axis = 'TRACK_NEGATIVE_Z'; tcn.up_axis = 'UP_Y'
+PRE_C, PRE_T = Vector((22, -40, 8)), Vector((0, 0, 1))
+for f, cl, tl in ((1, Vector((26, -46, 9)), Vector((0, 2, 0))), (F_BREAK, PRE_C, PRE_T)):
     cam.location = cl; cam.keyframe_insert('location', frame=f)
     tgt.location = tl; tgt.keyframe_insert('location', frame=f)
-cockpit = None
-fronts = [c for c in chunks if c[0][0] == 0]
-if fronts:
-    cockpit = min(fronts, key=lambda c: abs(c[0][1] - 1))[1]   # front, centre cell = crew compartment
-if cockpit:
-    p0 = None
-    for f in range(F_BREAK, F_END + 1, 6):
-        sc.frame_set(f)
-        p = cockpit.matrix_world.translation.copy()
-        if p0 is None: p0 = p.copy()
-        k = min(1.0, (f - F_BREAK) / 30)
-        # target sits a bit above the chunk -> chunk lands in the lower-middle third
-        tgt.location = Vector((0, 0, 1)).lerp(p + Vector((0, -3, 8.5)), k); tgt.keyframe_insert('location', frame=f)
-        shake = Vector((random.uniform(-.35, .35), 0, random.uniform(-.35, .35))) * max(0.15, 1 - (f - F_BREAK) / 60)
-        dist = 1.0
-        cam.location = Vector((22, -40, 8)).lerp(p + Vector((15, -28, 9)) * dist, k) + shake
-        cam.keyframe_insert('location', frame=f)
+if 'crew' in traj:
+    for f in range(F_BREAK + 2, F_END + 1, 2):
+        cp, _ = wpos('crew', f)
+        t = min(1.0, (f - F_BREAK) / 36); k = t * t * (3 - 2 * t)
+        amp = 0.7 * max(0.0, 1 - (f - F_BREAK) / 24) + 0.06
+        shake = Vector([random.uniform(-amp, amp) for _ in range(3)])
+        cam.location = PRE_C.lerp(cp + Vector((14, -34, 10)), k) + shake; cam.keyframe_insert('location', frame=f)
+        tgt.location = PRE_T.lerp(cp + Vector((0, 1, 4.5)), k); tgt.keyframe_insert('location', frame=f)
 
 # ---------- render ----------
 sc.render.image_settings.file_format = 'PNG'
 bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, 'sr71_breakup.blend'))
 if PREVIEW:
-    for f in (1, 60, F_UNSTART + 4, F_BREAK - 5, F_BREAK + 12, F_BREAK + 50, F_END - 10):
+    for f in [int(x) for x in os.environ.get('PREVIEW_FRAMES', '90,120,128,140,170,240').split(',')]:
         sc.frame_set(f); sc.render.filepath = os.path.join(OUT, f'prev_{f:03d}.png')
         bpy.ops.render.render(write_still=True)
 else:
     sc.render.filepath = os.path.join(OUT, 'frames', 'f_')
     bpy.ops.render.render(animation=True)
-print('DONE', len(chunks), 'chunks', [c[2] for c in chunks])
+print('DONE', len(pieces), 'pieces')
