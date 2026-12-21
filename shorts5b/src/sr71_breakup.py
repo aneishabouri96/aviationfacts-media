@@ -31,6 +31,7 @@ sc.render.use_motion_blur = True
 sc.render.motion_blur_shutter = 0.5
 sc.view_settings.view_transform = 'AgX'
 sc.view_settings.look = 'AgX - Medium High Contrast'
+sc.view_settings.exposure = float(os.environ.get('EXPOSURE', '-1.0'))
 
 # ---------- import + normalise model ----------
 bpy.ops.import_scene.gltf(filepath=GLB)
@@ -47,6 +48,23 @@ for o in list(sc.objects):
         bpy.data.objects.remove(o)
 bpy.ops.object.join()
 jet = bpy.context.view_layer.objects.active
+# darken base colour so the jet reads black (keeps texture detail)
+DARK = float(os.environ.get('DARKEN', '0.45'))
+for m in jet.data.materials:
+    if not m or not m.node_tree: continue
+    nt_ = m.node_tree
+    for b in [n for n in nt_.nodes if n.type == 'BSDF_PRINCIPLED']:
+        inp = b.inputs['Base Color']
+        mix = nt_.nodes.new('ShaderNodeMix'); mix.data_type = 'RGBA'; mix.blend_type = 'MULTIPLY'
+        mix.inputs['Factor'].default_value = 1.0
+        mix.inputs['B'].default_value = (DARK, DARK, DARK, 1)
+        if inp.is_linked:
+            src = inp.links[0].from_socket; nt_.links.new(src, mix.inputs['A'])
+        else:
+            mix.inputs['A'].default_value = inp.default_value
+        nt_.links.new(mix.outputs['Result'], inp)
+        try: b.inputs['Roughness'].default_value = 0.45
+        except Exception: pass
 # longest axis = fuselage
 xs = [v.co for v in jet.data.vertices]
 mn = Vector((min(c.x for c in xs), min(c.y for c in xs), min(c.z for c in xs)))
@@ -129,8 +147,8 @@ for k, ch, n in chunks:
     out = Vector((base.x * 0.6 + random.uniform(-3, 3), random.uniform(-2, 2) - (3 - k[0]) * 1.5, random.uniform(-4, 6)))
     drag = (3 - k[0]) * 9 + random.uniform(0, 8)  # rear pieces fall back faster
     for f, t in ((F_BREAK + 20, 0.25), (F_BREAK + 60, 1.0), (F_END, 2.6)):
-        ch.location = base + out * t * 3 + Vector((0, -drag * t * t * 2.2, -t * t * 6))
-        ch.rotation_euler = [random.uniform(-1, 1) * t * 3.5 for _ in range(3)]
+        ch.location = base + out * t * 1.6 + Vector((0, -drag * t * t * 1.0, -t * t * 3.5))
+        ch.rotation_euler = [random.uniform(-1, 1) * t * 2.2 for _ in range(3)]
         ch.keyframe_insert('location', frame=f)
         ch.keyframe_insert('rotation_euler', frame=f)
     if ch.animation_data and ch.animation_data.action:
@@ -141,36 +159,54 @@ for k, ch, n in chunks:
         except Exception:
             pass
 
-# ---------- effects: unstart flash on right nacelle + vapour ----------
-def emit_mat(name, col, strength):
+# ---------- effects: small unstart flash + vapour, brief fireball at break ----------
+def glow_mat(name, col, strength, transp):
     m = bpy.data.materials.new(name); m.use_nodes = True
     nt = m.node_tree; nt.nodes.clear()
     e = nt.nodes.new('ShaderNodeEmission'); e.inputs[0].default_value = (*col, 1); e.inputs[1].default_value = strength
-    o = nt.nodes.new('ShaderNodeOutputMaterial'); nt.links.new(e.outputs[0], o.inputs[0])
+    t = nt.nodes.new('ShaderNodeBsdfTransparent')
+    mx = nt.nodes.new('ShaderNodeMixShader'); mx.inputs[0].default_value = transp
+    o = nt.nodes.new('ShaderNodeOutputMaterial')
+    nt.links.new(e.outputs[0], mx.inputs[1]); nt.links.new(t.outputs[0], mx.inputs[2]); nt.links.new(mx.outputs[0], o.inputs[0])
+    try: m.surface_render_method = 'BLENDED'
+    except Exception: pass
     return m
-bpy.ops.mesh.primitive_uv_sphere_add(radius=1.2, location=(5.5, -12, 0))
-flash = bpy.context.object; flash.parent = rig; flash.data.materials.append(emit_mat('flash', (1, .45, .12), 60))
-for f, sx in ((1, 0.01), (F_UNSTART - 1, 0.01), (F_UNSTART + 2, 2.6), (F_UNSTART + 6, 1.2), (F_UNSTART + 12, 2.0), (F_BREAK + 4, 3.5), (F_BREAK + 20, 0.01)):
-    flash.scale = (sx, sx * 2.2, sx); flash.keyframe_insert('scale', frame=f)
-# vapour/debris puffs: small white spheres spawned behind the jet after break
+NAC = Vector((5.5, -13.0, 0.3))   # right nacelle exhaust (rig space)
+bpy.ops.mesh.primitive_uv_sphere_add(radius=0.8, location=NAC)
+flash = bpy.context.object; flash.parent = rig; flash.data.materials.append(glow_mat('flash', (1, .55, .2), 12, 0.7))
+for f, sx in ((1, 0.01), (F_UNSTART - 1, 0.01), (F_UNSTART + 1, 1.0), (F_UNSTART + 3, 1.3), (F_UNSTART + 5, 0.6), (F_UNSTART + 8, 0.01)):
+    flash.scale = (sx, sx * 1.8, sx); flash.keyframe_insert('scale', frame=f)
+bpy.ops.mesh.primitive_uv_sphere_add(radius=1.0, location=(0, -1, 0))
+fire = bpy.context.object; fire.parent = rig; fire.data.materials.append(glow_mat('fireball', (1, .45, .12), 25, 0.5))
+for f, sx in ((1, 0.01), (F_BREAK - 1, 0.01), (F_BREAK + 2, 2.2), (F_BREAK + 6, 3.6), (F_BREAK + 12, 2.0), (F_BREAK + 16, 0.01)):
+    fire.scale = (sx, sx * 1.3, sx * 0.8); fire.keyframe_insert('scale', frame=f)
 smoke = bpy.data.materials.new('vapour'); smoke.use_nodes = True
-bs = smoke.node_tree.nodes['Principled BSDF']; bs.inputs['Base Color'].default_value = (.92, .92, .95, 1)
-bs.inputs['Alpha'].default_value = 0.35; bs.inputs['Roughness'].default_value = 1
+snt = smoke.node_tree; snt.nodes.clear()
+pv = snt.nodes.new('ShaderNodeVolumePrincipled'); pv.inputs['Color'].default_value = (.92, .92, .95, 1)
+pv.inputs['Density'].default_value = float(os.environ.get('VAPOUR', '0.07'))
+so_ = snt.nodes.new('ShaderNodeOutputMaterial'); snt.links.new(pv.outputs[0], so_.inputs['Volume'])
 try:
-    smoke.surface_render_method = 'BLENDED'
+    sc.eevee.volumetric_end = 400; sc.eevee.volumetric_tile_size = '4'
 except Exception:
     pass
-for i in range(90):
-    f0 = F_UNSTART + 4 + i * 2
-    p = Vector((5.5 if i < 22 else random.uniform(-6, 6), -12 + random.uniform(-3, 3), random.uniform(-2, 2)))
+def puff_at(p, f0, s0, s1, drift, life):
     bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2, radius=1, location=p)
-    puff = bpy.context.object; puff.data.materials.append(smoke)
+    puff = bpy.context.object; puff.data.materials.append(smoke); puff.parent = rig
     puff.scale = (0.01,) * 3; puff.keyframe_insert('scale', frame=f0 - 1)
-    puff.scale = (1.2,) * 3; puff.keyframe_insert('scale', frame=f0)
-    puff.location = p + Vector((random.uniform(-2, 2), -60, random.uniform(-1, 3))); puff.scale = (4,) * 3
-    puff.keyframe_insert('location', frame=f0 + 25); puff.keyframe_insert('scale', frame=f0 + 25)
-    puff.scale = (0.01,) * 3; puff.keyframe_insert('scale', frame=f0 + 26)
-    puff.keyframe_insert('location', frame=f0)
+    puff.scale = (s0,) * 3; puff.keyframe_insert('scale', frame=f0); puff.keyframe_insert('location', frame=f0)
+    puff.location = p + drift; puff.scale = (s1,) * 3
+    puff.keyframe_insert('location', frame=f0 + life); puff.keyframe_insert('scale', frame=f0 + life)
+    puff.scale = (0.01,) * 3; puff.keyframe_insert('scale', frame=f0 + life + 1)
+# thin vapour trail from the right nacelle after unstart
+for i in range(22):
+    f0 = F_UNSTART + 2 + i * 2
+    puff_at(NAC + Vector((random.uniform(-.3, .3), random.uniform(-1, 1), random.uniform(-.3, .3))), f0, 0.35, 1.4,
+            Vector((random.uniform(-.5, .5), -18, random.uniform(-.2, .6))), 18)
+# fuel vapour cloud at breakup
+for i in range(30):
+    f0 = F_BREAK + 1 + int(i * 0.8)
+    puff_at(Vector((random.uniform(-4, 4), random.uniform(-10, 6), random.uniform(-1.5, 1.5))), f0, 0.7, 2.0,
+            Vector((random.uniform(-3, 3), random.uniform(-22, -8), random.uniform(-1, 2))), 40)
 
 # ---------- world: high-altitude sky + far ground ----------
 world = bpy.data.worlds.new('W'); sc.world = world; world.use_nodes = True
@@ -184,36 +220,66 @@ for attr, val in (('sky_type', 'NISHITA'), ('altitude', 24000), ('sun_elevation'
 bg = nt.nodes.new('ShaderNodeBackground'); bg.inputs[1].default_value = 0.35
 out = nt.nodes.new('ShaderNodeOutputWorld')
 nt.links.new(sky.outputs[0], bg.inputs[0]); nt.links.new(bg.outputs[0], out.inputs[0])
-sun = bpy.data.lights.new('sun', 'SUN'); sun.energy = 5; sun.angle = math.radians(1)
+sun = bpy.data.lights.new('sun', 'SUN'); sun.energy = float(os.environ.get('SUN', '3.5')); sun.angle = math.radians(1)
 so = bpy.data.objects.new('sun', sun); sc.collection.objects.link(so)
 so.rotation_euler = (math.radians(55), 0, math.radians(140))
-# ground photo far below, scrolling backwards to show Mach 3
+# ground photo far below: used once (no tiling), fading into haze towards the horizon
+HAZE = (0.80, 0.86, 0.95)
 if GROUND_TEX and os.path.exists(GROUND_TEX):
-    bpy.ops.mesh.primitive_plane_add(size=120000, location=(0, 0, -24000))
+    bpy.ops.mesh.primitive_plane_add(size=900000, location=(0, 0, -24000))
     gp = bpy.context.object
     gm = bpy.data.materials.new('ground'); gm.use_nodes = True
-    n = gm.node_tree.nodes; img = n.new('ShaderNodeTexImage'); img.image = bpy.data.images.load(GROUND_TEX)
-    mp = n.new('ShaderNodeMapping'); tc = n.new('ShaderNodeTexCoord')
-    mp.inputs['Scale'].default_value = (6, 6, 1)
-    gm.node_tree.links.new(tc.outputs['UV'], mp.inputs[0]); gm.node_tree.links.new(mp.outputs[0], img.inputs[0])
-    gm.node_tree.links.new(img.outputs[0], n['Principled BSDF'].inputs['Base Color'])
+    nt2 = gm.node_tree; n = nt2.nodes; nt2.nodes.clear()
+    img = n.new('ShaderNodeTexImage'); img.image = bpy.data.images.load(GROUND_TEX); img.extension = 'MIRROR'
+    tc = n.new('ShaderNodeTexCoord'); mp = n.new('ShaderNodeMapping')
+    mp.inputs['Scale'].default_value = (4, 4, 1); mp.inputs['Location'].default_value = (-1.5, -1.5, 0)  # photo covers ~100 km once around the crash area
+    nt2.links.new(tc.outputs['UV'], mp.inputs[0]); nt2.links.new(mp.outputs[0], img.inputs[0])
+    cd = n.new('ShaderNodeCameraData')
+    mr = n.new('ShaderNodeMapRange'); mr.inputs['From Min'].default_value = 30000; mr.inputs['From Max'].default_value = 260000
+    nt2.links.new(cd.outputs['View Distance'], mr.inputs['Value'])
+    dark = n.new('ShaderNodeMix'); dark.data_type = 'RGBA'; dark.blend_type = 'MULTIPLY'; dark.inputs['Factor'].default_value = 1
+    dark.inputs['B'].default_value = (0.75, 0.75, 0.75, 1); nt2.links.new(img.outputs[0], dark.inputs['A'])
+    mix = n.new('ShaderNodeMix'); mix.data_type = 'RGBA'
+    nt2.links.new(mr.outputs[0], mix.inputs['Factor']); nt2.links.new(dark.outputs['Result'], mix.inputs['A'])
+    mix.inputs['B'].default_value = (*HAZE, 1)
+    em = n.new('ShaderNodeEmission')
+    ms = n.new('ShaderNodeMath'); ms.operation = 'MULTIPLY_ADD'; ms.inputs[1].default_value = 1.3; ms.inputs[2].default_value = 1.0
+    nt2.links.new(mr.outputs[0], ms.inputs[0]); nt2.links.new(ms.outputs[0], em.inputs[1])  # haze brighter towards horizon
+    nt2.links.new(mix.outputs['Result'], em.inputs[0])
+    o = n.new('ShaderNodeOutputMaterial'); nt2.links.new(em.outputs[0], o.inputs[0])
     gp.data.materials.append(gm)
     gp.location.y = 0; gp.keyframe_insert('location', frame=1)
     gp.location.y = -V * F_END / FPS; gp.keyframe_insert('location', frame=F_END)
+    for fc_owner in (gp,):
+        pass
 
-# ---------- camera: chase from rear-right-above, slight shake after break ----------
+# ---------- camera: chase from rear-right-above; after the break follow the cockpit chunk ----------
 cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam')); sc.collection.objects.link(cam); sc.camera = cam
 cam.data.lens = 38
-cam.data.clip_start = 0.5; cam.data.clip_end = 200000  # ground plane sits 24 km below
+cam.data.clip_start = 0.5; cam.data.clip_end = 600000  # ground plane sits 24 km below
 tgt = bpy.data.objects.new('tgt', None); sc.collection.objects.link(tgt)
 tc = cam.constraints.new('TRACK_TO'); tc.target = tgt; tc.track_axis = 'TRACK_NEGATIVE_Z'; tc.up_axis = 'UP_Y'
-for f, cl, tl in ((1, (26, -46, 9), (0, 2, 0)), (F_BREAK, (22, -40, 8), (0, 0, 1)), (F_END, (30, -62, 14), (0, -14, -6))):
+CAM_OFF = Vector((26, -46, 9))
+for f, cl, tl in ((1, CAM_OFF, (0, 2, 0)), (F_BREAK, Vector((22, -40, 8)), (0, 0, 1))):
     cam.location = cl; cam.keyframe_insert('location', frame=f)
     tgt.location = tl; tgt.keyframe_insert('location', frame=f)
-nz = cam.data
-for f in range(F_BREAK, F_BREAK + 40, 2):
-    cam.location = Vector((22, -40, 8)) + Vector((random.uniform(-.5, .5), 0, random.uniform(-.5, .5))) * (1 - (f - F_BREAK) / 40)
-    cam.keyframe_insert('location', frame=f)
+cockpit = None
+fronts = [c for c in chunks if c[0][0] == 0]
+if fronts:
+    cockpit = min(fronts, key=lambda c: abs(c[0][1] - 1))[1]   # front, centre cell = crew compartment
+if cockpit:
+    p0 = None
+    for f in range(F_BREAK, F_END + 1, 6):
+        sc.frame_set(f)
+        p = cockpit.matrix_world.translation.copy()
+        if p0 is None: p0 = p.copy()
+        k = min(1.0, (f - F_BREAK) / 30)
+        # target sits a bit above the chunk -> chunk lands in the lower-middle third
+        tgt.location = Vector((0, 0, 1)).lerp(p + Vector((0, -3, 8.5)), k); tgt.keyframe_insert('location', frame=f)
+        shake = Vector((random.uniform(-.35, .35), 0, random.uniform(-.35, .35))) * max(0.15, 1 - (f - F_BREAK) / 60)
+        dist = 1.0
+        cam.location = Vector((22, -40, 8)).lerp(p + Vector((15, -28, 9)) * dist, k) + shake
+        cam.keyframe_insert('location', frame=f)
 
 # ---------- render ----------
 sc.render.image_settings.file_format = 'PNG'
