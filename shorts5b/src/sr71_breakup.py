@@ -204,6 +204,7 @@ if GROUND_TEX and os.path.exists(GROUND_TEX):
 # ---------- camera: chase from rear-right-above, slight shake after break ----------
 cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam')); sc.collection.objects.link(cam); sc.camera = cam
 cam.data.lens = 38
+cam.data.clip_start = 0.5; cam.data.clip_end = 200000  # ground plane sits 24 km below
 tgt = bpy.data.objects.new('tgt', None); sc.collection.objects.link(tgt)
 tc = cam.constraints.new('TRACK_TO'); tc.target = tgt; tc.track_axis = 'TRACK_NEGATIVE_Z'; tc.up_axis = 'UP_Y'
 for f, cl, tl in ((1, (26, -46, 9), (0, 2, 0)), (F_BREAK, (22, -40, 8), (0, 0, 1)), (F_END, (30, -62, 14), (0, -14, -6))):
