@@ -1,0 +1,371 @@
+{
+ "name": "sr71",
+ "lines": [
+  "This SR-71 broke apart at Mach 3. The pilot lived.",
+  "January 1966. Pilot Bill Weaver and engineer Jim Zwayer cruise at 78,000 feet.",
+  "Mach 3.18, in a banked right turn. Then the right engine's inlet unstarts.",
+  "The jet yaws, pitches up, and in two to three seconds tears itself apart.",
+  "Weaver never ejects. The forces rip both men out of the jet.",
+  "Fifteen miles up. A Mach 3 wind blast. Almost no air to breathe.",
+  "He wakes up falling. His faceplate is frozen over. He can't see a thing.",
+  "What saved him? His pressure suit inflated and kept him alive, and his parachute opened on its own.",
+  "A rancher flew him out by helicopter. Jim Zwayer did not survive.",
+  "Follow for more."
+ ],
+ "speed": 1.12,
+ "hook": {
+  "l1": "MACH 3",
+  "l2": "BREAKUP.",
+  "end": 2.8
+ },
+ "map": {
+  "SR-71": "S R seventy-one",
+  "3.18": "three point one eight",
+  "78,000": "seventy-eight thousand"
+ },
+ "out": "/mnt/project-files/youtube/short-sr71-weaver/short-sr71-weaver-v1.mp4",
+ "media": "/home/user/repo/shorts5b/media/sr71",
+ "yellow": [
+  "sr-71",
+  "mach",
+  "apart",
+  "lived",
+  "unstarts",
+  "pressure",
+  "suit",
+  "parachute",
+  "zwayer",
+  "weaver",
+  "78,000",
+  "3.18",
+  "frozen"
+ ],
+ "shots": [
+  [
+   0,
+   "render/sr71-breakup-v1.mp4",
+   5.2,
+   {
+    "x0": 0.55,
+    "x1": 0.6,
+    "y": 1.0,
+    "z0": 1.3,
+    "z1": 1.42,
+    "y1": 1.0
+   }
+  ],
+  [
+   2.4,
+   "v13-1960s-crew-in-pressure-suit-on-ramp-1080p.mp4",
+   0.8,
+   {
+    "x0": 0.45,
+    "x1": 0.5,
+    "y": 0.5,
+    "z0": 1.0,
+    "z1": 1.06,
+    "eq": "eq=contrast=1.06,unsharp=5:5:0.5"
+   }
+  ],
+  [
+   4.5,
+   "p01-sr71a-61-7952-refuels-kc135.jpg",
+   0,
+   {
+    "x0": 0.15,
+    "x1": 0.3,
+    "y": 0.5,
+    "z0": 1.0,
+    "z1": 1.1
+   }
+  ],
+  [
+   7.0,
+   "p08-pilot-in-cockpit-pressure-suit.jpg",
+   0,
+   {
+    "x0": 0.5,
+    "x1": 0.5,
+    "y": 0.4,
+    "z0": 1.0,
+    "z1": 1.12
+   }
+  ],
+  [
+   9.6,
+   "p02-sr71-in-flight.jpg",
+   0,
+   {
+    "x0": 0.4,
+    "x1": 0.6,
+    "y": 0.5,
+    "z0": 1.0,
+    "z1": 1.06
+   }
+  ],
+  [
+   12.3,
+   "v06-usaf-sr71-aerials-head-on.mp4",
+   12.5,
+   {
+    "x0": 0.5,
+    "x1": 0.5,
+    "y": 0.5,
+    "z0": 1.5,
+    "z1": 1.58,
+    "eq": "eq=contrast=1.1:saturation=0.9,unsharp=5:5:0.8"
+   }
+  ],
+  [
+   14.6,
+   "render/sr71-breakup-v1.mp4",
+   0.0,
+   {
+    "x0": 0.5,
+    "x1": 0.5,
+    "y": 0.5,
+    "z0": 1.0,
+    "z1": 1.1
+   }
+  ],
+  [
+   18.05,
+   "render/sr71-breakup-v1.mp4",
+   3.45,
+   {
+    "x0": 0.5,
+    "x1": 0.5,
+    "y": 0.5,
+    "z0": 1.1,
+    "z1": 1.12
+   }
+  ],
+  [
+   18.4,
+   "render/sr71-breakup-v1.mp4",
+   4.4,
+   {
+    "x0": 0.3,
+    "x1": 0.45,
+    "y": 0.95,
+    "z0": 1.15,
+    "z1": 1.25,
+    "y1": 0.95
+   }
+  ],
+  [
+   20.6,
+   "render/sr71-breakup-v1.mp4",
+   6.0,
+   {
+    "x0": 0.75,
+    "x1": 0.8,
+    "y": 0.9,
+    "y1": 0.85,
+    "z0": 1.5,
+    "z1": 1.6
+   }
+  ],
+  [
+   24.6,
+   "p10-sr71-ejection-seat-canopy.jpg",
+   0,
+   {
+    "x0": 0.6,
+    "x1": 0.5,
+    "y": 0.5,
+    "z0": 1.0,
+    "z1": 1.1
+   }
+  ],
+  [
+   26.85,
+   "p07-view-from-sr71-cockpit.jpg",
+   0,
+   {
+    "x0": 0.3,
+    "x1": 0.5,
+    "y": 0.5,
+    "z0": 1.0,
+    "z1": 1.06
+   }
+  ],
+  [
+   29.2,
+   "p12-llano-estacado-from-above.jpg",
+   0,
+   {
+    "x0": 0.4,
+    "x1": 0.6,
+    "y": 0.5,
+    "z0": 1.0,
+    "z1": 1.15
+   }
+  ],
+  [
+   31.55,
+   "p09-david-clark-sr71-pressure-suit.jpg",
+   0,
+   {
+    "x0": 0.62,
+    "x1": 0.66,
+    "y": 0.2,
+    "z0": 1.0,
+    "z1": 1.15,
+    "y1": 0.2
+   }
+  ],
+  [
+   33.8,
+   "p08-pilot-in-cockpit-pressure-suit.jpg",
+   0,
+   {
+    "x0": 0.5,
+    "x1": 0.5,
+    "y": 0.3,
+    "z0": 1.3,
+    "z1": 1.55
+   }
+  ],
+  [
+   36.05,
+   "v10-1960s-pilot-in-cockpit-helmet-suitup-1080p.mp4",
+   11.5,
+   {
+    "x0": 0.5,
+    "x1": 0.5,
+    "y": 0.5,
+    "z0": 1.0,
+    "z1": 1.06,
+    "eq": "eq=contrast=1.06,unsharp=5:5:0.5"
+   }
+  ],
+  [
+   38.3,
+   "p09-david-clark-sr71-pressure-suit.jpg",
+   0,
+   {
+    "x0": 0.62,
+    "x1": 0.66,
+    "y": 0.2,
+    "z0": 1.0,
+    "z1": 1.15,
+    "y1": 0.2
+   }
+  ],
+  [
+   40.2,
+   "v13-1960s-crew-in-pressure-suit-on-ramp-1080p.mp4",
+   9.0,
+   {
+    "x0": 0.5,
+    "x1": 0.5,
+    "y": 0.5,
+    "z0": 1.0,
+    "z1": 1.06,
+    "eq": "eq=contrast=1.06,unsharp=5:5:0.5"
+   }
+  ],
+  [
+   42.3,
+   "p11-eastern-new-mexico-plains.jpg",
+   0,
+   {
+    "x0": 0.6,
+    "x1": 0.75,
+    "y": 0.5,
+    "z0": 1.0,
+    "z1": 1.06
+   }
+  ],
+  [
+   44.5,
+   "p05-sr71-left-side-over-clouds.jpg",
+   0,
+   {
+    "x0": 0.25,
+    "x1": 0.4,
+    "y": 0.5,
+    "z0": 1.0,
+    "z1": 1.06
+   }
+  ],
+  [
+   46.75,
+   "v11-1960s-sr71-flight-sunset-underside-1080p.mp4",
+   8.0,
+   {
+    "x0": 0.5,
+    "x1": 0.5,
+    "y": 0.5,
+    "z0": 1.0,
+    "z1": 1.06,
+    "eq": "eq=contrast=1.06,unsharp=5:5:0.5"
+   }
+  ]
+ ],
+ "chips": [
+  [
+   4.6,
+   7.0,
+   "JANUARY 25, 1966"
+  ],
+  [
+   9.6,
+   12.2,
+   "78,000 FT \u00b7 MACH 3.18"
+  ],
+  [
+   14.6,
+   24.55,
+   "RECONSTRUCTION"
+  ],
+  [
+   0,
+   2.4,
+   "RECONSTRUCTION"
+  ]
+ ],
+ "credits": [
+  [
+   0,
+   2.4,
+   "3D model: KOG_THORNS / CC BY 4.0"
+  ],
+  [
+   14.6,
+   24.6,
+   "3D model: KOG_THORNS / CC BY 4.0"
+  ],
+  [
+   4.5,
+   7.0,
+   "Photo: USAF"
+  ],
+  [
+   24.6,
+   26.85,
+   "Photo: Bill Abbott / CC BY-SA 2.0"
+  ],
+  [
+   29.2,
+   31.55,
+   "Photo: Fredlyfish4 / CC BY-SA 4.0"
+  ],
+  [
+   31.55,
+   33.8,
+   "Photo: Omer Wazir / CC BY-SA 2.0"
+  ],
+  [
+   38.3,
+   40.2,
+   "Photo: Omer Wazir / CC BY-SA 2.0"
+  ],
+  [
+   42.3,
+   44.5,
+   "Photo: Leaflet / CC BY-SA 3.0"
+  ]
+ ]
+}
