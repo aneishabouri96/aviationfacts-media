@@ -1,35 +1,36 @@
 {
  "name": "sr71",
  "lines": [
-  "This SR-71 broke apart at Mach 3. The pilot lived.",
-  "January 1966. Pilot Bill Weaver and engineer Jim Zwayer cruise at 78,000 feet.",
-  "Mach 3.18, in a banked right turn. Then the right engine's inlet unstarts.",
+  "At Mach 3, this SR-71 tore itself apart. Two men were inside.",
+  "So what happened to them?",
+  "January 1966. Pilot Bill Weaver and engineer Jim Zwayer, at 78,000 feet.",
+  "Mach 3.18. In a right turn, the right engine's inlet unstarts.",
   "The jet yaws, pitches up, and in two to three seconds tears itself apart.",
-  "Weaver never ejects. The forces rip both men out of the jet.",
-  "Fifteen miles up. A Mach 3 wind blast. Almost no air to breathe.",
-  "He wakes up falling. His faceplate is frozen over. He can't see a thing.",
-  "What saved him? His pressure suit inflated and kept him alive, and his parachute opened on its own.",
-  "A rancher flew him out by helicopter. Jim Zwayer did not survive.",
+  "Neither man ejects. The forces rip them both out of the cockpit.",
+  "Fifteen miles up. A Mach 3 wind blast. Almost no air.",
+  "Weaver comes to, falling. His faceplate is frozen over. He can't see a thing.",
+  "Then he feels his parachute open on its own. His pressure suit had kept him alive.",
+  "A rancher flew him out by helicopter.",
+  "Jim Zwayer did not survive the breakup.",
   "Follow for more."
  ],
- "speed": 1.12,
+ "speed": 1.15,
  "hook": {
   "l1": "MACH 3",
   "l2": "BREAKUP.",
-  "end": 2.8
+  "end": 2.6
  },
  "map": {
   "SR-71": "S R seventy-one",
   "3.18": "three point one eight",
   "78,000": "seventy-eight thousand"
  },
- "out": "/mnt/project-files/youtube/short-sr71-weaver/short-sr71-weaver-v2.mp4",
+ "out": "/mnt/project-files/youtube/short-sr71-weaver/short-sr71-weaver-v3.mp4",
  "media": "/home/user/repo/shorts5b/media/sr71",
  "yellow": [
   "sr-71",
   "mach",
   "apart",
-  "lived",
   "unstarts",
   "pressure",
   "suit",
@@ -38,20 +39,21 @@
   "weaver",
   "78,000",
   "3.18",
-  "frozen"
+  "frozen",
+  "apart",
+  "zwayer"
  ],
  "shots": [
   [
    0,
-   "render/sr71-breakup-v2.mp4",
-   4.0,
+   "render/sr71-breakup-v3-slow.mp4",
+   4.9,
    {
     "x0": 0.5,
     "x1": 0.5,
-    "y": 0.6,
-    "y1": 0.6,
-    "z0": 1.05,
-    "z1": 1.15
+    "y": 0.5,
+    "z0": 1.0,
+    "z1": 1.05
    }
   ],
   [
@@ -68,7 +70,20 @@
    }
   ],
   [
-   4.5,
+   5.2,
+   "p08-pilot-in-cockpit-pressure-suit.jpg",
+   0,
+   {
+    "x0": 0.5,
+    "x1": 0.5,
+    "y": 0.3,
+    "z0": 1.2,
+    "z1": 1.4,
+    "y1": 0.3
+   }
+  ],
+  [
+   6.9,
    "p01-sr71a-61-7952-refuels-kc135.jpg",
    0,
    {
@@ -80,19 +95,7 @@
    }
   ],
   [
-   7.0,
-   "p08-pilot-in-cockpit-pressure-suit.jpg",
-   0,
-   {
-    "x0": 0.5,
-    "x1": 0.5,
-    "y": 0.4,
-    "z0": 1.0,
-    "z1": 1.12
-   }
-  ],
-  [
-   9.6,
+   9.3,
    "p02-sr71-in-flight.jpg",
    0,
    {
@@ -104,7 +107,20 @@
    }
   ],
   [
-   12.3,
+   11.7,
+   "v09-1960s-sr71-flight-closeups-ladder-1080p.mp4",
+   3.0,
+   {
+    "x0": 0.5,
+    "x1": 0.5,
+    "y": 0.5,
+    "z0": 1.0,
+    "z1": 1.06,
+    "eq": "eq=contrast=1.06,unsharp=5:5:0.5"
+   }
+  ],
+  [
+   14.3,
    "v06-usaf-sr71-aerials-head-on.mp4",
    12.5,
    {
@@ -117,33 +133,19 @@
    }
   ],
   [
-   14.6,
-   "render/sr71-breakup-v2.mp4",
+   16.3,
+   "render/sr71-breakup-v3-slow.mp4",
    0.0,
    {
-    "x0": 0.45,
+    "x0": 0.5,
     "x1": 0.5,
-    "y": 0.55,
-    "y1": 0.6,
+    "y": 0.5,
     "z0": 1.0,
-    "z1": 1.08
+    "z1": 1.02
    }
   ],
   [
-   22.7,
-   "render/sr71-breakup-v2.mp4",
-   7.0,
-   {
-    "x0": 0.6,
-    "x1": 0.6,
-    "y": 0.65,
-    "y1": 0.65,
-    "z0": 1.3,
-    "z1": 1.4
-   }
-  ],
-  [
-   24.6,
+   26.4,
    "p10-sr71-ejection-seat-canopy.jpg",
    0,
    {
@@ -155,7 +157,7 @@
    }
   ],
   [
-   26.85,
+   27.8,
    "p07-view-from-sr71-cockpit.jpg",
    0,
    {
@@ -167,7 +169,7 @@
    }
   ],
   [
-   29.2,
+   29.9,
    "p12-llano-estacado-from-above.jpg",
    0,
    {
@@ -179,7 +181,7 @@
    }
   ],
   [
-   31.55,
+   32.0,
    "p09-david-clark-sr71-pressure-suit.jpg",
    0,
    {
@@ -192,7 +194,7 @@
    }
   ],
   [
-   33.8,
+   34.3,
    "p08-pilot-in-cockpit-pressure-suit.jpg",
    0,
    {
@@ -200,11 +202,12 @@
     "x1": 0.5,
     "y": 0.3,
     "z0": 1.3,
-    "z1": 1.55
+    "z1": 1.55,
+    "y1": 0.3
    }
   ],
   [
-   36.05,
+   36.8,
    "v10-1960s-pilot-in-cockpit-helmet-suitup-1080p.mp4",
    11.5,
    {
@@ -217,20 +220,7 @@
    }
   ],
   [
-   38.3,
-   "p09-david-clark-sr71-pressure-suit.jpg",
-   0,
-   {
-    "x0": 0.62,
-    "x1": 0.66,
-    "y": 0.2,
-    "z0": 1.0,
-    "z1": 1.15,
-    "y1": 0.2
-   }
-  ],
-  [
-   40.2,
+   39.2,
    "v13-1960s-crew-in-pressure-suit-on-ramp-1080p.mp4",
    9.0,
    {
@@ -243,7 +233,7 @@
    }
   ],
   [
-   42.3,
+   41.7,
    "p11-eastern-new-mexico-plains.jpg",
    0,
    {
@@ -255,7 +245,7 @@
    }
   ],
   [
-   44.5,
+   44.1,
    "p05-sr71-left-side-over-clouds.jpg",
    0,
    {
@@ -267,7 +257,7 @@
    }
   ],
   [
-   46.75,
+   46.9,
    "v11-1960s-sr71-flight-sunset-underside-1080p.mp4",
    8.0,
    {
@@ -282,23 +272,28 @@
  ],
  "chips": [
   [
-   4.6,
-   7.0,
-   "JANUARY 25, 1966"
-  ],
-  [
-   9.6,
-   12.2,
-   "78,000 FT \u00b7 MACH 3.18"
-  ],
-  [
-   14.6,
-   24.55,
+   0,
+   2.4,
    "RECONSTRUCTION"
   ],
   [
-   0,
-   2.4,
+   6.9,
+   9.3,
+   "JANUARY 25, 1966"
+  ],
+  [
+   9.3,
+   11.7,
+   "78,000 FT"
+  ],
+  [
+   14.3,
+   16.3,
+   "MACH 3.18"
+  ],
+  [
+   16.3,
+   26.35,
    "RECONSTRUCTION"
   ]
  ],
@@ -309,39 +304,35 @@
    "3D model: KOG_THORNS / CC BY 4.0"
   ],
   [
-   14.6,
-   24.6,
+   16.3,
+   26.4,
    "3D model: KOG_THORNS / CC BY 4.0"
   ],
   [
-   4.5,
-   7.0,
+   6.9,
+   9.3,
    "Photo: USAF"
   ],
   [
-   24.6,
-   26.85,
+   26.4,
+   27.8,
    "Photo: Bill Abbott / CC BY-SA 2.0"
   ],
   [
-   29.2,
-   31.55,
+   29.9,
+   32.0,
    "Photo: Fredlyfish4 / CC BY-SA 4.0"
   ],
   [
-   31.55,
-   33.8,
+   32.0,
+   34.3,
    "Photo: Omer Wazir / CC BY-SA 2.0"
   ],
   [
-   38.3,
-   40.2,
-   "Photo: Omer Wazir / CC BY-SA 2.0"
-  ],
-  [
-   42.3,
-   44.5,
+   41.7,
+   44.1,
    "Photo: Leaflet / CC BY-SA 3.0"
   ]
- ]
+ ],
+ "tail": 0.9
 }
