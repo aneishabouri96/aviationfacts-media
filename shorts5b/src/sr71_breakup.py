@@ -189,8 +189,16 @@ print('PIECES', len(pieces), sorted((k, p['n']) for k, p in pieces.items() if p[
 # ---------- jet motion before the break: violent yaw right + pitch up, growing shudder ----------
 V = 940.0  # m/s ~ Mach 3.18 (ground scroll)
 F_BREAK = 116
+PITCH_UP = float(os.environ.get('PITCH_UP', '30'))   # extra nose-up angle in the world, clearly visible before the break
+_prev = None
 def key_rig(f, rot_deg):
-    rig.rotation_euler = [math.radians(a) for a in rot_deg]
+    global _prev
+    from mathutils import Euler
+    M = Euler([math.radians(a) for a in rot_deg]).to_matrix()
+    nose = M @ Vector((0, 1, 0)); t = min(1.0, max(0.0, (f - F_UNSTART - 6) / 34)); t = t * t * (3 - 2 * t)
+    M = Matrix.Rotation(math.radians(PITCH_UP) * t, 3, nose.cross(Vector((0, 0, 1))).normalized()) @ M
+    e = M.to_euler('XYZ', _prev) if _prev else M.to_euler('XYZ')
+    _prev = e.copy(); rig.rotation_euler = e
     rig.keyframe_insert('rotation_euler', frame=f)
 key_rig(1, (0, 35, 0)); key_rig(F_UNSTART, (0, 36, 0))
 for f in range(F_UNSTART + 2, F_BREAK, 2):
@@ -331,11 +339,9 @@ big_keys = [k for k, p in pieces.items() if p['kind'] != 'fine']
 
 # ---------- unstart: small, short flash + thin vapour from the right nacelle ----------
 NAC = Vector((5.0, -13.0, 0.3))
-bpy.ops.mesh.primitive_uv_sphere_add(radius=0.7, location=NAC)
-flash = bpy.context.object; flash.parent = rig
-flash.data.materials.append(flat_mat('flash', (1, .6, .3), 0, 1, ((1, .55, .2), 30)))
-for f, sx in ((1, 0.0), (F_UNSTART - 1, 0.0), (F_UNSTART + 1, 1.0), (F_UNSTART + 3, 1.2), (F_UNSTART + 5, 0.5), (F_UNSTART + 8, 0.0)):
-    flash.scale = (sx, sx * 1.8, sx); flash.keyframe_insert('scale', frame=f)
+flash = vol_obj('flash', FIRE); flash.parent = rig; flash.location = NAC
+for f, sx, g in ((1, 0.0, 0), (F_UNSTART - 1, 0.0, 0), (F_UNSTART + 1, 1.3, 1.5), (F_UNSTART + 3, 1.7, 1.2), (F_UNSTART + 6, 1.4, 0.4), (F_UNSTART + 9, 0.0, 0)):
+    flash.scale = (sx, sx * 2.2, sx); flash.keyframe_insert('scale', frame=f); key_color(flash, f, 2.0, g, f * 0.05)
 for i, f0 in enumerate(range(F_UNSTART + 2, REL['nacAR'], 3)):
     sc.frame_set(f0); p0 = rig.matrix_world @ (NAC + Vector((0, -1.5, 0)))
     P, _ = sim(p0, Vector((0, -10, 0)), 2.5, f0, f0 + 30, AIR_W)
@@ -442,24 +448,59 @@ if GROUND_TEX and os.path.exists(GROUND_TEX):
     for fc_owner in (gp,):
         pass
 
-# ---------- camera: chase from rear-right-above; after the break follow the crew section ----------
+# ---------- camera: wide chase shot with the COMPLETE jet until ~0.7 s into the cascade, then follow the crew section ----------
 cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam')); sc.collection.objects.link(cam); sc.camera = cam
 cam.data.lens = 38
 cam.data.clip_start = 0.5; cam.data.clip_end = 600000  # ground plane sits 24 km below
 tgt = bpy.data.objects.new('tgt', None); sc.collection.objects.link(tgt)
 tcn = cam.constraints.new('TRACK_TO'); tcn.target = tgt; tcn.track_axis = 'TRACK_NEGATIVE_Z'; tcn.up_axis = 'UP_Y'
-PRE_C, PRE_T = Vector((22, -40, 8)), Vector((0, 0, 1))
-for f, cl, tl in ((1, Vector((26, -46, 9)), Vector((0, 2, 0))), (F_BREAK, PRE_C, PRE_T)):
-    cam.location = cl; cam.keyframe_insert('location', frame=f)
-    tgt.location = tl; tgt.keyframe_insert('location', frame=f)
-if 'crew' in traj:
-    for f in range(F_BREAK + 2, F_END + 1, 2):
+F_HOLD = F_BREAK + 21                                    # wide shot ends here
+FILL = float(os.environ.get('FILL', '0.70'))             # jet width / frame width
+VIEW = Vector((26, -46, 11)).normalized()                # target -> camera
+_f = -VIEW; _r = _f.cross(Vector((0, 0, 1))).normalized(); _u = _r.cross(_f)
+_tx = 18 * 1080 / 1920 / cam.data.lens; _ty = 18 / cam.data.lens
+pts = {k: [v.co.copy() for v in p['ob'].data.vertices][::40] for k, p in pieces.items() if p['kind'] != 'fine'}
+def jet_points(f):
+    sc.frame_set(f)
+    return [pieces[k]['ob'].matrix_world @ c for k, cs in pts.items() for c in cs]
+def fit(P):
+    """target + distance so that the points are centred and fill FILL of the width"""
+    T = sum(P, Vector()) / len(P); D = 80.0
+    for _ in range(12):
+        q = [((p - T).dot(_r), (p - T).dot(_u), D + (p - T).dot(_f)) for p in P]
+        xs_ = [a / d / _tx for a, b, d in q]; ys_ = [b / d / _ty for a, b, d in q]
+        T = T + _r * ((max(xs_) + min(xs_)) / 2 * _tx * D) + _u * ((max(ys_) + min(ys_)) / 2 * _ty * D)
+        D *= (max(xs_) - min(xs_)) / 2 / FILL
+    return T, D
+WK = [1, F_UNSTART, F_UNSTART + 15, F_UNSTART + 30, F_BREAK]
+fits = {f: fit(jet_points(f)) for f in WK}
+DW = max(d for _, d in fits.values())                    # one constant distance: the jet moves, not the zoom
+TW = {f: t for f, (t, _) in fits.items()}
+UPSHIFT = Vector((0, 0, 3.0))                            # jet slightly below centre, room for titles
+def wide(f):
+    a = max([k for k in WK if k <= f]); b = min([k for k in WK if k >= f] or [WK[-1]])
+    t = 0 if a == b else (f - a) / (b - a); t = t * t * (3 - 2 * t)
+    T = TW[a].lerp(TW[b], t) + UPSHIFT
+    return T + VIEW * DW, T
+for f in range(1, F_END + 1):
+    if f > 3 and f < F_UNSTART and f % 6: continue
+    C, T = wide(f)
+    amp = 0.0
+    if f >= F_UNSTART: amp = 0.05
+    if f >= F_BREAK: amp = 0.35 * max(0.0, 1 - (f - F_BREAK) / 24) + 0.05
+    if f > F_HOLD:
         cp, _ = wpos('crew', f)
-        t = min(1.0, (f - F_BREAK) / 36); k = t * t * (3 - 2 * t)
-        amp = 0.7 * max(0.0, 1 - (f - F_BREAK) / 24) + 0.06
-        shake = Vector([random.uniform(-amp, amp) for _ in range(3)])
-        cam.location = PRE_C.lerp(cp + Vector((14, -34, 10)), k) + shake; cam.keyframe_insert('location', frame=f)
-        tgt.location = PRE_T.lerp(cp + Vector((0, 1, 4.5)), k); tgt.keyframe_insert('location', frame=f)
+        t = min(1.0, (f - F_HOLD) / 48); k = t * t * (3 - 2 * t)
+        C = C.lerp(cp + Vector((19, -45, 13)), k); T = T.lerp(cp + Vector((-1, -2, 5)), k)
+    if f % 2 and f > F_UNSTART and f != F_END: continue
+    cam.location = C + Vector([random.uniform(-amp, amp) for _ in range(3)]); cam.keyframe_insert('location', frame=f)
+    tgt.location = T; tgt.keyframe_insert('location', frame=f)
+# containment check over the whole wide shot
+from bpy_extras.object_utils import world_to_camera_view
+for f in list(range(1, F_HOLD + 1, 8)) + [F_BREAK, F_HOLD]:
+    v = [world_to_camera_view(sc, cam, p) for p in jet_points(f)]
+    print('FRAME', f, 'x %.2f-%.2f y %.2f-%.2f' % (min(a.x for a in v), max(a.x for a in v), min(a.y for a in v), max(a.y for a in v)))
+print('CAMDIST', round(DW, 1))
 
 # ---------- render ----------
 sc.render.image_settings.file_format = 'PNG'
@@ -470,5 +511,7 @@ if PREVIEW:
         bpy.ops.render.render(write_still=True)
 else:
     sc.render.filepath = os.path.join(OUT, 'frames', 'f_')
+    if os.environ.get('FRAME_RANGE'):   # e.g. 1-150: lets several Blender processes share the job
+        sc.frame_start, sc.frame_end = (int(x) for x in os.environ['FRAME_RANGE'].split('-'))
     bpy.ops.render.render(animation=True)
 print('DONE', len(pieces), 'pieces')
