@@ -82,7 +82,7 @@ for i,(st,f,off,p) in enumerate(shots):
         iw,ih=map(int,subprocess.check_output(['ffprobe','-v','error','-select_streams','v','-show_entries','stream=width,height','-of','csv=p=0',src]).decode().split(',')[:2])
     sc=max(1080/iw,1920/ih)
     Z=f"({z0}+({z1}-{z0})*t/{D:.3f})"
-    vf=(f"fps=30,scale=w='trunc({iw*sc:.2f}*{Z}/2)*2+2':h='trunc({ih*sc:.2f}*{Z}/2)*2+2':eval=frame:flags=bicubic,"
+    vf=((p['pre']+',') if p.get('pre') else '')+(f"fps=30,scale=w='trunc({iw*sc:.2f}*{Z}/2)*2+2':h='trunc({ih*sc:.2f}*{Z}/2)*2+2':eval=frame:flags=bicubic,"
         f"crop=1080:1920:x='(iw-1080)*({x0}+({x1}-{x0})*t/{D:.3f})':y='(ih-1920)*({y}+({y1}-{y})*t/{D:.3f})',setsar=1,format=yuv420p")
     if p.get('eq'): vf+=','+p['eq']
     inp=(['-loop','1','-framerate','30','-t',f'{D:.3f}','-i',src] if isimg else ['-ss',str(off),'-t',f'{D:.3f}','-i',src])
@@ -92,5 +92,5 @@ run(['ffmpeg','-y','-loglevel','error','-f','concat','-safe','0','-i',f'{work}/l
 out=cfg['out']; os.makedirs(os.path.dirname(out),exist_ok=True)
 run(['ffmpeg','-y','-loglevel','error','-i',f'{work}/video.mp4','-i',f'{work}/audio.wav','-vf',f"ass={work}/subs.ass:fontsdir={FONTS},colorspace=all=bt709:iall=bt709",
      '-c:v','libx264','-preset','medium','-crf','19','-pix_fmt','yuv420p','-color_primaries','bt709','-color_trc','bt709','-colorspace','bt709',
-     '-c:a','aac','-b:a','192k','-ar','48000','-shortest','-movflags','+faststart',out])
+     '-af',cfg.get('af','loudnorm=I=-14:TP=-1.5:LRA=11'),'-c:a','aac','-b:a','192k','-ar','48000','-shortest','-movflags','+faststart',out])
 print('OK',out,round(total,2))

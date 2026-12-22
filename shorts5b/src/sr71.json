@@ -116,20 +116,21 @@
     "y": 0.5,
     "z0": 1.0,
     "z1": 1.06,
-    "eq": "eq=contrast=1.06,unsharp=5:5:0.5"
+    "eq": "eq=contrast=1.06,unsharp=5:5:0.5",
+    "pre": "yadif"
    }
   ],
   [
    14.3,
-   "v06-usaf-sr71-aerials-head-on.mp4",
-   12.5,
+   "v08-1960s-skunkworks-sign-sr71-in-flight-1080p.mp4",
+   8.8,
    {
-    "x0": 0.5,
-    "x1": 0.5,
+    "x0": 0.45,
+    "x1": 0.55,
     "y": 0.5,
-    "z0": 1.5,
-    "z1": 1.58,
-    "eq": "eq=contrast=1.1:saturation=0.9,unsharp=5:5:0.8"
+    "z0": 1.0,
+    "z1": 1.06,
+    "eq": "eq=contrast=1.06,unsharp=5:5:0.5"
    }
   ],
   [
