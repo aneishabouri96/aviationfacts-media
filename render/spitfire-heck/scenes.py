@@ -27,7 +27,7 @@ def ortho(n,f,size,ext):
     t=N.new('ShaderNodeTexImage');t.image=D.images.load(os.path.join(HERE,'ortho',f));t.extension=ext;h=N.new('ShaderNodeHueSaturation');h.inputs['Saturation'].default_value=.62;h.inputs['Value'].default_value=.62
     x=N.new('ShaderNodeMix');x.data_type='RGBA';x.blend_type='MULTIPLY';x.inputs[0].default_value=.95;x.inputs[7].default_value=(.56,.80,.40,1)
     L.new(g.outputs['Position'],mp.inputs[0]);L.new(mp.outputs[0],t.inputs[0]);L.new(t.outputs[0],h.inputs['Color']);L.new(h.outputs[0],x.inputs[6]);L.new(x.outputs[2],b.inputs['Base Color']);b.inputs['Roughness'].default_value=1;b.inputs['Specular IOR Level'].default_value=.1;haze(m);return m
-quad('OUT',-30000,-30000,30000,30000,-.6,ortho('OUT','out.jpg',8000,'MIRROR'));quad('IN',-1250,-1250,1250,1250,-.4,ortho('IN','in.jpg',2500,'EXTEND'))
+quad('OUT',-30000,-30000,30000,30000,-2,ortho('OUT','out.jpg',8000,'MIRROR'));quad('IN',-1250,-1250,1250,1250,-1,ortho('IN','in.jpg',2500,'EXTEND'))
 # --- airfield
 def noisy(n,c0,c1,sc,rough=.95,bump=.3,c2=None):
     m,N,L,b=mat(n);g=N.new('ShaderNodeNewGeometry');a=N.new('ShaderNodeTexNoise');a.inputs['Scale'].default_value=sc;a.inputs['Detail'].default_value=9;k=N.new('ShaderNodeTexNoise');k.inputs['Scale'].default_value=sc*.018;k.inputs['Detail'].default_value=5
@@ -39,15 +39,15 @@ def noisy(n,c0,c1,sc,rough=.95,bump=.3,c2=None):
     L.new(a.outputs[0],r.inputs[0]);L.new(k.outputs[0],r2.inputs[0]);L.new(r.outputs[0],x.inputs[6]);L.new(r2.outputs[0],x.inputs[7]);L.new(x.outputs[2],b.inputs['Base Color']);L.new(a.outputs[0],B.inputs['Height']);L.new(B.outputs[0],b.inputs['Normal']);b.inputs['Roughness'].default_value=rough;haze(m);return m
 grass=noisy('grass',(.022,.040,.009),(.095,.110,.035),5,1,.8);conc=noisy('conc',(.11,.11,.105),(.24,.235,.22),7,.7,.15);tar=noisy('tar',(.030,.031,.032),(.105,.104,.098),9,.55,.25)
 pts=[(620*math.cos(a)*(1+.10*math.sin(3*a+1)),900*math.sin(a)*(1+.06*math.cos(4*a))) for a in [i*math.tau/96 for i in range(96)]]
-add('FIELD',[(x,y,-.03) for x,y in pts],[tuple(range(96))],grass)
+add('FIELD',[(x,y,-.12) for x,y in pts],[tuple(range(96))],grass)
 def strip(n,P,w,z,m):
     v=[];f=[]
     for i,p in enumerate(P):
         a,b=Vector(P[max(i-1,0)]),Vector(P[min(i+1,len(P)-1)]);d=(b-a).normalized();q=Vector((-d.y,d.x))*w/2;p=Vector(p);v+=[(*(p+q),z),(*(p-q),z)]
     f=[(2*i,2*i+1,2*i+3,2*i+2) for i in range(len(P)-1)];return add(n,v,f,m)
-strip('RWY1',[(0,-650),(0,650)],46,.0,tar);strip('RWY2',[(-480,-420),(480,300)],46,-.008,conc);strip('RWY3',[(-470,330),(470,-330)],46,-.012,conc)
-strip('PERI',[(x*.80,y*.78) for x,y in pts]+[(pts[0][0]*.80,pts[0][1]*.78)],15,-.004,conc)
-strip('TAXI',[(-150,-715),(-60,-640),(-40,-625),(-20,-610),(0,-590)],15,-.002,conc)
+strip('RWY1',[(0,-650),(0,650)],46,.0,tar);strip('RWY2',[(-480,-420),(480,300)],46,-.05,conc);strip('RWY3',[(-470,330),(470,-330)],46,-.07,conc)
+strip('PERI',[(x*.80,y*.78) for x,y in pts]+[(pts[0][0]*.80,pts[0][1]*.78)],15,-.03,conc)
+strip('TAXI',[(-150,-715),(-60,-640),(-40,-625),(-20,-610),(0,-590)],15,-.02,conc)
 jo=flat('joint',(.05,.05,.05))
 for k in range(-650,651,25): quad('J',-23,k,23,k+.10,.004,jo)
 # trees, hangars, tower
@@ -96,7 +96,7 @@ def tufts(cx,cy,R,n,x0):
     while k<n:
         x,y=cx+random.uniform(-R,R),cy+random.uniform(-R,R)
         if abs(x)<x0: continue
-        o=D.objects.new('g',me);o.location=(x,y,-.03);o.scale=[random.uniform(.7,1.5)]*3;o.rotation_euler[2]=random.uniform(0,.8);s.collection.objects.link(o);k+=1
+        o=D.objects.new('g',me);o.location=(x,y,-.12);o.scale=[random.uniform(.7,1.5)]*3;o.rotation_euler[2]=random.uniform(0,.8);s.collection.objects.link(o);k+=1
 # --- sky: broken grey February overcast on a virtual cloud plane
 w=D.worlds.new('w');s.world=w;w.use_nodes=True;N,L=w.node_tree.nodes,w.node_tree.links;bg=N['Background']
 tc=N.new('ShaderNodeTexCoord');sep=N.new('ShaderNodeSeparateXYZ');L.new(tc.outputs['Generated'],sep.inputs[0])
@@ -156,7 +156,7 @@ def state(u):
     if S==18:  # touch down
         y=-560+t*38;z=1.5*(1-ease(min(1,u/.7)));return (0,y,z,lerp(7,9.5,u),0,0),'HOLD',(-10.5,y-9.5,1.2),(-.2,y-3.4,z*.8+1.5),32
     return _s(u)
-cam=D.objects.new('cam',D.cameras.new('cam'));s.collection.objects.link(cam);s.camera=cam;cam.data.clip_end=60000;cam.data.clip_start=.05;cam.data.sensor_fit='VERTICAL';cam.data.sensor_height=36
+cam=D.objects.new('cam',D.cameras.new('cam'));s.collection.objects.link(cam);s.camera=cam;cam.data.clip_end=60000;cam.data.clip_start=1.5 if S in(5,7,8,9,10,12,16,17) else .5   # large near clip: no z-fighting on the ground;cam.data.sensor_fit='VERTICAL';cam.data.sensor_height=36
 F0=state(.5)[1];D.objects['FIG_SIT'].hide_render=F0 not in('SIT','SITN');D.objects['FIG_HOLD'].hide_render=F0!='HOLD'
 if S==13: D.objects['DISC'].hide_render=True
 for k in('battledress','beret'):
