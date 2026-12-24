@@ -131,8 +131,8 @@ def state(u):
         y=300+t*45;z=244;return (0,y,z,4,1.5*math.sin(t*1.5),0),'HOLD',(-19,y-6,z+lerp(4,6,u)),(0,y-1.6,z-1.6),32
     if S==9:   # tail hangs low
         y=700+t*45;z=244;return (0,y,z,lerp(8,12.5,ease(u)),1.2*math.sin(t*2),0),'HOLD',(-14.5,y-11.5,z+.1),(0,y-2.4,z+.7),33
-    if S==10:  # from the ground, plane overhead
-        y=lerp(-24,14,u);z=20;return (5,y,z,6,-9,0),'HOLD',(-13,-30,1.7),(4.7,y-1.5,z*.90),50
+    if S==10:  # from the ground, banking towards the camera: whole aircraft, she is visible
+        y=lerp(-23,-7,u);z=13;return (14,y,z,6,-25,0),'HOLD',(-18,-22,1.7),(14,y-1.4,z+.6),lerp(48,50,u)
     if S==11:  # approach from the front
         y=lerp(-690,-600,u);z=lerp(13,6.5,u);return (0,y,z,6,2.2*math.sin(t*2.2),0),'HOLD',(-5.2,y+17,z+lerp(1.6,2.2,u)),(-.3,y-1,z+1.6),38
     if S==12:  # circuit from above, steep bank
@@ -159,16 +159,20 @@ def state(u):
 cam=D.objects.new('cam',D.cameras.new('cam'));s.collection.objects.link(cam);s.camera=cam;cam.data.clip_end=60000;cam.data.clip_start=1.5 if S in(5,7,8,9,10,12,16,17) else .5;cam.data.sensor_fit='VERTICAL';cam.data.sensor_height=36   # large near clip: no z-fighting on the ground
 F0=state(.5)[1];D.objects['FIG_SIT'].hide_render=F0 not in('SIT','SITN');D.objects['FIG_HOLD'].hide_render=F0!='HOLD'
 if S==13: D.objects['DISC'].hide_render=True
+else:      # running engine: blurred disc only, solid blades would look nearly frozen at 30 fps
+    for k in('Cylinder77','Cylinder78','Cylinder79'): D.objects[k].hide_render=True
+    for n_ in D.materials['disc'].node_tree.nodes:
+        if n_.type=='MATH' and n_.operation=='MULTIPLY_ADD': n_.inputs[1].default_value=.09;n_.inputs[2].default_value=.21
 for k in('battledress','beret'):
     m=D.materials[k];n,l=m.node_tree.nodes,m.node_tree.links;b=n['Principled BSDF'].inputs['Base Color'];f=b.links[0].from_socket;h=n.new('ShaderNodeHueSaturation');h.inputs['Saturation'].default_value=.62;h.inputs['Value'].default_value=.62;l.new(f,h.inputs['Color']);l.new(h.outputs[0],b)
 def apply(u,f=None):
     a,_,c,t,lens=state(u);AC.rotation_mode='ZXY' if False else 'YXZ';AC.location=a[:3];AC.rotation_euler=(R(a[3]),R(a[4]),R(a[5]));cam.location=c;cam.rotation_euler=(Vector(t)-Vector(c)).to_track_quat('-Z','Y').to_euler('XYZ',cam.rotation_euler);cam.data.lens=lens
     if f is not None:
         for o in(AC,cam): o.keyframe_insert('location',frame=f);o.keyframe_insert('rotation_euler',frame=f)
-        PROP.rotation_euler[1]=0 if S==13 else f*2.17;PROP.keyframe_insert('rotation_euler',frame=f)
+        PROP.rotation_euler[1]=0 if S==13 else f*1.70;PROP.keyframe_insert('rotation_euler',frame=f)
 if S in(3,): tufts(0,state(.5)[0][1],26 if S==3 else 30,9000,7.6 if S!=3 else 24) if S==3 else None
 if S==10: tufts(-9,-38,9,5000,1)
-n=round(DUR[S]*FPS)+6;[apply(i/(n-1),i+1) for i in range(n)]
+n=round(DUR[S]*FPS)+6;[apply(i/(n-1),i+1) for i in range(-1,n+1)]   # one spare key on both sides, so the first frame has motion blur too
 s.frame_start=1;s.frame_end=n;s.render.fps=FPS;s.render.resolution_x=1080;s.render.resolution_y=1920;s.render.resolution_percentage=PC;s.view_settings.view_transform='AgX';s.view_settings.look='AgX - Medium High Contrast';s.view_settings.exposure=.32
 s.render.use_motion_blur=True;s.render.motion_blur_shutter=.4
 if MODE=='still':
