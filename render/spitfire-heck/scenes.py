@@ -156,7 +156,7 @@ def state(u):
     if S==18:  # touch down
         y=-560+t*38;z=1.5*(1-ease(min(1,u/.7)));return (0,y,z,lerp(7,9.5,u),0,0),'HOLD',(-10.5,y-9.5,1.2),(-.2,y-3.4,z*.8+1.5),32
     return _s(u)
-cam=D.objects.new('cam',D.cameras.new('cam'));s.collection.objects.link(cam);s.camera=cam;cam.data.clip_end=60000;cam.data.clip_start=1.5 if S in(5,7,8,9,10,12,16,17) else .5   # large near clip: no z-fighting on the ground;cam.data.sensor_fit='VERTICAL';cam.data.sensor_height=36
+cam=D.objects.new('cam',D.cameras.new('cam'));s.collection.objects.link(cam);s.camera=cam;cam.data.clip_end=60000;cam.data.clip_start=1.5 if S in(5,7,8,9,10,12,16,17) else .5;cam.data.sensor_fit='VERTICAL';cam.data.sensor_height=36   # large near clip: no z-fighting on the ground
 F0=state(.5)[1];D.objects['FIG_SIT'].hide_render=F0 not in('SIT','SITN');D.objects['FIG_HOLD'].hide_render=F0!='HOLD'
 if S==13: D.objects['DISC'].hide_render=True
 for k in('battledress','beret'):
