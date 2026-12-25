@@ -55,7 +55,7 @@ def tempest():
     X=Matrix.Rotation(0 if sgn>0 else math.pi,4,'Z')@Matrix.Scale(k,4)@Matrix.Translation(-c)
     for o in keep: o.data.transform(X)
     e=empty('T');par(keep,e)
-    for i,t in (('Image_11','t_fus.png'),('Image_13','t_rad.png'),('Image_5','t_fin.png')):
+    for i,t in (('Image_7','t_wl.png'),('Image_16','t_wr.png'),('Image_11','t_fus.png'),('Image_13','t_rad.png'),('Image_5','t_fin.png')):
         for m in D.materials:
             for n in m.node_tree.nodes if m.use_nodes else []:
                 if n.type=='TEX_IMAGE' and n.image and n.image.name.split('.')[0]==i: n.image=img(t)
