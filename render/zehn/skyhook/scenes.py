@@ -33,7 +33,10 @@ def ortho(n,f,size,ext):
     m,N,L,b=mat(n);g=N.new('ShaderNodeNewGeometry');mp=N.new('ShaderNodeMapping');mp.vector_type='POINT';mp.inputs[3].default_value=(1/size,1/size,1);mp.inputs[1].default_value=(.5,.5,0)
     t=N.new('ShaderNodeTexImage');t.image=D.images.load(os.path.join(HERE,'ortho',f));t.extension=ext;h=N.new('ShaderNodeHueSaturation');h.inputs['Saturation'].default_value=.9;h.inputs['Value'].default_value=.72
     x=N.new('ShaderNodeMix');x.data_type='RGBA';x.blend_type='MULTIPLY';x.inputs[0].default_value=.8;x.inputs[7].default_value=(.62,.88,.42,1)
-    L.new(g.outputs['Position'],mp.inputs[0]);L.new(mp.outputs[0],t.inputs[0]);L.new(t.outputs[0],h.inputs['Color']);L.new(h.outputs[0],x.inputs[6]);L.new(x.outputs[2],b.inputs['Base Color']);b.inputs['Roughness'].default_value=1;b.inputs['Specular IOR Level'].default_value=.1;haze(m);return m
+    L.new(g.outputs['Position'],mp.inputs[0]);L.new(mp.outputs[0],t.inputs[0]);L.new(t.outputs[0],h.inputs['Color']);L.new(h.outputs[0],x.inputs[6]);L.new(x.outputs[2],b.inputs['Base Color']);b.inputs['Roughness'].default_value=1;b.inputs['Specular IOR Level'].default_value=.1
+    if S==15:   # aus der Hoehe selbstleuchtend: EEVEE-Schatten lassen die grosse Flaeche sonst flackern
+        L.remove(b.inputs['Base Color'].links[0]);b.inputs['Base Color'].default_value=(0,0,0,1);b.inputs['Specular IOR Level'].default_value=0;L.new(x.outputs[2],b.inputs['Emission Color']);b.inputs['Emission Strength'].default_value=1.7
+    haze(m);return m
 quad('OUT',-30000,-30000,30000,30000,-2.5,ortho('OUT','out.jpg',8000,'MIRROR'))
 if S==15: quad('IN',-1250,-1250,1250,1250,-1,ortho('IN','in.jpg',2500,'EXTEND'))
 # --- Himmel: Sommerblau mit Quellwolken
