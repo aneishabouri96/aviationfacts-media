@@ -35,3 +35,9 @@
 06:08:10 final p51-zwei-piloten 5b rc=0       76 Bilder 1082 s
 06:23:08 final p51-zwei-piloten 11 rc=0       82 Bilder 898 s
 06:40:20 final p51-zwei-piloten 12b rc=0       72 Bilder 1032 s
+06:45:19 final skyhook 10 rc=0       65 Bilder 287 s
+06:50:16 final skyhook 11 rc=0       66 Bilder 297 s
+06:56:42 final skyhook 12 rc=0       99 Bilder 386 s
+07:01:32 final skyhook 13 rc=0       59 Bilder 290 s
+07:06:10 final skyhook 19 rc=0       59 Bilder 278 s
+07:13:16 final skyhook 15 rc=0      101 Bilder 426 s
