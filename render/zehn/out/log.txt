@@ -32,3 +32,6 @@
 05:03:45 final b17-all-american A rc=0       98 Bilder 539 s
 05:15:56 final b17-all-american B rc=0       99 Bilder 731 s
 05:49:59 final b17-all-american C rc=0      206 Bilder 2043 s
+06:08:10 final p51-zwei-piloten 5b rc=0       76 Bilder 1082 s
+06:23:08 final p51-zwei-piloten 11 rc=0       82 Bilder 898 s
+06:40:20 final p51-zwei-piloten 12b rc=0       72 Bilder 1032 s
