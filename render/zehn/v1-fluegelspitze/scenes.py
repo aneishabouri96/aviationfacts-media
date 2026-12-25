@@ -175,7 +175,9 @@ m,N,L,b=newmat('feld');tc=N.new('ShaderNodeTexCoord');mp=N.new('ShaderNodeMappin
 L.new(tc.outputs['Object'],mp.inputs[0]);L.new(mp.outputs[0],t.inputs[0]);L.new(t.outputs[0],h.inputs['Color'])
 n=N.new('ShaderNodeTexNoise');n.inputs['Scale'].default_value=1/900;n.inputs['Detail'].default_value=3;L.new(tc.outputs['Object'],n.inputs['Vector']);r_=N.new('ShaderNodeMapRange');r_.inputs[1].default_value=.44;r_.inputs[2].default_value=.56;r_.inputs[3].default_value=.50;r_.inputs[4].default_value=1.05;L.new(n.outputs[0],r_.inputs[0])   # Wolkenschatten
 x=N.new('ShaderNodeMix');x.data_type='RGBA';x.blend_type='MULTIPLY';x.inputs[0].default_value=1;L.new(h.outputs[0],x.inputs[6]);L.new(r_.outputs[0],x.inputs[7]);L.new(x.outputs[2],b.inputs['Base Color']);b.inputs['Roughness'].default_value=1;b.inputs['Specular IOR Level'].default_value=0
-L.new(emit_haze(m,b.outputs[0],500,13000,.97,.62),N['Material Output'].inputs[0])
+# Boden selbstleuchtend statt beleuchtet: EEVEE-Schatten springen sonst auf der grossen Flaeche von Bild zu Bild
+ge=N.new('ShaderNodeEmission');L.new(x.outputs[2],ge.inputs[0]);ge.inputs[1].default_value=5.6*math.cos(R({'1a':38,'4a':38,'1b':42,'8b':45,'9b':38,'10':35,'11':48,'12':48,'13a':42,'13b':35,'14':42}[S]))/math.pi+.70
+L.new(emit_haze(m,ge.outputs[0],500,13000,.97,.62),N['Material Output'].inputs[0])
 me=D.meshes.new('boden');q=60000;me.from_pydata([(-q,-q,0),(q,-q,0),(q,q,0),(-q,q,0)],[],[(0,1,2,3)]);me.materials.append(m);g=link(D.objects.new('boden',me));g.location=(0,0,GZ);g.parent=W
 cam=link(D.objects.new('cam',D.cameras.new('cam')));s.camera=cam;cam.data.clip_start=.5;cam.data.clip_end=90000;cam.data.sensor_fit='VERTICAL';cam.data.sensor_height=36
 CM=[]
