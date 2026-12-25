@@ -957,5 +957,50 @@
   "cover": "posts/2027-01-07-v1-wingtip-ig/cover.jpg",
   "caption": "How did fighter pilots stop flying bombs without shooting them down?\n\nJune 1944. German V-1s are crossing England: bombs with wings, steered by an autopilot. Shoot from too close, and the blast or debris could hit your own plane. And sometimes the guns are already empty.\n\nWhat would you have tried? Tell us below \ud83d\udc47\n\nFollow @aviationfacts_daily for more true stories from aviation.\n\nFilm: U.S. Army Pictorial Service, Courtesy: National Archives and Records Administration, NAID 24310. \"Reconstruction\" = our 3D animation, \"Illustration\" = our drawings. 3D models, modified, CC BY 4.0: \"Tempest\" by manilov.ap, \"V1 Fieseler Fi 103\" by Timothy Maes (Kawaii.panzer), via Sketchfab.\n\nSources: The National Archives (UK); Australian War Memorial; RAF Museum; Air & Space Forces Magazine; Smithsonian National Air and Space Museum; Forces News\n\n#aviation #ww2 #v1 #history",
   "note": "V-1 wingtip Short v1-fluegelspitze-v2 (same video as YT kqoVPfcwVio). Goes live only if Arian merges the PR"
+ },
+ {
+  "id": "2026-12-27-bonaigua-heli",
+  "publish_at": "2026-12-27T17:00:00Z",
+  "type": "carousel",
+  "media": [
+   "posts/2026-12-27-bonaigua-heli/01.jpg",
+   "posts/2026-12-27-bonaigua-heli/02.jpg",
+   "posts/2026-12-27-bonaigua-heli/03.jpg",
+   "posts/2026-12-27-bonaigua-heli/04.jpg",
+   "posts/2026-12-27-bonaigua-heli/05.jpg",
+   "posts/2026-12-27-bonaigua-heli/06.jpg"
+  ],
+  "caption": "An avalanche-control helicopter crashed near the Port de la Bonaigua pass in the Spanish Pyrenees on the morning of 23 December. The pilot and two technicians from the Val d'Aran avalanche centre lost their lives.\n\nThe crew was carrying a DaisyBell, a device lowered on a cable to trigger controlled avalanches. The cause has not been determined and Catalan police are investigating.\n\nOur thoughts are with their families, friends and colleagues.\n\nFile photo: Port de la Bonaigua, Aimaras / Wikimedia Commons, CC BY-SA 4.0.\nSources: Anadolu Agency, Belga, Segre, El País.\n\n#aviationnews #helicopter #pyrenees #avalanche #aviationsafety",
+  "note": "Bonaigua avalanche-helicopter crash 23.12. (news, no CTA). Approved by Arian 25.12. 22:08 Berlin; goes live only if Arian merges the PR"
+ },
+ {
+  "id": "story-2026-12-27-bonaigua-heli-01",
+  "publish_at": "2026-12-27T17:30:00Z",
+  "type": "story",
+  "media": [
+   "posts/stories/2026-12-27-bonaigua-heli-story-01.jpg"
+  ],
+  "after": "2026-12-27-bonaigua-heli",
+  "note": "What-we-know story frame 1/3, approved with carousel"
+ },
+ {
+  "id": "story-2026-12-27-bonaigua-heli-02",
+  "publish_at": "2026-12-27T17:32:00Z",
+  "type": "story",
+  "media": [
+   "posts/stories/2026-12-27-bonaigua-heli-story-02.jpg"
+  ],
+  "after": "story-2026-12-27-bonaigua-heli-01",
+  "note": "What-we-know story frame 2/3, approved with carousel"
+ },
+ {
+  "id": "story-2026-12-27-bonaigua-heli-03",
+  "publish_at": "2026-12-27T17:34:00Z",
+  "type": "story",
+  "media": [
+   "posts/stories/2026-12-27-bonaigua-heli-story-03.jpg"
+  ],
+  "after": "story-2026-12-27-bonaigua-heli-02",
+  "note": "What-we-know story frame 3/3, approved with carousel"
  }
 ]
