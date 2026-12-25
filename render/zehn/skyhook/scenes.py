@@ -37,7 +37,7 @@ def ortho(n,f,size,ext):
     if S==15:   # aus der Hoehe selbstleuchtend: EEVEE-Schatten lassen die grosse Flaeche sonst flackern
         L.remove(b.inputs['Base Color'].links[0]);b.inputs['Base Color'].default_value=(0,0,0,1);b.inputs['Specular IOR Level'].default_value=0;L.new(x.outputs[2],b.inputs['Emission Color']);b.inputs['Emission Strength'].default_value=1.7
     haze(m);return m
-quad('OUT',-30000,-30000,30000,30000,-2.5,ortho('OUT','out.jpg',8000,'MIRROR'))
+quad('OUT',-30000,-30000,30000,30000,-2.5,ortho('OUT','out.jpg',8000,'MIRROR')).visible_shadow=False     # ebene Flaechen werfen keinen Schatten auf sich selbst (sonst EEVEE-Streifen und Helligkeitsspruenge)
 if S==15: quad('IN',-1250,-1250,1250,1250,-1,ortho('IN','in.jpg',2500,'EXTEND'))
 # --- Himmel: Sommerblau mit Quellwolken
 w=D.worlds.new('w');s.world=w;w.use_nodes=True;N,L=w.node_tree.nodes,w.node_tree.links;bg=N['Background']
@@ -62,7 +62,7 @@ if S!=15:
     for sc,c0,c1,p0,p1 in((3.2,(.052,.085,.018),(.16,.19,.055),.33,.68),(.10,(.55,.62,.5),(1.15,1.08,.92),.38,.62)):
         a=N.new('ShaderNodeTexNoise');a.inputs['Scale'].default_value=sc;a.inputs['Detail'].default_value=9;L.new(g.outputs['Position'],a.inputs['Vector']);r=N.new('ShaderNodeValToRGB');r.color_ramp.elements[0].position=p0;r.color_ramp.elements[1].position=p1;r.color_ramp.elements[0].color=(*c0,1);r.color_ramp.elements[1].color=(*c1,1);L.new(a.outputs[0],r.inputs[0]);cols.append(r.outputs[0])
     x=N.new('ShaderNodeMix');x.data_type='RGBA';x.blend_type='MULTIPLY';x.inputs[0].default_value=1;L.new(cols[0],x.inputs[6]);L.new(cols[1],x.inputs[7]);L.new(x.outputs[2],b.inputs['Base Color']);b.inputs['Roughness'].default_value=.95;b.inputs['Specular IOR Level'].default_value=.1;haze(m,60)
-    quad('FIELD',-260,-260,260,320,0,m)
+    quad('FIELD',-260,-260,260,320,0,m).visible_shadow=False
     dirt=flat('dirt',(.27,.215,.14));dirt2=flat('dirt2',(.20,.165,.105))
     def strip(P,wd,z,mm):
         V=[];F=[]
