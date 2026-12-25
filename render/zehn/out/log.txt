@@ -56,3 +56,7 @@
 07:59:54 final skyhook 11 rc=0       66 Bilder 296 s
 08:06:20 final skyhook 12 rc=0       99 Bilder 386 s
 08:10:59 final skyhook 19 rc=0       59 Bilder 279 s
+08:16:13 final v1-fluegelspitze 9b rc=0       82 Bilder 214 s
+08:20:16 final v1-fluegelspitze 10 rc=0       85 Bilder 243 s
+08:23:30 final v1-fluegelspitze 13a rc=0       73 Bilder 194 s
+08:25:55 final v1-fluegelspitze 14 rc=0       54 Bilder 145 s
